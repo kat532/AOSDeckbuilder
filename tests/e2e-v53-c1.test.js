@@ -22,7 +22,8 @@ const BASE = JSON.parse(fs.readFileSync(path.join(__dirname, 'baseline', 'contro
 // V5.3 C5: plus the Left/Right position controls and per-wall ledger buttons (tests/baseline/c5-expected.js).
 // V5.3 C6: plus the surface list buttons in Patio & Walkway (tests/baseline/c6-expected.js).
 // V5.3 C6 owner R1: plus the New Plan header button (tests/baseline/r1-expected.js).
-const EXPECT = require('./baseline/r1-expected').expectedR1(BASE);
+// V5.3 C7 owner UX corrections: plus Cut Corner and the census design's one Fix in Design button (tests/baseline/ux-expected.js).
+const EXPECT = require('./baseline/ux-expected').expectedUX(BASE);
 let browser;
 test.before(async () => { browser = await chromium.launch({ executablePath: CHROME, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); fs.mkdirSync(SHOTS, { recursive: true }); });
 test.after(async () => { await browser?.close(); });
