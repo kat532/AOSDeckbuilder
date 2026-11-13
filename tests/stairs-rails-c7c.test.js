@@ -135,9 +135,13 @@ test('C7 Gate C: the 1½ in. aluminum railing inset is preserved: posts, post ca
   }
 });
 
-test('C7 Gate C: owner-approved 3′ default stair width kept; new 3′ stairs get the finished-clearance warning', () => {
+test('C7 RC (owner, 13 Nov 2026): new stairs default to 4′0″ with no clearance warning; saved 3′ stairs keep their width and warning', () => {
   const src = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  assert.match(src, /const NEW_STAIR_WIDTH=3;/);
+  assert.match(src, /const NEW_STAIR_WIDTH=4;/);
+  const m4 = build({ ...R, height: 4, staircases: [S({ width: 4 })] });
+  assert.equal(m4.intent.staircases[0].width, 4); assert.equal(codes(m4, 'stair-finished-clearance').length, 0, '4′ with both railings: about 40 in. between posts');
+  assert.equal(codes(m4, 'stair-rail-clear-width').length, 0);
+  // A stair saved at 3′ (the earlier default) keeps its width and its clearance warning.
   const m = build({ ...R, height: 4, staircases: [S({})] }), a = codes(m, 'stair-finished-clearance')[0];
   assert.ok(a, 'clearance alert on a new 3′ stair with both railings');
   assert.match(a.message, /about 28 in\. between the railing posts/);

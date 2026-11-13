@@ -99,15 +99,16 @@ test('R1 final 2: a 4′ stair fits a 4′ bump-out exactly (C6/R1 shrank it to 
   assert.deepEqual([...now.errors, ...old.errors], []); await now.ctx.close(); await old.ctx.close();
 });
 
-test('R1 final 2: on the bump-out — tap creates a 3′ stair, resize 3′ → 4′ fits flush, Undo/Redo, save/reopen, framing view', async () => {
+test('R1 final 2: on the bump-out — tap creates a 4′ stair filling the 4′ edge flush (owner default, 13 Nov 2026), resize 4′ → 3′ → 4′, Undo/Redo, save/reopen, framing view', async () => {
   const { ctx, page, errors } = await h.newPage();
   await openDesign(page, BUMP); await step(page, 2);
   const p = await page.evaluate(() => { const e = window.AOSDeckStudioTest.edges()[4]; return window.AOSDeckStudioTest.toScreen(e.mid[0] + e.t[0] * .9, e.mid[1] + e.t[1] * .9); });
   await page.mouse.click(p[0], p[1]); await settle(page);
-  let I = await intent(page); assert.equal(I.staircases.length, 1); assert.equal(I.staircases[0].edge, 4); assert.equal(I.staircases[0].width, 3, 'new stair 3′');
+  let I = await intent(page); assert.equal(I.staircases.length, 1); assert.equal(I.staircases[0].edge, 4); assert.equal(I.staircases[0].width, 4, 'new stair 4′'); assert.equal(I.staircases[0].offset, 0, 'flush on the 4′ edge');
+  await setStairWidth(page, '3'); I = await intent(page); assert.equal(I.staircases[0].width, 3, '4′ → 3′ accepted');
+  await undo(page); assert.equal((await intent(page)).staircases[0].width, 4); await redo(page); assert.equal((await intent(page)).staircases[0].width, 3);
   await setStairWidth(page, '4');
   I = await intent(page); assert.equal(I.staircases[0].width, 4, '3′ → 4′ accepted on the 4′ edge'); assert.equal(I.staircases[0].offset, 0, 'kept on the edge');
-  await undo(page); assert.equal((await intent(page)).staircases[0].width, 3); await redo(page); assert.equal((await intent(page)).staircases[0].width, 4);
   await setStairWidth(page, '4 1'); assert.equal((await intent(page)).staircases[0].width, 4, 'wider than the edge is refused');
   await step(page, 6); const v = await page.evaluate(() => window.AOSDeckStudioTest.framingView());
   assert.equal(v.plan['stair-stringer'], count(model(I), 'stair-stringer'));

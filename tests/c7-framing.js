@@ -28,10 +28,12 @@ const C7_FRAMING_KINDS = new Set(['joist', 'picture-support-joist', 'divider-sup
   'dropped-beam', 'post-6x6', 'footing-concept', 'field-end-blocking', 'ledger']);
 // The joist size can differ between layouts (ledger and joist depth, span limit and beam-load screening follow it,
 // and so do the beam profile (3-2x10 vs 3-2x12 for flush beams) and the flush-beam depth alert).
-const C7_FRAMING_COUNTS = ['joists', 'beams', 'posts', 'footings', 'joistNominal'];
+// C7 RC correction (13 Nov 2026): flush decks with cut corners are now reframed too; the picture-frame and divider
+// support-joist counts follow the layout like those joists themselves (both kinds are in C7_FRAMING_KINDS).
+const C7_FRAMING_COUNTS = ['joists', 'beams', 'posts', 'footings', 'joistNominal', 'pictureSupportJoists', 'dividerSupportJoists'];
 const C7_FRAMING_STATS = ['partCount', 'beamLengthsFt', 'postSpacingFt', 'beamRows', 'beamRoles', 'sharedPosts', 'physicalSupportOutside', 'physicalSupportOutsideCount',
   'structuralEnvelopeOutsideCount', 'footingOutsideProjectionCount', 'unresolvedJoistRuns', 'framingPlanner', 'optimizerCandidates', 'sharedSupportZones', 'maxBeamCantFt', 'closeFootingPairs',
-  'joistNominal', 'joistMaxSpanFt', 'unverifiedBeamLoadCount', 'beamProfile'];
+  'joistNominal', 'joistMaxSpanFt', 'unverifiedBeamLoadCount', 'beamProfile', 'pictureFrameSupportJoists', 'dividerSupportJoists'];
 const C7_FRAMING_ALERT = /individual joist runs into|physical beam\/post footprints|conceptual footing pads|Single primary beam|Interior\/shared beams|supplemental blocks|joist runs do not yet|footings closer than 3 ft|local support beam|Alternative uniform joist sizes|carry two beam ends|angled corner beam|No framing layout was found|load-carrying side rim|shown in red: unsupported|Some irregular areas need local headers|Irregular deck uses preliminary shared beams|Perimeter beam candidate|tributary load estimates outside|exceed the one-sided prescriptive|Flush-top beam extends below joists/;
 // Baseline designs (tests/baseline/designs.js) whose framing C7 changes, and why. Pinned by framing-c7.test.js.
 const C7_REFRAMED = {

@@ -531,10 +531,10 @@ test('measurements: All shows edge lengths and stair width + position, live', as
   assert.match(dims, /16′/); assert.match(dims, /12′/);
   await page.locator('[data-action="stair-add"]').click();
   dims = await planDims(page);
-  // V5.3 R1 final (owner decision 11 Nov 2026): a new staircase starts 3′ 0″ wide (was 4′ 0″).
-  assert.match(dims, /3′ 0″ wide/);
-  // A centered 3 ft stair on a 16 ft or 12 ft edge leaves equal offsets on both sides.
-  assert.ok(/(^|, )6′ 6″, 6′ 6″(,|\.)/.test(dims) || /(^|, )4′ 6″, 4′ 6″(,|\.)/.test(dims), dims);
+  // Owner (13 Nov 2026): a new staircase starts 4′ 0″ wide again (R1 had 3′ 0″).
+  assert.match(dims, /4′ 0″ wide/);
+  // A centered 4 ft stair on a 16 ft or 12 ft edge leaves equal offsets on both sides.
+  assert.ok(/(^|, )6′ 0″, 6′ 0″(,|\.)/.test(dims) || /(^|, )4′ 0″, 4′ 0″(,|\.)/.test(dims), dims);
   const w = page.locator('#stepContent input').first();
   await w.fill('6'); await w.dispatchEvent('change');
   await page.waitForFunction(() => /6′ 0″ wide/.test(document.getElementById('planCanvas').getAttribute('aria-label')));

@@ -1,7 +1,7 @@
 'use strict';
 // V5.3 C6 owner R1 — final UI corrections (owner, 11 Nov 2026):
 //  3. Measurements control only in 2D; the ON/OFF choice is kept across 2D/3D.
-//  4. New staircases start 3′ 0″ wide; saved/imported stairs keep their width; quantities follow the engine.
+//  4. New staircases start 4′ 0″ wide (owner, 13 Nov 2026; R1 had 3′ 0″); saved/imported stairs keep their width; quantities follow the engine.
 //  5. New Plan always confirms while a design is open; autosave cannot save a discarded change.
 // (1 and 2 — no Start Designing, Measurements ON/OFF — are covered by the R1 New Plan, hotfix-1 and dims tests.)
 const test = require('node:test');
@@ -39,34 +39,34 @@ for (const vp of ['desktop', 'phone']) {
   });
 }
 
-// ---------- 4. New staircases start 3′ 0″ ----------
-test('R1 final: Add staircase starts 3′ 0″; a second one too; width stays adjustable; Undo/Redo; save/reopen; 2D/3D', async () => {
+// ---------- 4. New staircases start 4′ 0″ (owner, 13 Nov 2026) ----------
+test('R1 final: Add staircase starts 4′ 0″ (owner, 13 Nov 2026); a second one too; width stays adjustable; Undo/Redo; save/reopen; 2D/3D', async () => {
   const { ctx, page, errors } = await h.newPage();
   await startPlan(page, 'Stair default'); await step(page, 2);
   await page.locator('#stepContent [data-action="stair-add"]').click(); await settle(page);
-  let I = await intent(page); assert.equal(I.staircases.length, 1); assert.equal(I.staircases[0].width, 3);
-  assert.match(await page.locator('#planCanvas').getAttribute('aria-label'), /3′ 0″ wide/);
+  let I = await intent(page); assert.equal(I.staircases.length, 1); assert.equal(I.staircases[0].width, 4); assert.deepEqual(I.staircases[0].rails, { left: true, right: true }, 'both railings on');
+  assert.match(await page.locator('#planCanvas').getAttribute('aria-label'), /4′ 0″ wide/);
   await page.locator('#stepContent [data-action="stair-add"]').click(); await settle(page);
-  I = await intent(page); assert.equal(I.staircases.length, 2); assert.equal(I.staircases[1].width, 3, 'second staircase also 3′');
+  I = await intent(page); assert.equal(I.staircases.length, 2); assert.equal(I.staircases[1].width, 4, 'second staircase also 4′');
   const w = page.locator('#stepContent input').first(); await w.fill('5'); await w.dispatchEvent('change'); await settle(page);
-  I = await intent(page); assert.equal(I.staircases[1].width, 5, 'adjustable'); assert.equal(I.staircases[0].width, 3, 'the other stair untouched');
-  await undo(page); assert.equal((await intent(page)).staircases[1].width, 3); await redo(page); assert.equal((await intent(page)).staircases[1].width, 5);
+  I = await intent(page); assert.equal(I.staircases[1].width, 5, 'adjustable'); assert.equal(I.staircases[0].width, 4, 'the other stair untouched');
+  await undo(page); assert.equal((await intent(page)).staircases[1].width, 4); await redo(page); assert.equal((await intent(page)).staircases[1].width, 5);
   const m = model(I), g = await page.evaluate(() => window.AOSDeckStudioTest.scene3d().stairs.map(s => s.width));
-  assert.deepEqual(g, [3, 5], 'stair geometry follows'); assert.ok(m.parts.filter(p => p.kind === 'stair-tread').length > 0);
+  assert.deepEqual(g, [4, 5], 'stair geometry follows'); assert.ok(m.parts.filter(p => p.kind === 'stair-tread').length > 0);
   await page.locator('#mode3d').click(); await page.waitForTimeout(300);
   const c = await page.evaluate(() => window.AOSDeckStudioTest.colors()); assert.deepEqual(c.view3d, c.plan, '3D shows the same stair parts');
   await page.locator('#mode2d').click();
   const { file } = await saveFile(page); const r = await reopen(h, file);
-  assert.deepEqual((await intent(r.page)).staircases.map(s => s.width), [3, 5]);
+  assert.deepEqual((await intent(r.page)).staircases.map(s => s.width), [4, 5]);
   assert.deepEqual([...errors, ...r.errors], []); await ctx.close(); await r.ctx.close();
 });
 
-test('R1 final: tapping an edge on Stairs with no staircase creates a 3′ 0″ stair; phone touch', async () => {
+test('R1 final: tapping an edge on Stairs with no staircase creates a 4′ 0″ stair; phone touch', async () => {
   const { ctx, page, errors } = await h.newPage(VIEWPORTS.phone);
   await startPlan(page, 'Tap stair', 'rectangle', (l) => l.tap()); await step(page, 2);
   const p = await page.evaluate(() => { const e = window.AOSDeckStudioTest.edges()[2]; return window.AOSDeckStudioTest.toScreen(e.mid[0], e.mid[1]); });
   await page.touchscreen.tap(p[0], p[1]); await settle(page);
-  const I = await intent(page); assert.equal(I.staircases.length, 1); assert.equal(I.staircases[0].width, 3);
+  const I = await intent(page); assert.equal(I.staircases.length, 1); assert.equal(I.staircases[0].width, 4);
   assert.deepEqual(errors, []); await ctx.close();
 });
 

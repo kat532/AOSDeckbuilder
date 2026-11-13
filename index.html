@@ -1107,12 +1107,19 @@ function c7Bearing(j,bm){
  const r=[j.pA[0]-c[0],j.pA[1]-c[1]];slab(dot(r,d),dot(D,d),len/2);slab(dot(r,n),dot(D,n),C7.BEAM_HALF);
  if((iv[1]-iv[0])*L<C7.MIN_BEARING)return null;return j.a+(j.b-j.a)*(iv[0]+iv[1])/2;}
 // The span/cantilever screen used by buildForSize's final check, on a merged list of bearings.
-function c7RunReasons(j,sp,style,lim){
+// V5.3 C7 RC correction (owner, 13 Nov 2026): a flush bearing is the beam the joist ENDS at. Its centre lies half
+// the beam's crossing width from the joist end: BEAM_HALF for a header square to the joists (unchanged), and
+// BEAM_HALF / sin(angle) for an angled flush header along a cut corner. `half` lists that half-width per bearing.
+function c7HalfCross(j,beams){const D=[j.pB[0]-j.pA[0],j.pB[1]-j.pA[1]],L=Math.hypot(...D)||1,jd=[D[0]/L,D[1]/L],out=[];
+ for(const bm of beams||[]){const u=c7Bearing(j,bm);if(u===null)continue;const {d}=c7BeamFrame(bm),sn=Math.abs(jd[0]*d[1]-jd[1]*d[0]);out.push({u,h:C7.BEAM_HALF/Math.max(.38,sn)});}
+ return out;}
+function c7RunReasons(j,sp,style,lim,half=null){
  const reason=[];sp=[...sp].sort((a,b)=>a-b).filter((v,i,a)=>!i||v-a[i-1]>C7.MERGE);
+ const endHalf=u=>{const h=(half||[]).filter(x=>Math.abs(x.u-u)<C7.MERGE).map(x=>x.h);return h.length?Math.max(C7.BEAM_HALF,Math.min(...h)):C7.BEAM_HALF;};
  const spans=sp.slice(1).map((v,k)=>v-sp[k]),back=sp.length?sp[0]-j.a:j.b-j.a,front=sp.length?j.b-sp.at(-1):j.b-j.a;
  if(sp.length<2)reason.push('no verified pair of bearing locations');
  if(spans.some(x=>x>lim.span+.07))reason.push('joist span');
- if(style==='flush'){if(back>C7.BEAM_HALF+.06||front>C7.BEAM_HALF+.06)reason.push('flush end bearing');}
+ if(style==='flush'){if((sp.length&&back>endHalf(sp[0])+.06)||(!sp.length&&back>C7.BEAM_HALF+.06)||(sp.length&&front>endHalf(sp.at(-1))+.06)||(!sp.length&&front>C7.BEAM_HALF+.06))reason.push('flush end bearing');}
  else{if(back>2.01||front>2.01||back>lim.cant+.01||front>lim.cant+.01)reason.push('cantilever cap');
   if(back>.06&&!j.ledger&&spans.length&&back>spans[0]/4+.06)reason.push('backspan quarter');
   if(front>.06&&spans.length&&front>spans.at(-1)/4+.06)reason.push('frontspan quarter');}
@@ -1135,29 +1142,36 @@ function c7Rims(poly,joistD,opts){
 // A 5.5 in. post is 1 in. wider than the 4.5 in. beam it carries. Where the post centered on the beam
 // would project past the outline (beam face on the outline), it moves inward by up to 1/2 in. so its
 // face lines up with the beam face. Posts that are already inside never move.
-function c7PlacePost(poly,pt,n){const h=C7.POST_HALF,ok=p=>c7RectInside(poly,[[p[0]-h,p[1]-h],[p[0]+h,p[1]-h],[p[0]+h,p[1]+h],[p[0]-h,p[1]+h]]);
- if(ok(pt))return pt;const k=C7.POST_HALF-C7.BEAM_HALF+.002;for(const sgn of [1,-1]){const q=[pt[0]+n[0]*k*sgn,pt[1]+n[1]*k*sgn];if(ok(q))return q;}return pt;}
+// C7 RC correction (13 Nov 2026): a FLUSH header runs at the outline, so near an angled edge its post may also move
+// sideways up to the beam's half-width (it still stands under the beam, c7PostUnder). Dropped beams: unchanged.
+function c7PlacePost(poly,pt,n,wide=false){const h=C7.POST_HALF,ok=p=>c7RectInside(poly,[[p[0]-h,p[1]-h],[p[0]+h,p[1]-h],[p[0]+h,p[1]+h],[p[0]-h,p[1]+h]]);
+ if(ok(pt))return pt;for(const k of wide?[C7.POST_HALF-C7.BEAM_HALF+.002,.08,.12,.16,C7.BEAM_HALF]:[C7.POST_HALF-C7.BEAM_HALF+.002])for(const sgn of [1,-1]){const q=[pt[0]+n[0]*k*sgn,pt[1]+n[1]*k*sgn];if(ok(q))return q;}return pt;}
 // C7 (owner testing, 11 Nov): a post may serve a second beam only when it physically stands under that beam
 // (within the beam's 4.5 in. width and length). A post merely NEAR another beam's end does not support it.
 function c7PostUnder(pt,bm){const {len,d,n}=c7BeamFrame(bm),v=[pt[0]-bm.a[0],pt[1]-bm.a[1]],al=dot(v,d);return al>=-.05&&al<=len+.05&&Math.abs(dot(v,n))<=C7.BEAM_HALF+.02;}
 // Where beam A's end post falls within 0.6 ft of post q already carrying beam B, the one post may carry both
 // only if it stands under both. If q does not, it moves to the crossing of the two beam centerlines when that
 // point is under both beams and inside the outline; otherwise null (the junction is unsupported).
-function c7SharePost(q,B,A,poly){if(c7PostUnder(q,A)&&c7PostUnder(q,B))return q;
+function c7SharePost(q,B,A,poly,wide=false){if(c7PostUnder(q,A)&&c7PostUnder(q,B))return q;
  const t=crossing(B.a,B.b,A.a,A.b);let X=null;
  if(t!==null)X=[B.a[0]+(B.b[0]-B.a[0])*t,B.a[1]+(B.b[1]-B.a[1])*t];
  else{const {d:dA}=c7BeamFrame(A),{d:dB,len:lB}=c7BeamFrame(B),r=[B.b[0]-B.a[0],B.b[1]-B.a[1]],s2=[A.b[0]-A.a[0],A.b[1]-A.a[1]],den=r[0]*s2[1]-r[1]*s2[0];
   if(Math.abs(den)<1e-7||Math.abs(dot(dA,dB))>.999)return null;const tt=((A.a[0]-B.a[0])*s2[1]-(A.a[1]-B.a[1])*s2[0])/den;X=[B.a[0]+r[0]*tt,B.a[1]+r[1]*tt];void lB;}
  const h=C7.POST_HALF;if(Math.hypot(X[0]-q[0],X[1]-q[1])>.6||!c7PostUnder(X,A)||!c7PostUnder(X,B))return null;
- return c7RectInside(poly,[[X[0]-h,X[1]-h],[X[0]+h,X[1]-h],[X[0]+h,X[1]+h],[X[0]-h,X[1]+h]])?X:null;}
+ const inside=P=>c7RectInside(poly,[[P[0]-h,P[1]-h],[P[0]+h,P[1]-h],[P[0]+h,P[1]+h],[P[0]-h,P[1]+h]]);if(inside(X))return X;
+ // Flush headers meeting at the outline: the one post may move into the deck along the bisector of the two
+ // beams while it still stands under both (C7 RC correction, 13 Nov 2026).
+ if(wide){const cA=[(A.a[0]+A.b[0])/2,(A.a[1]+A.b[1])/2],cB=[(B.a[0]+B.b[0])/2,(B.a[1]+B.b[1])/2],u=v=>{const l=Math.hypot(...v)||1;return [v[0]/l,v[1]/l];},a=u([cA[0]-X[0],cA[1]-X[1]]),b=u([cB[0]-X[0],cB[1]-X[1]]),bis=u([a[0]+b[0],a[1]+b[1]]);
+  for(const dlt of [.04,.08,.12,.16,.2,.24]){const Y=[X[0]+bis[0]*dlt,X[1]+bis[1]*dlt];if(c7PostUnder(Y,A)&&c7PostUnder(Y,B)&&inside(Y))return Y;}}
+ return null;}
 function c7PostPoints(cand,style,FS,poly){
  const profile=style==='flush'&&cand.joistNominal<12?'3-2x10':'3-2x12',pts=[],owner=[],unsupportedEnds=[];let missing=0,shared=0;
  for(const bm of cand.beams){const len=bm.len,{d}=c7BeamFrame(bm);
   const pos=bm.postPositions||(FS.postsForBeam(len,bm.eq,style,profile,Boolean(bm.interior))||{}).positions;
   if(!pos){missing++;continue;}
   pos.forEach((p,i)=>{let along=p;if(style==='flush'){const r=5.5/24;along=i===0?r:i===pos.length-1?len-r:p;}
-   const pt=c7PlacePost(poly,[bm.a[0]+d[0]*along,bm.a[1]+d[1]*along],[-d[1],d[0]]),near=pts.find(q=>Math.hypot(q[0]-pt[0],q[1]-pt[1])<.6);
-   if(near){shared++;const k=pts.indexOf(near),X=c7SharePost(near,owner[k],bm,poly);if(X)pts[k]=X;else unsupportedEnds.push(pt);return;}pts.push(pt);owner.push(bm);});}
+   const pt=c7PlacePost(poly,[bm.a[0]+d[0]*along,bm.a[1]+d[1]*along],[-d[1],d[0]],style==='flush'),near=pts.find(q=>Math.hypot(q[0]-pt[0],q[1]-pt[1])<.6);
+   if(near){shared++;const k=pts.indexOf(near),X=c7SharePost(near,owner[k],bm,poly,style==='flush');if(X)pts[k]=X;else unsupportedEnds.push(pt);return;}pts.push(pt);owner.push(bm);});}
  return {pts,missing,shared,unsupportedEnds};}
 // Two dropped beams at the same elevation cannot pass through each other. Their physical bodies (4.5 in.
 // wide) may touch only where both END at one post that stands under both (a connection, flagged for review).
@@ -1179,7 +1193,7 @@ function c7BeamClashes(beams,pts){const out=[];
 function assessLayout(cand,runs,poly,joistD,spacing,style,FS,opts){
  const lim=FS.JOISTS[spacing][cand.joistNominal],beams=cand.beams||[];
  const bearingsFor=j=>{const sp=[...(j.ledger?[j.a]:[]),...(j.ledgerEnd?[j.b]:[])];for(const bm of beams){const u=c7Bearing(j,bm);if(u!==null)sp.push(u);}return sp;};
- const unsupported=[],okRuns=[];for(const j of runs){const r=c7RunReasons(j,bearingsFor(j),style,lim);if(r.reason.length)unsupported.push({t:j.t,role:j.role||'joist',reason:r.reason});else okRuns.push(j);}
+ const unsupported=[],okRuns=[];for(const j of runs){const r=c7RunReasons(j,bearingsFor(j),style,lim,style==='flush'?c7HalfCross(j,beams):null);if(r.reason.length)unsupported.push({t:j.t,role:j.role||'joist',reason:r.reason});else okRuns.push(j);}
  // A side rim is supported on its own bearings, or when it is fastened along its full length to a joist
  // or trimmer in the adjacent lane (within 3 in.) that itself passes this screen, or (R1-approved picture
  // frame) through the flat 2x6 blocking to that edge's picture-frame support joist (within 1.6 ft per course).
@@ -1187,7 +1201,7 @@ function assessLayout(cand,runs,poly,joistD,spacing,style,FS,opts){
  const backedBy=(rr,edge)=>okRuns.find(j=>{const dist=Math.abs((rr.pA[0]-j.pA[0])*joistD[1]-(rr.pA[1]-j.pA[1])*joistD[0]);
    return (dist<=.25||(j.role==='picture-support-joist'&&asm[edge]&&dist<=1.6*asm[edge]))&&j.a<=rr.a+.3&&j.b>=rr.b-.3;});
  const rims=c7Rims(poly,joistD,opts).map(r=>{if(!r.run)return {edge:r.edge,role:r.role,len:+r.len.toFixed(3),supported:null};
-   const c=c7RunReasons(r.run,bearingsFor(r.run),style,lim);if(!c.reason.length)return {edge:r.edge,role:r.role,len:+r.len.toFixed(3),supported:true,path:'own bearings'};
+   const c=c7RunReasons(r.run,bearingsFor(r.run),style,lim,style==='flush'?c7HalfCross(r.run,beams):null);if(!c.reason.length)return {edge:r.edge,role:r.role,len:+r.len.toFixed(3),supported:true,path:'own bearings'};
    const j=backedBy(r.run,r.edge);return j?{edge:r.edge,role:r.role,len:+r.len.toFixed(3),supported:true,path:j.role==='picture-support-joist'&&Math.abs((r.run.pA[0]-j.pA[0])*joistD[1]-(r.run.pA[1]-j.pA[1])*joistD[0])>.25?'picture-frame assembly (rim / flat 2x6 / support joist)':`fastened to adjacent ${j.role||'joist'}`}:{edge:r.edge,role:r.role,len:+r.len.toFixed(3),supported:false,reason:c.reason};});
  const outsideBeams=beams.filter(bm=>!c7RectInside(poly,c7BeamRect(bm))).length;
  const {pts,missing,shared,unsupportedEnds}=c7PostPoints(cand,style,FS,poly),h=C7.POST_HALF,clashes=c7BeamClashes(beams,pts);
@@ -1244,8 +1258,14 @@ function c7Posts(len,eq,fixedA,fixedB,FS){
 // joists cannot reach a main beam gets ONE beam parallel to that edge, set in so those joists cantilever
 // within the 2 ft cap and the 1/4-backspan rule. It runs from the main beam (one shared post where they
 // meet) out to the side rim, so it also carries the rim. Connections remain flagged for production review.
+// V5.3 C7 RC correction (owner, 13 Nov 2026): with FLUSH beams the corner joists along a cut edge are carried by
+// ONE angled flush header at their ends (joined to the R1 perimeter header), not by one local stub beam and post
+// per joist (the R1 flush planner groups joist ends only within 0.025 ft, so on an angled edge every joist became
+// its own group). Dropped beams are unchanged.
+
 function angledRimPlan(runs,poly,joistD,beamD,spacing,style,FS,size,opts,scale=1,extend=false,baseLayout=null){
- if(style!=='dropped'||!runs.length)return null;
+ if((style!=='dropped'&&style!=='flush')||!runs.length)return null;const flush=style==='flush';
+ if(flush&&(scale!==1||extend))return null;
  const angled=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.3)continue;
   const t=[(b[0]-a[0])/L,(b[1]-a[1])/L],al=Math.abs(dot(t,joistD));if(al>.1&&al<.95)angled.push({i,a,b,t,len:L});}
  const lim=FS.JOISTS[spacing][size],cap=Math.min(2,lim.cant),area=poly.reduce((q,a,i)=>{const b=poly[(i+1)%poly.length];return q+a[0]*b[1]-a[1]*b[0];},0),inward=area>=0?1:-1;
@@ -1256,7 +1276,7 @@ function angledRimPlan(runs,poly,joistD,beamD,spacing,style,FS,size,opts,scale=1
  // A line whose width just grazes an edge running along it is first shifted sideways (<= 0.3 ft).
  // The `extend` variant runs each shared line to the ends of the deck stretch it lies under (local
  // repair beams are then left out: the extended line replaces them).
- const mains=[];for(const bm of base.beams.filter(b=>b.role==='shared-beam'||(!extend&&b.role==='local-support'))){const {len,d,n}=c7BeamFrame(bm);let best=null;
+ const mains=[];for(const bm of base.beams.filter(b=>flush?(b.role==='shared-beam'||b.role==='perimeter-header'):(b.role==='shared-beam'||(!extend&&b.role==='local-support')))){const {len,d,n}=c7BeamFrame(bm);let best=null;
   const clip=([g0,g1])=>extend?[g0,g1]:[Math.max(g0,0),Math.min(g1,len)];
   for(const off of [0,-.05,.05,-.1,.1,-.2,.2,-.3,.3]){const o=[bm.a[0]+n[0]*off,bm.a[1]+n[1]*off],segs=c7SafeSegments(poly,o,d,extend?-R:-.5,extend?len+R:len+.5).filter(([g0,g1])=>g1>=0&&g0<=len).map(clip).filter(([a,b])=>b-a>=1.5);
    const cover=segs.reduce((q,[a,b])=>q+b-a,0);if(!best||cover>best.cover+.5)best={o,segs,cover,off};}
@@ -1265,9 +1285,10 @@ function angledRimPlan(runs,poly,joistD,beamD,spacing,style,FS,size,opts,scale=1
  const rims=c7Rims(poly,joistD,opts).filter(r=>r.run).map(r=>r.run);
  const onEdge=(p,e)=>{const v=[p[0]-e.a[0],p[1]-e.a[1]],along=dot(v,e.t);return along>-.15&&along<e.len+.15&&Math.abs(v[0]*e.t[1]-v[1]*e.t[0])<.15;};
  const bear=(j,list)=>{const sp=[...(j.ledger?[j.a]:[]),...(j.ledgerEnd?[j.b]:[])];for(const bm of list){const u=c7Bearing(j,bm);if(u!==null)sp.push(u);}return sp;};
+ const half=(j,list)=>flush?c7HalfCross(j,list):null;
  // Members still lacking bearing on the main beams, grouped by the angled edge at their free end.
  const pend=new Map();
- for(const j of [...runs,...rims]){if(!c7RunReasons(j,bear(j,mains),style,lim).reason.length)continue;
+ for(const j of [...runs,...rims]){if(!c7RunReasons(j,bear(j,mains),style,lim,half(j,mains)).reason.length)continue;
   for(const [p,endB] of [[j.pB,true],[j.pA,false]]){if(endB?j.ledgerEnd:j.ledger)continue;const e=angled.find(e=>onEdge(p,e));if(!e)continue;
    const key=e.i+(endB?'b':'a');if(!pend.has(key))pend.set(key,{e,endB,items:[]});pend.get(key).items.push(j);}}
  const corner=[];
@@ -1280,7 +1301,9 @@ function angledRimPlan(runs,poly,joistD,beamD,spacing,style,FS,size,opts,scale=1
    const P=Math.min(...others.map(u=>Math.abs(end-u)));c=Math.min(c,P/5-.03);
    if(others.length===1){const ov=(endB?j.ledger:j.ledgerEnd)?0:Math.abs(far-others[0]);c=Math.min(c,P-4*ov-.05);}}
   c=Math.max(.5,c*scale);
-  const s=Math.abs(e.t[0]*joistD[1]-e.t[1]*joistD[0]),n=[-e.t[1]*inward,e.t[0]*inward],off=c*s,origin=[e.a[0]+n[0]*off,e.a[1]+n[1]*off];
+  const s=Math.abs(e.t[0]*joistD[1]-e.t[1]*joistD[0]);
+  if(flush)c=(C7.BEAM_HALF+.02)/Math.max(.2,s); // flush: the header's outer face on the cut edge, no overhang
+  const n=[-e.t[1]*inward,e.t[0]*inward],off=c*s,origin=[e.a[0]+n[0]*off,e.a[1]+n[1]*off];
   const crossS=items.map(j=>{const end=endB?j.pB:j.pA,dir=endB?[-joistD[0],-joistD[1]]:joistD,p=[end[0]+dir[0]*c,end[1]+dir[1]*c];return dot([p[0]-origin[0],p[1]-origin[1]],e.t);});
   const want=[Math.min(...crossS),Math.max(...crossS)],span=c7SafeSpan(poly,origin,e.t,-R,R,want);if(!span)continue;
   // Junction with the nearest main beam whose line meets this one inside both safe stretches.
@@ -1315,13 +1338,15 @@ function angledRimPlan(runs,poly,joistD,beamD,spacing,style,FS,size,opts,scale=1
    if(toCorner){m.b=J;m.fixedB=true;}else{m.a=J;m.fixedA=true;}m.len=Math.hypot(m.b[0]-m.a[0],m.b[1]-m.a[1]);}
   corner.push(cb);}
  const beams=[...mains,...corner].filter(b=>b.len>=1.5);
+ if(flush){if(!corner.length)return null;for(const cb of corner)cb.overhangFt=0;}
  for(const bm of beams){if(!bm.fixedA&&!bm.fixedB)continue;const pos=c7Posts(bm.len,bm.eq,bm.fixedA,bm.fixedB,FS);if(!pos)return null;bm.postPositions=pos;}
  for(const bm of beams){delete bm.fixedA;delete bm.fixedB;}
- const checks=[],bad=[];for(const j of runs){const r=c7RunReasons(j,bear(j,beams),style,lim);
+ const checks=[],bad=[];for(const j of runs){const r=c7RunReasons(j,bear(j,beams),style,lim,half(j,beams));
   const c={t:j.t,a:j.a,b:j.b,role:j.role||'joist',ledgerStart:j.ledger,ledgerEnd:j.ledgerEnd,spans:r.spans,back:r.back,front:r.front,ok:!r.reason.length,reason:r.reason};checks.push(c);if(!c.ok)bad.push(c);}
  return {joistNominal:size,beams,groups:[],requests:[],badRuns:bad,checks,invalidRuns:[],diagnosticCount:bad.length,
   score:beams.length*12+bad.length*300,clusterCount:beams.length,duplicates:0,planner:corner.length?'angled-rim-beams-review-required':'fitted-shared-beams-review-required'};}
 const C7_SIZE_PREF={10:0,8:1,12:2};
+
 // C7 (owner testing, 11 Nov): inset support ring for irregular outlines (concave corners, narrow sections,
 // mixed 45/22.5 degree edges). Every edge the joists END on gets one beam, set in from that edge by the joist
 // cantilever; consecutive beams meet at ONE post on the crossing of their centerlines (under both beams).
@@ -3937,7 +3962,7 @@ function stairPlacementProblem(q,index,edgeId,offset,width){
 }
 // R1 final (owner decision 11 Nov 2026): a new staircase starts 3′ 0″ wide; width stays adjustable. Saved and
 // imported stairs keep their own width (the engine's fallback for a missing width is unchanged).
-const NEW_STAIR_WIDTH=3;
+const NEW_STAIR_WIDTH=4; // owner (13 Nov 2026): new stairs default to 4′0″; saved stairs keep their widths
 function addIndependentStair(){
  if(!state.intent)return;const q=structuredClone(state.intent),position=firstAvailableStairEdge(q,NEW_STAIR_WIDTH);
  if(!position){toast(`No free edge section for another ${fmt(NEW_STAIR_WIDTH)} staircase.`);return;}
