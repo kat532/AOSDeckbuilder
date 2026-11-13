@@ -134,7 +134,10 @@ for (const [name, design, expect] of B4_CASES) {
     const box = await page.locator('#pdfConfirm').innerText();
     assert.match(box, /AOS internal · not shown to the customer/i); assert.match(box, new RegExp(`${warn.length} unresolved design warning`));
     assert.match(box, /does not approve the design or clear these warnings/); assert.equal(await page.locator('#pdfPreview').isVisible(), false, 'nothing is generated before the choice');
-    for (const t of fx.issues.types) assert.match(box, new RegExp(`${t.count} · ${t.label.replace(/[—()]/g, '.')}`));
+    // C7 UX corrections: the confirmation lists every open warning under Fix in Design or AOS Production Review.
+    assert.equal(fx.issues.fix.length + fx.issues.aos.length, warn.length, 'every warning in exactly one category');
+    for (const i of [...fx.issues.fix, ...fx.issues.aos]) assert.ok(box.includes(`${i.title} — ${i.where}`), `listed: ${i.title}`);
+    if (fx.issues.fix.length) assert.match(box, new RegExp(`Fix in Design \\(${fx.issues.fix.length}\\)`)); if (fx.issues.aos.length) assert.match(box, new RegExp(`AOS Production Review — Not Editable in Sales Designer \\(${fx.issues.aos.length}\\)`));
     if (name.startsWith('stair')) await page.screenshot({ path: path.join(SHOTS, 'rf-b4-confirmation-desktop.png') });
     await page.locator('#pdfConfirmBack').click(); await page.waitForTimeout(250);
     assert.equal(await page.locator('#pdfConfirm').isVisible(), false); assert.equal(await page.locator('#pdfPreview').isVisible(), false);
@@ -197,7 +200,9 @@ test('S1: the Stairs step shows concise internal stair warnings; the 8 ft suppor
     assert.equal(m.parts.filter(p => p.kind === 'stair-stringer-support').length > 0, supports > 0, `${ht} ft: supports generated only above 8′0″`);
     await stepBtn(page, 'Stairs').click(); await page.waitForTimeout(250);
     const note = page.locator('#stepContent [data-note="stair-review"]');
-    assert.deepEqual(await note.locator('li').evaluateAll(l => l.map(x => x.dataset.item)), keys, `${ht} ft stair notes`);
+    // C7 UX corrections: the same lines, now grouped as Fix in Design (guard, clearance) then AOS Production Review.
+    assert.deepEqual((await note.locator('li').evaluateAll(l => l.map(x => x.dataset.item))).sort(), [...keys].sort(), `${ht} ft stair notes`);
+    for (const k of keys) assert.equal(await note.locator(`li[data-item="${k}"] [data-action="fix-design"]`).count(), ['guard', 'clearance'].includes(k) ? 1 : 0, `${ht} ft ${k}: Fix button only where editable`);
     const t = await note.innerText();
     if (keys.includes('span')) assert.match(t, /Structural Review Required — stringer span/);
     if (keys.includes('handrail')) assert.match(t, /Required handrail not verified/);

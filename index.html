@@ -264,6 +264,19 @@
 .rv-confirm-list{margin:4px 0 6px;padding-left:18px;font-size:12.5px;line-height:1.45;color:#3c4954}.rv-confirm-list li{margin:3px 0}
 .stair-review{margin:8px 0 6px;padding:7px 10px;border:1px solid #f0c9a8;background:#fff7ef;border-radius:8px;font-size:12.5px;line-height:1.4;color:#5a3a1c}.stair-review-tag{display:block;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#a3262f;margin-bottom:2px}.stair-review ul{margin:0;padding-left:17px}.stair-review li.warning{font-weight:700;color:#8a2b12}
 .framing-recalc{display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid #e8c77d;background:#fff8e6;border-radius:8px;font-size:12px;line-height:1.35;color:#4f3d12}.framing-recalc small{display:block;color:#7a6630}.framing-recalc button{flex:none;padding:5px 10px;border-radius:6px;border:1px solid #c9a24a;background:#fff;font-weight:700}
+.cut-tool-row{display:flex;align-items:center;gap:10px;margin:8px 0 10px}.cut-tool-row span{font-size:11.5px;line-height:1.35;color:#5f6e7a}
+.cut-corner-btn{flex:none;min-height:40px;padding:8px 14px;border-radius:9px;border:2px solid #08795d;background:#ecf8f3;color:#065f49;font-weight:850;font-size:13.5px}
+.cut-instruction{margin:6px 0 8px;padding:9px 11px;border-radius:8px;background:#08795d;color:#fff;font-weight:800;font-size:13.5px}
+.cut-list .cut-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 0;border-top:1px solid #e5eaee;font-size:12px}.cut-list .cut-row span{flex:1 1 140px}.cut-list .cut-row button{min-height:32px;padding:4px 10px;border-radius:7px;border:1px solid #c9d3da;background:#fff;font-weight:750;font-size:11.5px}
+.cut-readout{display:grid;gap:2px;margin:6px 0 2px;padding:7px 9px;border-radius:8px;background:#f3f6f8;font-size:12px;line-height:1.35;color:#26323d}.cut-readout .cut-diag{color:#6b7985;font-size:11px}
+.fix-banner{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:8px 10px;border:2px solid #d97706;background:#fff7e6;border-radius:9px;font-size:12px;line-height:1.35;color:#5a3a06}.fix-banner b{display:block;font-size:12.5px}.fix-banner button{flex:none;min-height:32px;padding:4px 10px;border-radius:7px;border:1px solid #d97706;background:#fff;font-weight:750}
+.fix-focus{outline:3px solid #d97706!important;outline-offset:2px;border-radius:8px;box-shadow:0 0 0 6px rgba(245,158,11,.25)!important}
+.dc-group{margin:6px 0 10px;padding:8px 10px;border-radius:9px}.dc-group h4{display:flex;justify-content:space-between;margin:0 0 2px;font-size:12.5px}.dc-group h4 span{font-variant-numeric:tabular-nums}.dc-sub{margin:0 0 6px;font-size:11.5px;color:#5f6e7a}
+.dc-fix-group{background:#fff7e6;border:1px solid #f1c27a}.dc-aos-group{background:#f2f5f8;border:1px solid #d5dee6}.dc-aos-group h4{color:#334453}
+.dc-group ul{margin:0;padding:0;list-style:none}.dc-group li{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;padding:6px 0;border-top:1px solid rgba(0,0,0,.07);font-size:12px}.dc-group li .dc-title{font-weight:750}.dc-group li .dc-where{grid-column:1;color:#5f6e7a;font-size:11.5px}.dc-group li .dc-fix{grid-column:2;grid-row:1/span 2}.dc-group li details{grid-column:1/-1;font-size:11.5px;color:#4a5864}.dc-group li details p{margin:4px 0 0}
+.dc-fix{min-height:34px;padding:5px 11px;border-radius:8px;border:2px solid #d97706;background:#fff;color:#8a4b00;font-weight:850;font-size:12px}
+.stair-review .sr-cat{margin:5px 0 1px;font-size:10.5px;font-weight:850;letter-spacing:.03em;text-transform:uppercase;color:#5a3a1c}.stair-review .sr-cat[data-category="aos"]{color:#334453}.stair-review li .dc-fix{min-height:30px;margin:3px 0 2px}
+.pdf-confirm-list .pc-group{list-style:none;margin:0 0 8px -18px}.pdf-confirm-list .pc-group ul{margin:3px 0 0;padding-left:18px;font-size:12.5px}
 .pdf-preview{position:fixed;inset:0;z-index:60;background:rgba(14,20,28,.94);display:flex;flex-direction:column}.pdf-preview[hidden]{display:none}
 .pdf-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:#151c26;color:#fff;flex:0 0 auto}
 .pdf-heading{min-width:0}.pdf-heading h2{margin:0;font-size:15px;font-weight:800}.pdf-heading span{display:block;font-size:11px;color:#aab4bd;margin-top:2px}
@@ -365,7 +378,7 @@ body.pdf-open{overflow:hidden}
     <h2 id="pdfConfirmTitle">Unresolved design warnings</h2>
     <p id="pdfConfirmSummary"></p>
     <ul id="pdfConfirmList" class="pdf-confirm-list"></ul>
-    <p class="pdf-confirm-note">Continuing makes a preliminary concept only. It does not approve the design or clear these warnings; they stay open in Review › Internal › Framing.</p>
+    <p class="pdf-confirm-note">Continuing makes a preliminary concept only. It does not approve the design or clear these warnings; they stay open in Review › Internal (Design check). Return to fix the design items first.</p>
     <div class="aos-confirm-buttons">
       <button class="cancel" type="button" id="pdfConfirmBack">Return to design review</button>
       <button class="primary" type="button" id="pdfConfirmGo">Continue with preliminary concept PDF</button>
@@ -3970,6 +3983,7 @@ function setProject(raw,commit=true,keepPanel=false){
  if(live){state.rev=(state.rev||0)+1;state.model=previewModel(state.intent,state.lastFull||state.model);setFramingStatus('pending');}
  else state.model=state.intent?buildFull(state.intent):core.make(null);
  if(commit)saveHistory();
+ if(state.fixTarget&&!state.model.preview)checkFixTarget(); // C7 UX corrections: clears the fix highlight once resolved
  {const a=state.model?.geometry?.dividerAdjust,key=a&&(a.moved||a.setAside)?`${a.moved}/${a.setAside}`:'';if(key&&key!==state.dividerAdjustKey&&!state.plan.drag)setTimeout(()=>toast(`Dividers adjusted for this size/direction: ${[a.moved?`${a.moved} moved in from an end`:'',a.setAside?`${a.setAside} set aside (kept, restored when there is room)`:''].filter(Boolean).join(', ')}.`),2300);state.dividerAdjustKey=key;}
  // Rebuilding WebGL on every pointer-move makes local edge dragging lag badly.
  // Draw the updated 2D model immediately; upload 3D geometry on release.
@@ -4181,7 +4195,7 @@ function stepAttention(){const out=new Set(),m=state.model;if(!state.intent||!m)
    if(/outline|footprint|triangulat/i.test(t))out.add(0);else if(/Patio & walkway/i.test(t))out.add(8);else if(/House & Height/.test(t))out.add(1);else if(/stair/i.test(t))out.add(2);else if(/divider|border|picture/i.test(t))out.add(3);
    else if(/rail|guard/i.test(t))out.add(5);else out.add(6);}
  return out;}
-function stepTo(i){state.cornerPreview=null;if(!state.intent&&i>0){toast('Choose a shape first.');return;}
+function stepTo(i){state.cornerPreview=null;state.cutMode=false;if(!state.intent&&i>0){toast('Choose a shape first.');return;}
  if(i>0&&state.freeDraw){toast('Finish or cancel the drawing first.');return;}
  if(i>0&&state.model?.stats?.invalidGeometry){toast('Fix the deck outline first: it has crossed or overlapping edges.');return;}const fromStep=state.step;state.step=STEP_FLOW.includes(i)?i:0;state.framingDetails=false;state.posError=null;
  if(state.step===7){if(fromStep!==7)state.reviewMode='customer';state.reviewReturn=false;} // V5.3 C3: Review opens in Customer mode
@@ -4404,7 +4418,7 @@ function syncCornerState(){
  const bevel=selectedBevel(),key=`${i}:${bevel?.id||'new'}`;
  if(state.cornerKey!==key){
    state.cornerKey=key;state.cornerAngle=bevel?.angle||45;
-   state.cornerOrientation=bevel?.orientation||'first';state.cornerSize=bevel?.size||1;
+   state.cornerOrientation=bevel?.orientation||'first';state.cornerSize=bevel?.size||2; // C7 UX: 2 ft default so the preview and its handles are easy to see (clamped to what fits)
  }
  return bevel;
 }
@@ -4440,8 +4454,33 @@ function refreshCornerPreview(){
  const c=bevel?bevel.base:poly[i],a=pts[at],b=pts[at+1];
  const incoming=poly[(i-1+poly.length)%poly.length],outgoing=poly[(i+1)%poly.length];
  const inside=bevel?Boolean(bevel.inside):((c[0]-incoming[0])*(outgoing[1]-c[1])-(c[1]-incoming[1])*(outgoing[0]-c[0]))<0;
- state.cornerPreview={base:c,a,b,inside};
+ // C7 UX corrections: the cut size is the distance back from the original corner along edge A (toward the
+ // previous corner); the other side follows from the angle. Both cutbacks, the diagonal and the handle directions
+ // are kept with the preview so the plan can label them and the handles can resize the cut.
+ const n=poly.length,unit=v=>{const l=Math.hypot(v[0],v[1])||1;return [v[0]/l,v[1]/l];};
+ const prevPt=bevel?poly[(bevel.start-1+n)%n]:poly[(i-1+n)%n],nextPt=bevel?poly[(bevel.start+2)%n]:poly[(i+1)%n];
+ const toA=unit([prevPt[0]-c[0],prevPt[1]-c[1]]),toB=unit([nextPt[0]-c[0],nextPt[1]-c[1]]);
+ const sizeA=Math.hypot(a[0]-c[0],a[1]-c[1]),sizeB=Math.hypot(b[0]-c[0],b[1]-c[1]);
+ const edgeA=(bevel?(bevel.start-1+n)%n:(i-1+n)%n)+1,edgeB=(bevel?(bevel.start+1)%n:i)+1;
+ state.cornerPreview={base:c,a,b,inside,toA,toB,sizeA,sizeB,ratio:sizeA>1e-9?sizeB/sizeA:1,diag:Math.hypot(a[0]-b[0],a[1]-b[1]),edgeA,edgeB,lim:cornerSizeLimit(poly,i,state.cornerAngle,state.cornerOrientation,bevel)};
 }
+// C7 UX corrections: update the corner panel in place (field, slider, cutback readout, hint, Apply) without a
+// re-render, so a drag on the plan or a click on Apply is never lost.
+function syncCornerPanel(){const sc=$('stepContent');if(!sc)return;const cp=state.cornerPreview;
+ const field=$('cornerSizeInput');if(field&&document.activeElement!==field)field.value=formatCornerSize(state.cornerSize);
+ const slider=sc.querySelector('input[data-corner-slider]');if(slider)slider.value=state.cornerSize;
+ const ro=sc.querySelector('[data-corner-readout]');if(ro&&cp)ro.innerHTML=cutReadout(cp);
+ const hint=sc.querySelector('.corner-simple .corner-hint:last-of-type');if(hint){hint.textContent=state.cornerPreviewError||'Dashed line = preview · Nothing changes until you apply.';hint.classList.toggle('invalid',Boolean(state.cornerPreviewError));}
+ const apply=sc.querySelector('[data-action="apply-corner"]');if(apply)apply.disabled=!state.pendingCornerResult;}
+const cutReadout=cp=>`<span class="cut-main" data-cutback="a"><b>Cut size ${formatCornerSize(cp.sizeA)}</b> — measured back from the original corner along edge ${cp.edgeA}</span><span data-cutback="b">Other side: <b>${formatCornerSize(cp.sizeB)}</b> back along edge ${cp.edgeB}</span><span class="cut-diag" data-cutback="diag">Diagonal cut line ${formatCornerSize(cp.diag)} (not the cut size)</span>`;
+// Corners that can take a new cut: not already part of a cut, with room for a 45° or 22.5° cut.
+function cutCandidates(){const q=state.intent;if(!q)return [];const poly=core.polygon(q),bevels=q.bevels||[],out=[];
+ for(let i=0;i<poly.length;i++){if(bevels.some(b=>b.start===i||b.start+1===i))continue;
+  if([45,22.5].some(a=>{const l=cornerSizeLimit(poly,i,a,'first',null);return l.max>=l.min;}))out.push(i);}
+ return out;}
+const cutMarkers=()=>{const q=state.intent;if(!q)return [];const poly=core.polygon(q);return (q.bevels||[]).map((b,k)=>{const a=poly[b.start],c=poly[(b.start+1)%poly.length];return a&&c?{k,bevel:b,mid:[(a[0]+c[0])/2,(a[1]+c[1])/2]}:null;}).filter(Boolean);};
+function cutHandleAt(l){const cp=state.cornerPreview;if(!cp||state.step!==0||state.selectedCorner===null)return null;const r=(window.innerWidth<801?26:18);
+ let best=null;for(const k of ['a','b']){const t=planXY(cp[k]),d=Math.hypot(t[0]-l.x,t[1]-l.y);if(d<=r&&(!best||d<best.d))best={k,d};}return best?.k||null;}
 function formatCornerSize(feet){return fmt(Math.round(feet*12)/12);}
 // V5.2 A2: T and U section dimensions. Fields appear while the outline still has the template's
 // structure (8 corners in the template order); after free reshaping, tap-to-edit is used instead.
@@ -4496,6 +4535,13 @@ function renderShapePanel(q){
  // corner was selected). When the plan has work in it, say up front that a change asks first.
  const worked=[q.staircases.length?'stairs':'',Object.keys(q.railOverrides||{}).length?'custom railing finishes':'',q.openings?.length?'doors and windows':'',q.bevels?.length||q.features?.length?'angled cuts':'',q.surfaces?.length?'patios or walkways':''].filter(Boolean);
  let html=`<div class="shape-inline"><span><b>${q.shape==='free'?'Custom':q.shape==='rectangle'?'Rectangle':q.shape==='square'?'Square':q.shape+'-Shape'}</b> · ${poly.length} corners</span><button data-action="choose-shape" class="change-shape">Change Deck Shape</button></div>${worked.length?`<div class="editor-tip shape-change-tip">This plan has ${worked.join(', ')}. Changing the shape shows what is kept and what is removed before anything changes; Keep Current Shape cancels. To start over instead, use ＋ New Plan.</div>`:''}`;
+ {const oc=designChecks().filter(c=>c.key==='outline');if(oc.length)html+=`<div class="framing-checks" data-section="shape-checks">${designCheckHtml(oc)}</div>`;} // C7 UX: an invalid outline is fixed here
+ // C7 UX corrections: Cut Corner is a visible tool, not something found by tapping a corner by accident.
+ if(!state.cutMode)html+=`<div class="cut-tool-row"><button type="button" class="cut-corner-btn" data-action="cut-corner-mode" aria-label="Cut Corner: choose a deck corner to cut at 45° or 22.5°">✂ Cut Corner</button><span>Trim an outside corner or fill an inside notch at 45° or 22.5°.</span></div>`;
+ if(state.cutMode&&corner===null){const cand=cutCandidates();
+   html+=`<div class="editor-panel cut-mode selected-item" data-panel="cut-corner"><div class="editor-head">CUT CORNER<span>${cand.length} corner${cand.length===1?'':'s'} available</span></div><div class="cut-instruction" role="status">Select the corner you want to cut.</div><div class="editor-tip">Tap a highlighted pin on the plan. Then choose 45° or 22.5°, set the size (type it or drag the round handles on the plan) and press Apply. Nothing changes until you apply.</div>${cand.length?'':'<div class="corner-hint invalid">No corner has room for a cut. Edit an existing cut below, or change the deck size.</div>'}<div class="editor-actions"><button type="button" data-action="cut-mode-cancel">Cancel</button></div></div>`;}
+ if((q.bevels||[]).length&&!(corner!==null&&poly[corner])){
+   html+=`<div class="editor-panel cut-list" data-panel="cut-list"><div class="editor-head">CORNER CUTS<span>${q.bevels.length}</span></div>${q.bevels.map((b,k)=>`<div class="cut-row" data-cut="${esc(b.id)}"><span><b>Cut ${k+1}</b> · ${b.angle}° · ${formatCornerSize(b.size)} back${b.inside?' · fills notch':''}</span><button type="button" data-action="cut-edit" data-cut="${esc(b.id)}">Edit / resize</button><button type="button" class="corner-secondary" data-action="cut-remove" data-cut="${esc(b.id)}">Remove</button></div>`).join('')}</div>`;}
  if(corner===null&&edge===null)html+=`<div class="field-row">${input('width','OVERALL WIDTH',q.width,4,48)}${input('depth','OVERALL DEPTH',q.depth,4,42)}</div><div class="editor-tip overall-tip">Overall = the outside size of the whole deck${poly.length>4?' (dark labels on the plan)':''}. To set one side, tap its measurement ✎ on the plan.</div>`;
  if(corner===null&&edge===null&&(q.startShape||q.shape)==='L'){
    html+=`<div class="editor-actions"><button data-action="flip-l">⇄ Flip L left / right</button></div>`;
@@ -4514,15 +4560,18 @@ function renderShapePanel(q){
    const inside=bevel?Boolean(bevel.inside):cross([p[0]-pr[0],p[1]-pr[1]],[nx[0]-p[0],nx[1]-p[1]])<0;
    const limit=cornerSizeLimit(poly,corner,state.cornerAngle,state.cornerOrientation,bevel);
    const size=state.cornerSize;
-   html+=`<div class="editor-panel corner-simple selected-item"><div class="editor-head">SELECTED · ${bevel?'ANGLED CORNER':'CORNER '+(corner+1)}<span>${inside?'Inside · fills notch':'Outside · trims corner'}</span></div>
-   <div class="corner-hint">${bevel?'Adjust the size below, or restore the original corner.':'Choose an angle and size. The dashed line shows the result before you apply it.'}</div>
+   const cutNo=bevel?(q.bevels||[]).indexOf(bevel)+1:0;
+   html+=`<div class="editor-panel corner-simple selected-item" data-panel="corner-cut"><div class="editor-head">${bevel?`SELECTED · CUT ${cutNo} · EDIT`:`SELECTED · CORNER ${corner+1} · CUT CORNER`}<span>${inside?'Inside · fills notch':'Outside · trims corner'}</span></div>
+   <div class="corner-hint">${bevel?'Resize this cut, or remove it to restore the original corner.':'Choose 45° or 22.5° and a size. The dashed line shows the result before you apply it.'}</div>
    ${bevel?'':`<div class="editor-actions corner-choice"><button data-action="corner-angle" data-value="45" class="${state.cornerAngle===45?'selected':''}">45°</button><button data-action="corner-angle" data-value="22.5" class="${state.cornerAngle===22.5?'selected':''}">22.5°</button></div>`}
    ${!bevel&&state.cornerAngle===22.5?'<button class="corner-flip" data-action="corner-flip">⇄ Flip cut direction</button>':''}
-   <div class="corner-control"><label for="cornerSizeInput">Cut size</label><input id="cornerSizeInput" data-shape-field="corner-size" value="${fmt(size)}" aria-label="Exact corner cut size in feet and inches" inputmode="text"></div>
+   <div class="corner-control"><label for="cornerSizeInput">Cut size</label><input id="cornerSizeInput" data-shape-field="corner-size" value="${fmt(size)}" aria-label="Exact corner cut size in feet and inches, measured back from the original corner" inputmode="text"></div>
+   <div class="cut-readout" data-corner-readout>${state.cornerPreview?cutReadout(state.cornerPreview):''}</div>
+   <div class="corner-hint drag-hint">Or drag a round handle on the plan. The connected edges keep their angles.</div>
    <input aria-label="Adjust corner cut size" type="range" data-corner-slider min="${limit.min}" max="${Math.max(limit.min,limit.max)}" step="any" value="${size}" ${limit.max<limit.min?'disabled':''}>
    <div class="corner-hint ${state.cornerPreviewError?'invalid':''}">${state.cornerPreviewError||'Dashed line = preview · Nothing changes until you apply.'}</div>
-   <div class="editor-actions"><button class="primary corner-apply" data-action="apply-corner" ${!state.pendingCornerResult?'disabled':''}>${bevel?'✓ Update Cut':'✓ Apply Cut'}</button><button data-action="cancel-corner">Done</button></div>
-   ${bevel?'<button class="corner-secondary" data-action="remove-bevel">↶ Restore original corner</button>':'<button class="corner-secondary" data-action="delete-corner">Remove this corner point</button>'}</div>`;
+   <div class="editor-actions"><button class="primary corner-apply" data-action="apply-corner" ${!state.pendingCornerResult?'disabled':''}>${bevel?'✓ Update Cut':'✓ Apply Cut'}</button><button data-action="cancel-corner">Cancel</button></div>
+   ${bevel?'<button class="corner-secondary" data-action="remove-bevel">↶ Remove cut · restore original corner</button>':'<button class="corner-secondary" data-action="delete-corner">Remove this corner point</button>'}</div>`;
  }else if(edge!==null&&es[edge]){
    const e=es[edge];
    html+=`<div class="editor-panel edge-length-panel selected-item"><div class="editor-head">SELECTED · EDGE ${edge+1}<span>now ${exactEdgeLabel(e.len)}</span></div><label class="edge-length-input">Set exact length of this edge (feet / inches)<input data-edge-field="length" value="${exactEdgeLabel(e.len)}" inputmode="text" aria-label="Exact edge length in feet and inches" placeholder="4′ 0″"></label>${state.edgeError?`<div class="field-error" role="alert">${esc(state.edgeError)}</div>`:''}<div class="editor-actions edge-actions-row"><button type="button" class="edge-apply" data-action="apply-edge-length">✓ Apply Length</button><button type="button" class="edge-done" data-action="done-edge">Done</button></div><div class="editor-tip">Tap a measurement on the drawing to edit it. The surrounding edges keep their angles.</div><div class="editor-actions"><button data-action="shape-feature" data-value="bump">+ Bump-out</button><button data-action="shape-feature" data-value="recess">+ Recess</button><button data-action="shape-split">+ Point</button></div></div>`;
@@ -4530,7 +4579,7 @@ function renderShapePanel(q){
      const f=state.featureDraft;
      html+=`<div class="editor-panel"><div class="editor-head">${state.shapeTool==='bump'?'BUMP-OUT':'RECESS'}</div><div class="editor-fields"><label>Width<input data-shape-field="feature-width" value="${fmt(f.width)}"></label><label>Depth<input data-shape-field="feature-depth" value="${fmt(f.depth)}"></label><label>Position from edge start (%)<input type="number" min="5" max="95" data-shape-field="feature-position" value="${Math.round(f.fraction*100)}"></label></div><div class="editor-actions"><button data-action="preview-feature">Preview</button><button class="primary" data-action="apply-feature">Apply to deck</button><button data-action="cancel-preview">Cancel</button></div></div>`;
    }
- }else html+=`<div class="shape-help"><strong>Edit your deck shape</strong><p>Tap a dimension to enter an exact measurement. Drag an edge or corner to reshape your deck. Tap a corner to add an angled cut.</p></div>`;
+ }else if(!state.cutMode)html+=`<div class="shape-help"><strong>Edit your deck shape</strong><p>Tap a dimension to enter an exact measurement. Drag an edge or corner to reshape your deck. Use ✂ Cut Corner to add an angled corner.</p></div>`;
  if(corner===null&&q.features?.length){
    const f=selectedFeature()||q.features.at(-1),editing=state.shapeTool==='feature-edit';
    html+=`<div class="editor-panel"><div class="editor-head">ADDED SECTIONS <span>${q.features.length}</span></div><div class="editor-fields"><label>Choose section<select data-feature-select>${q.features.map((x,i)=>`<option value="${x.id}" ${x.id===f.id?'selected':''}>${i+1}. ${x.kind==='bump'?'Bump-out':'Recess'}</option>`).join('')}</select></label></div><div class="editor-actions"><button data-action="feature-edit">Edit selected</button><button data-action="feature-remove" class="danger">Remove selected</button></div>${editing?`<div class="editor-fields"><label>Width<input data-shape-field="feature-width" value="${fmt(f.width)}"></label><label>Depth<input data-shape-field="feature-depth" value="${fmt(f.depth)}"></label><label>Position (%)<input type="number" data-shape-field="feature-position" min="5" max="95" value="${Math.round(f.fraction*100)}"></label></div><div class="editor-actions"><button data-action="preview-feature-edit">Preview change</button><button class="primary" data-action="apply-feature-edit">Update section</button></div>`:''}</div>`;
@@ -4744,16 +4793,26 @@ function changeOpening(update,done){const q=structuredClone(state.intent),o=(q.o
  setProject(q);if(done)toast(done);return true;}
 // C7 release fixes S1: concise internal review lines for the selected stair, where James edits stairs. The same
 // items stay in Framing and Review › Internal. Built from the current model; nothing here changes the design.
+const fixHere=(stair,what)=>{const t=state.fixTarget;if(!t||t.stair!==stair.id)return false;return what==='width'?t.kind==='stair-width':t.kind==='stair-side'&&t.side===what;};
+function stairChecks(q,stair){const i=q.staircases.indexOf(stair);return designChecks().filter(c=>c.target?.stair===stair.id||(c.cat==='aos'&&c.where===stairLabel(i)));}
 function stairReviewNotes(q,stair,m=state.model){if(!stair||!m||m.preview)return [];const out=[],al=m.alerts||[];
  const onEdge=a=>new RegExp(`(^|\\b)[Ss]tair on edge ${stair.edge+1}\\b`).test(String(a.message));
  const span=(m.stats.stairSpanReview||[]).filter(r=>r.stair===stair.id);
  if(span.length)out.push({key:'span',level:'warning',text:`Structural Review Required — stringer span (${span.map(r=>fmt(r.run)).join(', ')} unsupported; 6 ft limit)`});
  if(al.some(a=>a.code==='stair-handrail-required'&&onEdge(a)))out.push({key:'handrail',level:'warning',text:'Required handrail not verified'});
  if(al.some(a=>a.code==='stair-guard-required'&&onEdge(a)))out.push({key:'guard',level:'warning',text:'Open stair side needs a guard — turn the rail on or confirm in review'});
+ // (C7 UX corrections: the Fix in Design button highlights the side and its rail button.)
  if(al.some(a=>(a.code==='stair-finished-clearance'||a.code==='stair-rail-clear-width')&&onEdge(a)))out.push({key:'clearance',level:'review',text:'Stair clearance requires review'});
  if(al.some(a=>(a.code==='stair-stringer-support'||a.code==='stair-intermediate-support')&&onEdge(a)))out.push({key:'supports',level:'review',text:'Generated stair supports are a concept — AOS review'});
  return out;}
-const stairNotesHtml=notes=>notes.length?`<div class="stair-review" data-note="stair-review" role="note"><span class="stair-review-tag">AOS internal</span><ul>${notes.map(n=>`<li data-item="${n.key}" class="${n.level}">${esc(n.text)}</li>`).join('')}</ul></div>`:'';
+// C7 UX corrections: the Stairs-step lines are split into Fix in Design (with a working Fix button) and AOS
+// Production Review (no button). The wording of each line is unchanged from the release fixes (S1).
+const FIXABLE_STAIR_NOTES={guard:'stair-guard',clearance:'stair-width'};
+const stairNotesHtml=(notes,q,stair)=>{if(!notes.length)return '';const checks=q&&stair?stairChecks(q,stair):[];
+ const fixId=n=>{const c=checks.find(x=>x.cat==='fix'&&(n.key==='guard'?x.key==='guard':x.key===n.key));return c?.id||null;};
+ const fx=notes.filter(n=>FIXABLE_STAIR_NOTES[n.key]&&fixId(n)),ao=notes.filter(n=>!fx.includes(n));
+ const li=n=>`<li data-item="${n.key}" class="${n.level}">${esc(n.text)}${fx.includes(n)?` <button type="button" class="dc-fix" data-action="fix-design" data-check="${esc(fixId(n))}">Fix in Design</button>`:''}</li>`;
+ return `<div class="stair-review" data-note="stair-review" role="note"><span class="stair-review-tag">AOS internal</span>${fx.length?`<p class="sr-cat" data-category="fix">Fix in Design</p><ul>${fx.map(li).join('')}</ul>`:''}${ao.length?`<p class="sr-cat" data-category="aos">${AOS_REVIEW_LABEL}</p><ul>${ao.map(li).join('')}</ul>`:''}</div>`;};
 function renderStairPanel(q){
  const list=q.staircases||[];state.stairSelected=clamp(state.stairSelected,0,Math.max(0,list.length-1));
  const stair=list[state.stairSelected],g=state.model.geometry.stairs?.[state.stairSelected];
@@ -4762,9 +4821,9 @@ function renderStairPanel(q){
    const e=core.edges(core.polygon(q))[stair.edge];
    // V5.2 A3: full-width stairs and landings.
    const full=Boolean(stair.fullWidth),L=stair.landing,gl=g?.landing,canLand=q.height>=core.LANDING_MIN_HEIGHT-1e-9;
-   html+=`<div class="editor-panel"><div class="editor-head">STAIR ${state.stairSelected+1} · EDGE ${stair.edge+1}<span>${g?.risers||'—'} risers${gl?` · ${gl.upperRisers} + ${gl.lowerRisers}`:''}</span></div>${stairNotesHtml(stairReviewNotes(q,stair))}
+   html+=`<div class="editor-panel"><div class="editor-head">STAIR ${state.stairSelected+1} · EDGE ${stair.edge+1}<span>${g?.risers||'—'} risers${gl?` · ${gl.upperRisers} + ${gl.lowerRisers}`:''}</span></div>${stairNotesHtml(stairReviewNotes(q,stair),q,stair)}
    <div class="editor-actions stair-options"><button data-action="stair-full" class="${full?'selected':''}" aria-pressed="${full}">Full edge width ${full?'✓':'+'}</button><button data-action="stair-landing" class="${L?'selected':''}" aria-pressed="${Boolean(L)}" ${!canLand&&!L?'disabled':''}>Landing ${L?'✓':'+'}</button></div>
-   <div class="editor-fields"><label>Stair width (ft / in)<input data-stair-field="width" value="${fmt(stair.width)}" ${full?'disabled':''}></label></div>
+   <div class="editor-fields"><label${fixHere(stair,'width')?' class="fix-focus"':''}>Stair width (ft / in)<input data-stair-field="width" value="${fmt(stair.width)}" ${full?'disabled':''}></label></div>
    ${(()=>{const fr=sideFrame(q,stair.edge,'stair');return fr?posBlock({kind:'stair',ref:state.stairRef,frame:fr,offset:full?0:stair.offset,width:full?fr.len:stair.width,what:'stairs',disabled:full,
      label:`Attached to <b>deck edge ${stair.edge+1}</b> · ${fmt(fr.len)} long (highlighted on the plan).<br>Left / Right as seen <b>standing outside the deck, facing this edge</b>. Measured to the <b>closest side of the stairs</b>, not their center.${full?' A full-width stair fills the whole edge.':''}`}):'';})()}
    ${full?`<div class="editor-tip">Spans the whole ${fmt(e?.len||stair.width)} edge and follows it if the edge changes length.</div>`:''}
@@ -4774,7 +4833,7 @@ function renderStairPanel(q){
    <p class="group-title landing-sub">Landing decking direction</p><div class="seg wrap" data-landing-decklines>${[['match','Match main deck'],['horizontal','↔ Horizontal'],['vertical','↕ Vertical'],['diagonal-left','⟍ Diagonal left'],['diagonal-right','⟋ Diagonal right']].map(([v,t])=>`<button type="button" data-action="landing-deckline" data-value="${v}" class="${(L.deckLine||'match')===v?'selected':''}" aria-pressed="${(L.deckLine||'match')===v}">${t}</button>`).join('')}</div>
    <div class="editor-tip">Uses the main deck's ${esc(deckCol(q.decking))} boards${q.borderCount?` with a ${q.borderCount===2?'double':'single'} ${esc(deckCol(q.border))} picture frame`:''}. ${(L.deckLine||'match')==='match'?`Follows the main deck's board direction (now ${({horizontal:'horizontal',vertical:'vertical','diagonal-left':'diagonal left','diagonal-right':'diagonal right'})[state.model.geometry.deckLineResolved]||q.deckLine}).`:'Horizontal runs parallel to the deck edge, like the treads; vertical runs down the stairs; diagonals lean 45° to your left or right as you walk down.'}${gl?.decking?` ${gl.decking.fieldBoards} field + ${gl.decking.frameBoards} frame boards.`:''}</div>
    <div class="editor-tip">${gl?`Upper flight: ${gl.upperRisers} risers down to the landing. Lower flight: ${gl.lowerRisers} risers to grade. Every riser ${inchText(g.rise)}; the landing height is set to a whole number of risers. `:''}Landing posts, footings and framing are drawn as a concept for AOS production review, not an approved structure.</div>`:''}
-   ${!canLand&&!L?`<div class="editor-tip">A landing needs at least four risers: a deck about ${fmt(core.LANDING_MIN_HEIGHT)} high or more.</div>`:''}<div class="editor-actions"><button data-action="stair-rail" data-side="left" class="${stair.rails.left?'selected':''}">Left rail ${stair.rails.left?'✓':'+'}</button><button data-action="stair-rail" data-side="right" class="${stair.rails.right?'selected':''}">Right rail ${stair.rails.right?'✓':'+'}</button><span class="rail-side-note">Rail left/right: as you walk down the stairs.</span><button data-action="stair-remove" class="danger">Remove selected</button></div><div class="editor-tip">Drag this staircase in 2D to slide it along its edge. Tap another exposed edge to relocate it.</div></div>`;
+   ${!canLand&&!L?`<div class="editor-tip">A landing needs at least four risers: a deck about ${fmt(core.LANDING_MIN_HEIGHT)} high or more.</div>`:''}<div class="editor-actions"><button data-action="stair-rail" data-side="left" class="${stair.rails.left?'selected':''}${fixHere(stair,'left')?' fix-focus':''}">Left rail ${stair.rails.left?'✓':'+'}</button><button data-action="stair-rail" data-side="right" class="${stair.rails.right?'selected':''}${fixHere(stair,'right')?' fix-focus':''}">Right rail ${stair.rails.right?'✓':'+'}</button><span class="rail-side-note">Rail left/right: as you walk down the stairs.</span><button data-action="stair-remove" class="danger">Remove selected</button></div><div class="editor-tip">Drag this staircase in 2D to slide it along its edge. Tap another exposed edge to relocate it.</div></div>`;
  }
  return html;
 }
@@ -4890,6 +4949,7 @@ function renderReviewPanel(q){const m=state.model,st=m.stats,mode=state.reviewMo
   html+=reviewDownloads()+`<p class="rv-small">Design concept for discussion. On-screen colors are approximate; AOS confirms final measurements and construction details before building.</p>`;
  }else{
   html+=`<p class="rv-small rv-internal-note">Internal view for AOS staff. This switch only changes what is shown on screen; it is not a password or permission.</p>`;
+  html+=`<section class="rv-section rv-design-check" data-section="design-check"><h3>Design check (internal)</h3>${designCheckHtml(designChecks(),{details:true,empty:'<p class="rv-small">Nothing to fix in the design. Production review is still required.</p>'})}</section>`;
   html+=reviewProductConfirm(q);
   html+=`<div class="rv-tabs">${seg('reviewTab',[['materials','Materials'],['framing','Framing']],tab)}</div>`;
   html+=tab==='framing'?reviewFraming(q,m):reviewMaterials(q,m);
@@ -5159,13 +5219,85 @@ const pdfState={doc:null,bytes:null,opener:null};
 // Unresolved warnings = every current alert at level "warning" (structural, guard, handrail and other code
 // screening). Standing production-review notes (level "review"/"info") are on every design and do not stop the
 // streamlined flow. Nothing is dismissed: the check runs again on every request.
+
+// ---- C7 UX corrections: design checks in two categories ----
+// A "Fix in Design": only where an editor in this designer can actually resolve the item; each one names the
+//   location, opens the right step, highlights the place in 2D and clears itself when the model no longer reports it.
+// B "AOS Production Review — Not Editable in Sales Designer": everything the designer cannot resolve (stringer
+//   spans under the owner's 8 ft rule, required graspable handrails, structural connections, framing without a
+//   verified support solution, sizing/bearing/mounting). Nothing is hidden or reworded: the full engine message
+//   stays with every item, and the Review list below still shows every alert word for word.
+const AOS_REVIEW_LABEL='AOS Production Review — Not Editable in Sales Designer';
+const stairLabel=i=>`Stair ${i+1}`;
+const AOS_TITLES=[[/^Framing layout is an explicit bearing concept/,'Framing concept: species, grade and spans to verify'],[/^Preliminary ledgers on house edges/,'Ledger attachment to verify'],[/^Some joists may run parallel to a house ledger/,'Ledger without joist ends'],
+ [/^Interior\/shared beams/,'Shared beam and post reactions'],[/pairs of footings closer than/,'Footing spacing'],[/posts? carry two beam ends/,'Shared post connection'],[/angled corner beams? proposed/,'Angled corner beams'],
+ [/conceptual footing pads extend beyond/,'Footings beyond the deck projection'],[/supplemental blocks/,'Picture-frame end blocking'],[/^Angled picture-frame edges|^Double picture-frame corners/,'Picture-frame support and blocking'],
+ [/^Diagonal boards use a provisional/,'Diagonal decking joist spacing'],[/^Flush beam/,'Flush beam hangers'],[/corner trimmer/,'Corner trimmer omitted (duplicate)'],[/^Alternative uniform joist sizes/,'Trimmer and header loads'],
+ [/^Some irregular areas need local headers/,'Local headers and shared beams'],[/tributary load|exceed the one-sided prescriptive/,'Beam load range'],[/^Stair landing on edge \d+ is .* above grade/,'Landing guards'],
+ [/^Stair landing on edge/,'Stair landing framing'],[/turns (left|right) at its landing/,'Turning stair connection'],[/^Stair lower landing/,'Lower landing and stringer bearing'],[/staircases require field verification/,'Stair field verification'],
+ [/footprints project beyond the deck outline/,'Beam/post footprint beyond the outline'],[/no feasible support-post spacing/,'Beam post spacing'],[/preliminary layout ONLY/,'Single primary beam layout'],[/preliminary shared beams only/,'Irregular deck shared beams'],[/Divider crosses main joists/,'Divider support framing']];
+function designChecks(m=state.model,q=state.intent){if(!m||!q||m.preview)return [];const out=[],seen={},al=m.alerts||[],es=m.geometry?.edges||[];
+ // Map "stair on edge N" alerts to the staircase they describe (alerts are emitted in staircase order).
+ const stairFor=(a,pred=()=>true)=>{const n=Number((/[Ss]tair on edge (\d+)/.exec(alertText(a.message))||[])[1]);if(!n)return -1;const k=`${a.code||a.message.slice(0,30)}|${n}`;seen[k]=(seen[k]||0);
+   const list=q.staircases.map((st,i)=>({st,i})).filter(x=>x.st.edge===n-1&&pred(x.st));const hit=list[seen[k]++];return hit?hit.i:-1;};
+ const push=(it)=>{const ex=out.find(x=>x.id===it.id);if(ex){ex.alerts.push(...it.alerts);if(it.level==='warning')ex.level='warning';return;}out.push(it);};
+ al.forEach((a,idx)=>{if(a.level==='info')return;const msg=alertText(a.message),c=a.code||'',base={level:a.level,alerts:[idx],text:msg};
+  if(c==='guard-required'){const edges=((/edges? ([\d, ]+) ha/.exec(msg)||[])[1]||'').split(/[ ,]+/).filter(Boolean).map(x=>Number(x)-1);
+    push({...base,id:'guard-required',key:'guard',cat:'fix',title:`Missing guard${edges.length>1?'s':''} on the deck edge${edges.length>1?'s':''}`,where:`Edge${edges.length>1?'s':''} ${edges.map(i=>i+1).join(', ')}`,target:{step:5,kind:'edges',edges},how:`Tap the highlighted edge${edges.length>1?'s':''} on the plan to add railing (or confirm a wall or bench in AOS review).`});return;}
+  if(c==='stair-guard-required'){const side=/its (left|right) side/.exec(msg)?.[1]||'left',i=stairFor(a,st=>!st.rails[side]);if(i<0)return;const st=q.staircases[i];
+    push({...base,id:`stair-guard-${st.id}-${side}`,key:'guard',cat:'fix',title:'Open stair side needs a guard',where:`${stairLabel(i)} · ${side} side`,target:{step:2,kind:'stair-side',stair:st.id,index:i,side},how:`Turn on the ${side} rail for ${stairLabel(i)} (highlighted).`});return;}
+  if(c==='stair-rail-clear-width'||c==='stair-finished-clearance'){const i=stairFor(a);if(i<0)return;const st=q.staircases[i],sides=(st.rails.left?1:0)+(st.rails.right?1:0),minIn=Math.ceil(36+sides*(1.5+.21*12)-1e-9); // 36 in. clear between the posts (1½ in. inset + post on each railed side)
+    push({...base,id:`stair-width-${st.id}`,key:'clearance',cat:'fix',title:'Stair clear width below 36 in.',where:stairLabel(i),target:{step:2,kind:'stair-width',stair:st.id,index:i,minFt:minIn/12},how:`Widen ${stairLabel(i)} to at least ${fmt(minIn/12)} (highlighted field), or keep it and confirm the handrail layout in AOS review.`});return;}
+  if(/^Stair on edge \d+: its landing or lower flight runs back under the deck/.test(msg)){const i=stairFor({...a,code:'stair-under'});if(i<0)return;const st=q.staircases[i];
+    push({...base,id:`stair-under-${st.id}`,key:'stair-under',cat:'fix',title:'Stair runs back under the deck',where:stairLabel(i),target:{step:2,kind:'stair',stair:st.id,index:i},how:`Move ${stairLabel(i)}, shorten its landing or turn it the other way.`});return;}
+  {const mo=/^(.+?) (\d+) \(.* wide, edge (\d+)\) is hidden because/.exec(msg);if(mo){const o=(q.openings||[])[Number(mo[2])-1];if(o){push({...base,id:`opening-${o.id}`,key:'opening',cat:'fix',title:`${mo[1]} does not fit`,where:`${mo[1]} ${mo[2]} · edge ${mo[3]}`,target:{step:1,kind:'opening',id:o.id,edge:Number(mo[3])-1},how:'Move, resize or delete the highlighted door/window.'});return;}}}
+  if(/is hidden because it runs into the house/.test(msg)){const hid=(q.surfaces||[]).filter(sf=>core.surfaceProblem(q,es,sf));const k=(seen.surface=(seen.surface||0))+0;seen.surface++;const sf=hid[k];
+    if(sf){const T=core.SURFACE_TYPES[sf.type];push({...base,id:`surface-${sf.id}`,key:'surface',cat:'fix',title:`${T.label} runs into the house`,where:`${T.label} ${fmt(sf.width)} × ${fmt(sf.length)}`,target:{step:8,kind:'surface',id:sf.id},how:`Move or resize the highlighted ${T.label.toLowerCase()} away from the house.`});return;}}
+  if(/^No ledger edges selected/.test(msg)&&q.supportMode==='ledger'&&q.houseEdges.length){push({...base,id:'no-ledger',key:'ledger',cat:'fix',title:'No ledger on a house wall',where:`House edge${q.houseEdges.length>1?'s':''} ${q.houseEdges.map(i=>i+1).join(', ')}`,target:{step:6,kind:'edges',edges:[...q.houseEdges],ledger:true},how:'Add a ledger on a highlighted house wall (Add ledger), or choose Freestanding.'});return;}
+  if(/^Invalid deck outline|^Deck footprint cannot be triangulated/.test(msg)){push({...base,id:'outline',key:'outline',cat:'fix',title:'Deck outline needs correcting',where:'Deck outline',target:{step:0,kind:'outline'},how:'Fix the highlighted outline in Shape & Size.'});return;}
+  // Category B: everything else.
+  let title='Structural / production detail',where='Whole deck',key='aos';
+  if(c==='stair-stringer-span'){const i=stairFor(a);title='Structural Review Required — stringer span';where=i>=0?stairLabel(i):where;key='span';}
+  else if(c==='stair-handrail-required'){const i=stairFor(a);title='Required graspable handrail (not modeled)';where=i>=0?stairLabel(i):where;key='handrail';}
+  else if(c==='stair-stringer-support'||c==='stair-intermediate-support'){const i=stairFor(a);title='Generated stair supports — sizing and connections';where=i>=0?stairLabel(i):where;key='supports';}
+  else if(c==='framing-structural-review')title='Framing without a verified support solution';
+  else if(c==='framing-faults-marked')title='Framing members marked NOT BUILDABLE';
+  else if(c==='rim-support')title='Load-carrying rim without verified support';
+  else if(c==='rail-post-mounting')title='Railing post mounting and blocking';
+  else if(/joist runs do not yet have confirmed beam\/ledger bearing/.test(msg))title='Joist bearing not verified';
+  else if((()=>{for(const [re,t] of AOS_TITLES)if(re.test(msg)){title=t;return true;}return false;})()){const e=/[Ss]tair (?:landing )?on edge (\d+)/.exec(msg);if(e)where=`Stair on edge ${e[1]}`;}
+  else if(/joists exceed the selected/.test(msg))title='Joist span beyond the selected layout';
+  else if(/beam|post|footing|header|trimmer|tributary|reaction/i.test(msg))title='Beam, post or footing detail';
+  else if(/ledger/i.test(msg))title='Ledger / independent bearing';
+  push({...base,id:`aos-${idx}`,key,cat:'aos',title,where});});
+ return out;}
+// Is the item the user set out to fix still reported? (Partial fixes narrow the highlight.)
+function fixStillOpen(t){const now=designChecks();if(t.kind==='edges'&&t.id==='guard-required'){const g=now.find(x=>x.id==='guard-required');if(!g)return false;const left=t.edges.filter(e=>g.target.edges.includes(e));if(!left.length)return false;t.edges=left;return true;}
+ return now.some(x=>x.id===t.id);}
+function checkFixTarget(){const t=state.fixTarget;if(!t||!state.model||state.model.preview)return;if(fixStillOpen(t))return;
+ state.fixTarget=null;state.fixResolved=t.title;setTimeout(()=>toast(`✓ Fixed: ${t.title} — the warning has cleared.`),0);}
+function fixInDesign(id){const it=designChecks().find(x=>x.id===id);if(!it||it.cat!=='fix')return false;const t={...it.target,id:it.id,title:it.title,how:it.how,where:it.where};
+ if(state.step===LAST_STEP)state.reviewReturn=true;state.fixTarget=t;state.fixResolved=null;
+ if(t.kind==='edges'&&!t.ledger)state.railTab='locations';
+ if(t.kind==='opening'){state.houseTab='walls';state.openingSelected=t.id;}
+ if(t.kind==='surface')state.surfaceSelected=t.id;
+ if(t.index!==undefined)state.stairSelected=t.index;
+ if(state.step!==t.step)stepTo(t.step);else{renderPanel();planDraw();}
+ state.fixTarget=t;if(t.index!==undefined)state.stairSelected=t.index;renderPanel();planDraw();
+ const sc=$('stepContent');const f=sc&&sc.querySelector('.fix-focus');if(f&&f.scrollIntoView)f.scrollIntoView({block:'nearest'});return true;}
+const fixBannerHtml=()=>{const t=state.fixTarget;if(!t||state.step!==t.step)return '';return `<div class="fix-banner" role="status" data-note="fix-target"><span><b>Fix in Design · ${esc(t.where)}</b>${esc(t.how)}</span><button type="button" data-action="fix-stop">Stop</button></div>`;};
+function designCheckHtml(items,opts={}){const fix=items.filter(i=>i.cat==='fix'),aos=items.filter(i=>i.cat==='aos');if(!items.length)return opts.empty||'';
+ const li=i=>`<li data-check="${esc(i.id)}" data-key="${i.key}" class="${i.level}"><span class="dc-title">${esc(i.title)}</span><span class="dc-where">${esc(i.where)}</span>${i.cat==='fix'?`<button type="button" class="dc-fix" data-action="fix-design" data-check="${esc(i.id)}">Fix in Design</button>`:''}${opts.details?`<details><summary>Details</summary><p>${esc(i.text)}</p></details>`:''}</li>`;
+ return `${fix.length?`<div class="dc-group dc-fix-group" data-category="fix"><h4>Fix in Design <span>${fix.length}</span></h4><p class="dc-sub">You can correct ${fix.length===1?'this':'these'} now with the existing controls.</p><ul>${fix.map(li).join('')}</ul></div>`:''}${aos.length?`<div class="dc-group dc-aos-group" data-category="aos"><h4>${AOS_REVIEW_LABEL} <span>${aos.length}</span></h4><p class="dc-sub">Shown for accuracy; the sales designer cannot resolve ${aos.length===1?'it':'these'}. AOS resolves ${aos.length===1?'it':'them'} before construction.</p><ul>${aos.map(li).join('')}</ul></div>`:''}`;}
 const PDF_ISSUE_TYPES=[['framing','Framing structural review'],['stair','Stair structural review — stringer span'],['guard','Required guard missing'],['handrail','Required handrail not verified'],['other','Other design warnings']];
 function issueType(a){const c=a.code||'',t=alertText(a.message);
  if(c==='stair-stringer-span'||c==='stair-stringer-support'||c==='stair-intermediate-support')return 'stair';
  if(c==='guard-required'||c==='stair-guard-required')return 'guard';if(c==='stair-handrail-required')return 'handrail';
  if(/^framing-/.test(c)||(!c&&/beam|joist|header|framing|bearing|post|footing|ledger|support|span/i.test(t)))return 'framing';return 'other';}
 function openDesignIssues(m=state.model){const list=(m?.alerts||[]).filter(a=>a.level==='warning'),by={};for(const a of list){const k=issueType(a);by[k]=(by[k]||0)+1;}
- return {total:list.length,types:PDF_ISSUE_TYPES.filter(([k])=>by[k]).map(([k,label])=>({key:k,label,count:by[k]}))};}
+ const items=designChecks(m).filter(i=>i.level==='warning');
+ return {total:list.length,types:PDF_ISSUE_TYPES.filter(([k])=>by[k]).map(([k,label])=>({key:k,label,count:by[k]})),
+  fix:items.filter(i=>i.cat==='fix').map(i=>({id:i.id,title:i.title,where:i.where})),aos:items.filter(i=>i.cat==='aos').map(i=>({id:i.id,title:i.title,where:i.where}))};}
 // A customer image uses the concept-only view when the generated framing is not valid (fallback layout with
 // members marked NOT BUILDABLE); otherwise the normal finished view.
 const conceptViewNeeded=m=>Boolean(m&&(m.parts.some(p=>p.structuralFault)||m.alerts.some(a=>a.code==='framing-structural-review')));
@@ -5174,15 +5306,17 @@ function requestCustomerOutput(kind){const issues=openDesignIssues();
  if(!state.intent||!issues.total||pdfProblems().length)return kind==='concept'?exportConcept():openPdfPreview();
  const box=$('pdfConfirm');pdfConfirmState.open=true;pdfConfirmState.kind=kind;pdfConfirmState.issues=issues;pdfConfirmState.opener=document.activeElement;pdfConfirmState.shown++;
  $('pdfConfirmTitle').textContent=`${plural(issues.total,'unresolved design warning')}`;
- $('pdfConfirmSummary').textContent=`This design has ${plural(issues.total,'warning')} that need${issues.total===1?'s':''} AOS review. The customer ${kind==='concept'?'concept file':'PDF'} does not show them.`;
- $('pdfConfirmList').innerHTML=issues.types.map(t=>`<li data-type="${t.key}"><b>${t.count}</b> · ${esc(t.label)}</li>`).join('');
+ // C7 UX corrections: the two categories, not one list of "errors".
+ $('pdfConfirmSummary').textContent=`${issues.fix.length?`${plural(issues.fix.length,'item')} you can fix in the design now`:'Nothing to fix in the design'}; ${issues.aos.length?`${plural(issues.aos.length,'item')} for AOS production review`:'nothing for AOS production review'}. The customer ${kind==='concept'?'concept file':'PDF'} does not show them.`;
+ const grp=(cat,title,list)=>list.length?`<li class="pc-group" data-category="${cat}"><b>${title} (${list.length})</b><ul>${list.map(i=>`<li data-check="${esc(i.id)}">${esc(i.title)} — ${esc(i.where)}</li>`).join('')}</ul></li>`:'';
+ $('pdfConfirmList').innerHTML=grp('fix','Fix in Design',issues.fix)+grp('aos',AOS_REVIEW_LABEL,issues.aos);
  $('pdfConfirmGo').textContent=kind==='concept'?'Continue with preliminary concept file':'Continue with preliminary concept PDF';
  box.hidden=false;$('pdfConfirmBack').focus();}
 function closePdfConfirm(){const box=$('pdfConfirm');if(box.hidden)return;box.hidden=true;pdfConfirmState.open=false;const o=pdfConfirmState.opener;pdfConfirmState.opener=null;return o;}
 function pdfConfirmBack(){const o=closePdfConfirm();pdfConfirmState.kind=null;
  // Back to the design: Review › Internal › Framing, where every open warning is listed.
  state.reviewMode='internal';state.reviewTab='framing';if(state.step!==LAST_STEP)stepTo(LAST_STEP);else{renderPanel();planDraw();}
- const t=document.querySelector('#stepContent [data-section="review-items"]');if(t&&t.scrollIntoView)t.scrollIntoView({block:'nearest'});else if(o&&document.contains(o))o.focus();}
+ const t=document.querySelector('#stepContent [data-section="design-check"]')||document.querySelector('#stepContent [data-section="review-items"]');if(t&&t.scrollIntoView)t.scrollIntoView({block:'nearest'});else if(o&&document.contains(o))o.focus();}
 function pdfConfirmGo(){const kind=pdfConfirmState.kind,o=closePdfConfirm();pdfConfirmState.kind=null;if(o&&document.contains(o)&&typeof o.focus==='function')o.focus();/* the preview then returns focus to the original button */if(kind==='concept')exportConcept();else openPdfPreview();}
 async function pdfPrepare(){const problems=pdfProblems();if(problems.length)return {problems};
  const logo=await pdfLogo(),view3d=pdfCapture3d();if(!view3d)return {problems:['The finished 3D view could not be drawn in this browser, so the PDF cannot include it.']};
@@ -5277,13 +5411,14 @@ function renderPanelNow(){const s=state.step,q=state.intent;const inspector=docu
       +`${state.framingStatus&&state.framingStatus!=='current'?`<div class="framing-pending ${state.framingStatus}">${state.framingStatus==='invalid'?'Framing can’t be generated until the outline is fixed.':state.framingStatus==='calculating'?'Updating framing…':'The framing below is from before your last change.'}${state.framingStatus==='pending'?' <button type="button" data-action="framing-update">Update framing</button>':''}</div>`:''}`
       +`<div class="framing-summary">Joists ${m.stats.joistNominal} at ${m.stats.joistSpacingIn} in. on center, running ${Math.abs(ja[0])>=Math.abs(ja[1])?'left–right':'top–bottom'} on the plan · ${m.counts.ledger} ledger${m.counts.ledger===1?'':'s'} · ${m.counts.beams} beam${m.counts.beams===1?'':'s'} · ${m.counts.posts} posts${m.counts.stairSupportBeams?` · stairs: ${m.counts.stairSupportBeams} support beam${m.counts.stairSupportBeams===1?'':'s'} on ${m.counts.stairSupportPosts} posts (AOS review)`:''}${(m.stats.stairSpanReview||[]).length?` · <b style="color:#c62828">stairs: Structural Review Required — stringer span</b>`:''}</div>`
       +`<div class="framing-status" data-note="framing-status"><b>${unresolved?`⚠ ${unresolved} joist bearing${unresolved===1?'':'s'} not yet verified`:'Preliminary framing concept'}</b>Not engineered or code-approved. AOS production review is required before construction.</div>`
+      +(()=>{const items=designChecks().filter(i=>i.level==='warning');return items.length?`<div class="framing-checks" data-section="framing-checks">${designCheckHtml(items)}</div>`:'';})()
       +`<div class="action-row"><button data-action="framing-details">View framing measurements →</button></div>`;
    }
  }
  if(s===7&&q)html=renderReviewPanel(q);
  // V5.3 C3: after a quick adjustment from Review, every editor shows a way back.
  if(state.reviewReturn&&s!==7&&q)html=`<button type="button" class="return-review" data-action="return-review">↩ Return to Review</button>`+html;
- {const sc=$('stepContent'),key=panelKeyNow(),keep=key===panelScrollKey?sc.scrollTop:0;sc.innerHTML=framingNoticeHtml()+html;sc.scrollTop=keep;panelScrollKey=key;}updateHeader();
+ {const sc=$('stepContent'),key=panelKeyNow(),keep=key===panelScrollKey?sc.scrollTop:0;sc.innerHTML=framingNoticeHtml()+fixBannerHtml()+html;sc.scrollTop=keep;panelScrollKey=key;}updateHeader();
 }
 // ---- V5.1 projects: storage, autosave, recent projects, honest downloads ----
 // Where projects live: inside the Claude preview, in each signed-in person's own private
@@ -5367,7 +5502,7 @@ async function listProjects(){const store=await projectStore.ready();let rows=[]
  return {store,rows:rows.filter(r=>r&&r.id&&r.design).sort((a,b)=>String(b.updated).localeCompare(String(a.updated)))};}
 const whenText=iso=>{const d=new Date(iso);if(isNaN(d))return '';const diff=(Date.now()-d)/60000;
  return diff<1?'just now':diff<60?`${Math.round(diff)} min ago`:diff<1440&&d.getDate()===new Date().getDate()?d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):d.toLocaleDateString([],{month:'short',day:'numeric',year:d.getFullYear()===new Date().getFullYear()?undefined:'numeric'});};
-function resetForProject(){state.framingNotice=null;state._stairFit=null;state.reviewReturn=false;state.posError=null;state.edgeError=null;state.freeDraw=false;state.freePts=[];state.shapePicker=false;state.selectedEdge=null;state.selectedCorner=null;state.railTarget='all';state.stairSelected=0;state.dividerSelected=0;state.featureSelected=null;state._fitted=false;}
+function resetForProject(){state.fixTarget=null;state.cutMode=false;state.framingNotice=null;state._stairFit=null;state.reviewReturn=false;state.posError=null;state.edgeError=null;state.freeDraw=false;state.freePts=[];state.shapePicker=false;state.selectedEdge=null;state.selectedCorner=null;state.railTarget='all';state.stairSelected=0;state.dividerSelected=0;state.featureSelected=null;state._fitted=false;}
 function loadDesign(design,{id=null,created=null,name}={}){resetForProject();state.pendingPlanName='';state.savedRecord=null;
  const q=core.migrate({design}).intent;if(name)q.project=name;
  state.projectId=id;state.projectCreated=created;setProject(q,false);
@@ -5438,7 +5573,7 @@ function exportConcept(){if(!state.intent){toast('Choose a shape first.');return
 $('fileInput').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{let dat=JSON.parse(await f.text()),q=dat.design||dat.intent||dat;if(!Number.isFinite(Number(q.width))||!Number.isFinite(Number(q.depth)))throw Error('Invalid deck file');await flushSave();loadDesign(q,{});checkFramingRecalc(dat,q);renderPanel();closeProjects();saveProject(false);toast('File opened as a new project.');}catch(err){toast('Unable to open design: '+err.message);}e.target.value='';});
 $('stepContent').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
  if(b.dataset.shape){selectShape(b.dataset.shape);return;}
- const act=b.dataset.action;if(act==='framing-notice-ok'){state.framingNotice=null;renderPanel();return;}if(act==='apply-edge-length'){const field=$('stepContent').querySelector('input[data-edge-field="length"]');if(field)updateEdgeDimension(field.value);return;}if(act==='done-edge'){selectionClear();renderPanel();planDraw();return;}if(act==='choose-shape'){state.shapePicker=true;showOverlay();return;}
+ const act=b.dataset.action;if(act==='fix-design'){if(!fixInDesign(b.dataset.check))toast('This item is no longer reported.');return;}if(act==='fix-stop'){state.fixTarget=null;renderPanel();planDraw();return;}if(act==='framing-notice-ok'){state.framingNotice=null;renderPanel();return;}if(act==='apply-edge-length'){const field=$('stepContent').querySelector('input[data-edge-field="length"]');if(field)updateEdgeDimension(field.value);return;}if(act==='done-edge'){selectionClear();renderPanel();planDraw();return;}if(act==='choose-shape'){state.shapePicker=true;showOverlay();return;}
  // V5.3 C3: quick adjustments open the existing editor; Return to Review comes back to Step 9 (Customer).
  if(act==='adjust'){const i=Number(b.dataset.adjust);if(STEP_FLOW.includes(i)&&i!==7){state.reviewReturn=true;if(i===0)selectionClear();stepTo(i);}return;} // C3 cleanup: the Shape & Size shortcut closes a left-open edge/corner editor (as Done/Cancel do); geometry is untouched
  if(act==='return-review'){stepTo(7);return;}
@@ -5539,7 +5674,14 @@ $('stepContent').addEventListener('click',e=>{const b=e.target.closest('button')
    else state.cornerOrientation=state.cornerOrientation==='first'?'second':'first';
    renderPanel();planDraw();return;
  }
- if(act==='cancel-corner'){selectionClear();renderPanel();planDraw();return;}
+ if(act==='cancel-corner'){state.cutMode=false;selectionClear();renderPanel();planDraw();return;} // the preview never changed the deck
+ if(act==='cut-corner-mode'){selectionClear();state.cutMode=true;renderPanel();planDraw();return;}
+ if(act==='cut-mode-cancel'){state.cutMode=false;selectionClear();renderPanel();planDraw();return;}
+ if(act==='cut-edit'||act==='cut-remove'){const bv=(state.intent.bevels||[]).find(x=>x.id===b.dataset.cut);if(!bv)return;
+   selectionClear();state.cutMode=act==='cut-edit';state.selectedCorner=bv.start;state.selectedEdge=null;state.shapeTool='corner';
+   if(act==='cut-edit'){renderPanel();planDraw();return;}
+   const q=state.intent,p=core.polygon(q),next=[...p.slice(0,bv.start),bv.base,...p.slice(bv.start+2)];
+   if(applyOutline({points:next},{removeBevel:bv})){selectionClear();renderPanel();planDraw();toast('Cut removed. The original corner is restored.');}return;}
  if(act==='apply-corner'){
    if(state.selectedCorner===null)return;
    refreshCornerPreview();const op=state.pendingCornerResult;
@@ -5552,7 +5694,7 @@ $('stepContent').addEventListener('click',e=>{const b=e.target.closest('button')
      state.cornerPreview=null;state.cornerKey=null;setProject(q);toast('Corner size updated.');
    }else if(applyOutline(op)){
      state.cornerPreview=null;state.cornerKey=null;
-     state.selectedCorner=op.bevel.start;renderPanel();toast(op.bevel.inside?'Inside notch filled.':'Outside corner trimmed.');
+     state.cutMode=false;state.selectedCorner=op.bevel.start;renderPanel();toast(op.bevel.inside?'Inside notch filled.':'Outside corner trimmed.');
    }
    planDraw();return;
  }
@@ -5565,7 +5707,7 @@ $('stepContent').addEventListener('click',e=>{const b=e.target.closest('button')
  if(act==='remove-bevel'){
    const q=state.intent,b=(q.bevels||[]).find(x=>x.start===state.selectedCorner||x.start+1===state.selectedCorner);if(!b)return;
    const p=core.polygon(q),next=[...p.slice(0,b.start),b.base,...p.slice(b.start+2)];
-   if(applyOutline({points:next},{removeBevel:b})){state.selectedCorner=b.start;state.cornerKey=null;renderPanel();planDraw();}return;
+   if(applyOutline({points:next},{removeBevel:b})){state.cutMode=false;state.selectedCorner=b.start;state.cornerKey=null;renderPanel();planDraw();toast('Cut removed. The original corner is restored.');}return;
  }
  if(act==='preview-feature'||act==='apply-feature'||act==='preview-feature-edit'||act==='apply-feature-edit'){
    const edit=act.endsWith('-edit'),p=core.polygon(state.intent),f=selectedFeature();
@@ -5786,6 +5928,9 @@ window.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(document.activeEl
 // 2D plan is an exact projection of the SAME component records as WebGL.
 function canvasSize(){const dpr=Math.min(window.devicePixelRatio||1,2),w=Math.max(1,planCanvas.clientWidth),h=Math.max(1,planCanvas.clientHeight);if(planCanvas.width!==Math.round(w*dpr)||planCanvas.height!==Math.round(h*dpr)){planCanvas.width=Math.round(w*dpr);planCanvas.height=Math.round(h*dpr);}ctx.setTransform(dpr,0,0,dpr,0,0);return {w,h};}
 const xy=(x,z)=>{const p=state.plan;return[planCanvas.clientWidth/2+p.panX+x*p.scale,planCanvas.clientHeight/2+p.panY+(z-p.targetZ)*p.scale];};
+const planXY=pt=>xy(pt[0],pt[1]);
+// C7 UX corrections: a small rounded label on the plan (centered on x,y).
+function pill(text,x,y,bg,fg,size=11.5){ctx.save();ctx.font=`800 ${size}px system-ui`;const tw=ctx.measureText(text).width+14,th=size+10;ctx.fillStyle=bg;ctx.strokeStyle='rgba(31,43,54,.35)';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(x-tw/2,y-th/2,tw,th,7);ctx.fill();ctx.stroke();ctx.fillStyle=fg;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,x,y+.5);ctx.restore();}
 function inv(x,y){const p=state.plan;return [(x-planCanvas.clientWidth/2-p.panX)/p.scale,(y-planCanvas.clientHeight/2-p.panY)/p.scale+p.targetZ];}
 function fit2d(){
  if(!state.intent){state.plan.scale=clamp(Math.min((planCanvas.clientWidth-65)/22,(planCanvas.clientHeight-65)/17),5,27);state.plan.targetZ=6;state.plan.panX=state.plan.panY=0;planDraw();return;}
@@ -6134,10 +6279,31 @@ function planDraw(){state.planLabelBoxes=[];const {w,h}=canvasSize(),sc=state.pl
  const bounds={xmin:Math.min(...p.map(z=>z[0])),xmax:Math.max(...p.map(z=>z[0])),zmin:Math.min(...p.map(z=>z[1])),zmax:Math.max(...p.map(z=>z[1]))};
  if(state.step===0&&state.selectedEdge!==null&&es[state.selectedEdge]){const e=es[state.selectedEdge],a=xy(...e.a),b=xy(...e.b);ctx.strokeStyle='#c32e3c';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke();}
  drawMeasurements(q,model,es,bounds,w,h,sc);
+ // C7 UX corrections: highlight the location being fixed (any step).
+ if(state.fixTarget&&state.fixTarget.step===state.step&&state.model&&!state.model.preview){const t=state.fixTarget,g=state.model.geometry;ctx.save();ctx.lineCap='round';
+   const glow=(pts,closed)=>{ctx.beginPath();pts.forEach((v,k)=>{const s2=planXY(v);k?ctx.lineTo(...s2):ctx.moveTo(...s2);});if(closed)ctx.closePath();ctx.strokeStyle='rgba(245,158,11,.45)';ctx.lineWidth=16;ctx.stroke();ctx.strokeStyle='#d97706';ctx.lineWidth=4;ctx.setLineDash([9,6]);ctx.stroke();ctx.setLineDash([]);};
+   const tag=(pt,txt)=>{const s2=planXY(pt);pill(txt,s2[0],s2[1],'#d97706','#fff');};
+   if(t.kind==='edges')for(const i of t.edges){const e=g.edges[i];if(!e)continue;glow([e.a,e.b]);tag([e.mid[0]+(e.n?.[0]||0)*1.2,e.mid[1]+(e.n?.[1]||0)*1.2],t.ledger?`Edge ${i+1}: add ledger`:`Edge ${i+1}: add railing`);}
+   if(t.kind==='opening'){const e=g.edges[t.edge];if(e){glow([e.a,e.b]);tag(e.mid,'Door / window to fix');}}
+   if(t.kind==='surface'){const sf=(state.intent.surfaces||[]).find(x=>x.id===t.id);if(sf){const cs=core.surfaceCorners(sf);glow(cs,true);tag(cs[0],'Move or resize');}}
+   if(t.kind==='outline')glow(g.poly,true);
+   if(['stair','stair-side','stair-width'].includes(t.kind)){const k=(state.intent.staircases||[]).findIndex(x=>x.id===t.stair),sg=g.stairs?.[k];if(sg){for(const fp of sg.footprints||[])glow(fp,true);const fp=(sg.footprints||[])[0];if(fp)tag(fp[0],t.kind==='stair-side'?`${t.side[0].toUpperCase()+t.side.slice(1)} side: add rail`:t.kind==='stair-width'?`Widen to ${fmt(t.minFt)}`:'Move / reshape stair');}}
+   ctx.restore();}
  if(state.step===0){
    if(state.previewPoly?.length>=3){ctx.save();polygonPath(state.previewPoly);ctx.fillStyle='rgba(195,46,60,.22)';ctx.fill();ctx.setLineDash([7,5]);ctx.lineWidth=3;ctx.strokeStyle='#b21c30';ctx.stroke();ctx.restore();}
    if(state.cornerPreview){const c=state.cornerPreview,a=xy(...c.a),b=xy(...c.b),p=xy(...c.base);ctx.save();ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...p);ctx.lineTo(...b);ctx.closePath();ctx.fillStyle=c.inside?'rgba(40,146,111,.25)':'rgba(195,46,60,.22)';ctx.fill();ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.setLineDash([7,4]);ctx.lineWidth=4;ctx.strokeStyle=c.inside?'#08795d':'#b21c30';ctx.stroke();ctx.setLineDash([]);for(const v of [a,b]){ctx.beginPath();ctx.arc(v[0],v[1],4,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=2;ctx.stroke();}ctx.restore();}
    p.forEach((z,i)=>{const t=xy(...z),selected=state.selectedCorner===i;ctx.beginPath();ctx.arc(...t,selected?10:7,0,Math.PI*2);ctx.fillStyle=selected?'#c32e3c':'#fff';ctx.fill();ctx.strokeStyle=selected?'#fff':'#c32e3c';ctx.lineWidth=selected?3:2.7;ctx.stroke();});
+   // C7 UX corrections: Cut Corner mode highlights the corners that can be cut and marks existing cuts.
+   if(state.cutMode&&state.selectedCorner===null){ctx.save();
+     for(const i of cutCandidates()){const t=xy(...p[i]);ctx.beginPath();ctx.arc(...t,15,0,Math.PI*2);ctx.fillStyle='rgba(8,121,93,.18)';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#08795d';ctx.stroke();ctx.beginPath();ctx.arc(...t,6,0,Math.PI*2);ctx.fillStyle='#08795d';ctx.fill();}
+     for(const m of cutMarkers()){const t=xy(...m.mid);pill(`✂ Cut ${m.k+1}`,t[0],t[1],'#1f3a4d','#fff');}
+     pill('Select the corner you want to cut.',w/2,22,'#08795d','#fff',13);ctx.restore();}
+   if(state.cornerPreview&&state.selectedCorner!==null){const c=state.cornerPreview,P=xy(...c.base),A=xy(...c.a),B=xy(...c.b),g=[(P[0]+A[0]+B[0])/3,(P[1]+A[1]+B[1])/3];
+     const lab=(Q,txt)=>{const m=[(P[0]+Q[0])/2,(P[1]+Q[1])/2],v=[m[0]-g[0],m[1]-g[1]],L=Math.hypot(...v)||1;pill(txt,m[0]+v[0]/L*26,m[1]+v[1]/L*26,'#fff','#1f2b36');};
+     ctx.save();ctx.setLineDash([3,3]);ctx.lineWidth=1.5;ctx.strokeStyle='#1f2b36';for(const Q of [A,B]){ctx.beginPath();ctx.moveTo(...P);ctx.lineTo(...Q);ctx.stroke();}ctx.setLineDash([]);
+     lab(A,`cut ${formatCornerSize(c.sizeA)}`);lab(B,formatCornerSize(c.sizeB));
+     for(const Q of [A,B]){ctx.beginPath();ctx.arc(...Q,11,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=c.inside?'#08795d':'#b21c30';ctx.stroke();ctx.beginPath();ctx.arc(...Q,4,0,Math.PI*2);ctx.fillStyle=ctx.strokeStyle;ctx.fill();}
+     ctx.restore();}
  }
 
  if([1,2,5,6].includes(state.step)){
@@ -6186,6 +6352,9 @@ planCanvas.addEventListener('pointerdown',e=>{
  if(state.freeDraw||!state.intent)return;state.lastShapeError='';const p=inv(l.x,l.y);
  // V5.3 R1: Move view — every one-finger/mouse drag moves the plan; nothing is selected or edited.
  if(state.plan.moveView){state.plan.drag={type:'pan',px:l.x,py:l.y};state.plan.moveTap=true;return;}
+ // C7 UX corrections: while a cut is being edited, its size handles win over every other drag on the plan.
+ if(state.step===0){const hk=cutHandleAt(l);if(hk){state.plan.drag={type:'cut-handle',handle:hk};state.plan.tap=null;return;}
+   if(state.cutMode&&state.selectedCorner===null){state.plan.drag={type:'pan',px:l.x,py:l.y};return;}}
  if(state.step===0){const ov=hitOverallLabel(l);if(ov){state.plan.overallTap=ov;state.plan.drag=null;return;}const dimension=hitDimensionLabel(l);if(dimension!==null){state.plan.dimensionTap=dimension;state.plan.drag=null;return;}const vertex=detectVertex(p);if(vertex>=0)state.plan.drag={type:'vertex',index:vertex,basePoly:core.polygon(state.intent),original:JSON.stringify(state.intent)};else{
    const nearest=nearestEdge(p);if(nearest)state.plan.drag={type:'resize-edge',edge:nearest,basePoly:core.polygon(state.intent),grab:p.slice(),original:JSON.stringify(state.intent)};
  }}
@@ -6216,6 +6385,10 @@ planCanvas.addEventListener('pointermove',e=>{if(state.freeDraw&&!state.plan.poi
  if(state.plan.pointers.size===2){const after=[...state.plan.pointers.values()],a=Math.hypot(before[0].x-before[1].x,before[0].y-before[1].y),b=Math.hypot(after[0].x-after[1].x,after[0].y-after[1].y);if(a>6&&b>6)state.plan.scale=clamp(state.plan.scale*b/a,3,150);state.plan.panX+=(after[0].x+after[1].x-before[0].x-before[1].x)/2;state.plan.panY+=(after[0].y+after[1].y-before[0].y-before[1].y)/2;state.plan.tap=null;planDraw();return;}
  const drag=state.plan.drag;if(!drag||state.freeDraw||!state.intent)return;
  if(drag.type==='pan'){state.plan.panX+=l.x-prev.x;state.plan.panY+=l.y-prev.y;planDraw();return;}
+ if(drag.type==='cut-handle'){const cp=state.cornerPreview;if(!cp)return;const ip=inv(l.x,l.y),d=[ip[0]-cp.base[0],ip[1]-cp.base[1]];
+   let size=drag.handle==='a'?d[0]*cp.toA[0]+d[1]*cp.toA[1]:(d[0]*cp.toB[0]+d[1]*cp.toB[1])/(cp.ratio||1);
+   const lim=cp.lim||{min:.75,max:10};size=Math.round(clamp(size,lim.min,Math.max(lim.min,lim.max))*12)/12;
+   if(Math.abs(size-state.cornerSize)>1e-9){state.cornerSize=size;refreshCornerPreview();syncCornerPanel();drag.moved=true;}planDraw();return;}
  if(drag.type==='surface'||drag.type==='surface-resize'){const ip=inv(l.x,l.y),sf=(state.intent.surfaces||[]).find(x=>x.id===drag.id);if(!sf)return;const snap=v=>Math.round(v*4)/4;let next;
    if(drag.type==='surface')next={x:snap(ip[0]-drag.grab[0]),z:snap(ip[1]-drag.grab[1])};
    else{const T=core.SURFACE_TYPES[sf.type],a=sf.angle*Math.PI/180,u=[Math.cos(a),Math.sin(a)],v=[-Math.sin(a),Math.cos(a)],d=[ip[0]-drag.anchor[0],ip[1]-drag.anchor[1]];
@@ -6258,6 +6431,11 @@ function tapPlan(pt){if(state.freeDraw){if(nearFreeStart(pt)){finishFreeDraw();r
  {const hit=shapeOps.pathCrossing(state.freePts,snapped);if(hit>=0){toast(`That edge would cross edge ${hit+1}. Tap somewhere else, or undo a corner.`);planDraw();return;}}
  state.freePts.push(snapped);state.freeRedo=[];renderPanel();planDraw();updateHeader();return;}
  if(!state.intent)return;const edge=nearestEdge(pt);
+ if(state.step===0&&state.cutMode&&state.selectedCorner===null){
+   const vertex=detectVertex(pt),mk=cutMarkers().find(m=>{const a=planXY(m.mid),b=planXY(pt);return Math.hypot(a[0]-b[0],a[1]-b[1])<(window.innerWidth<801?26:18);});
+   if(vertex>=0||mk){state.selectedCorner=vertex>=0?vertex:mk.bevel.start;state.selectedEdge=null;state.shapeTool='corner';state.previewPoly=null;state.cornerPreview=null;renderPanel();planDraw();return;}
+   toast('Select the corner you want to cut: tap one of the highlighted pins.');return;
+ }
  if(state.step===0){
    const vertex=detectVertex(pt);
    if(vertex>=0){state.selectedCorner=vertex;state.selectedEdge=null;state.shapeTool='corner';state.previewPoly=null;state.cornerPreview=null;renderPanel();planDraw();return;}
@@ -6302,6 +6480,7 @@ function tapPlan(pt){if(state.freeDraw){if(nearFreeStart(pt)){finishFreeDraw();r
 function planEnd(e){if(!state.plan.pointers.has(e.pointerId))return;const l=local(e),tap=state.plan.tap,drag=state.plan.drag,dimensionTap=state.plan.dimensionTap,overallTap=state.plan.overallTap;state.plan.overallTap=null;
  state.plan.pointers.delete(e.pointerId);if(state.plan.pointers.size) return;
  state.plan.drag=null;state.plan.tap=null;state.plan.dimensionTap=null;
+ if(drag?.type==='cut-handle'){planDraw();return;} // the handle only changes the proposed size; Apply commits it
  if(state.model?.preview&&drag&&JSON.stringify(state.intent)===drag.original){state.model=state.lastFull;setFramingStatus(state.model.stats?.invalidGeometry?'invalid':'current');planDraw();}
  if(overallTap){if(tap&&!tap.moved)openOverallField(overallTap);return;}
  if(dimensionTap!==null&&dimensionTap!==undefined){if(tap&&!tap.moved)selectDimension(dimensionTap);return;}
@@ -6335,6 +6514,9 @@ const C6_COLOR_KINDS=['concrete-surface','field-board','picture-frame','divider-
 function c6Colors(m){const out={};for(const p of m?.parts||[]){if(!C6_COLOR_KINDS.includes(p.kind))continue;const o=out[p.kind]||(out[p.kind]={count:0,colors:[]});o.count++;if(!o.colors.includes(p.color))o.colors.push(p.color);}for(const o of Object.values(out))o.colors.sort();return out;}
 window.AOSDeckStudioTest=Object.freeze({framingStatus:()=>state.framingStatus,
  // C7 release fixes test hooks (read-only): B4 internal check, S1 stair notes, S2 framing notice, S3 refits.
+ // C7 UX corrections hooks (read-only): design checks, fix target, cut mode and the cut preview.
+ ux:()=>JSON.parse(JSON.stringify({step:state.step,checks:designChecks(),fixTarget:state.fixTarget||null,cutMode:Boolean(state.cutMode),cutCandidates:state.intent?cutCandidates():[],cornerSize:state.cornerSize,cornerPreview:state.cornerPreview||null,selectedCorner:state.selectedCorner,
+   handles:state.cornerPreview?{a:(()=>{const r=planCanvas.getBoundingClientRect(),p=planXY(state.cornerPreview.a);return [r.left+p[0],r.top+p[1]];})(),b:(()=>{const r=planCanvas.getBoundingClientRect(),p=planXY(state.cornerPreview.b);return [r.left+p[0],r.top+p[1]];})()}:null})),
  releaseFixes:()=>JSON.parse(JSON.stringify({pdfConfirm:{open:pdfConfirmState.open,kind:pdfConfirmState.kind,shown:pdfConfirmState.shown,issues:pdfConfirmState.issues},issues:openDesignIssues(),conceptView:conceptViewNeeded(state.model),
    lastConceptExport:state.lastConceptExport||null,framingNotice:state.framingNotice||null,framingSignature:state.model?framingSignature(state.model.parts):null,plannerVersion:PLANNER_VERSION,
    stairNotes:(state.intent?.staircases||[]).map(st=>stairReviewNotes(state.intent,st)),stairRefits:state._stairRefits||0,stairsOnScreen:(renderer3d.model?.geometry?.stairs||[]).map(g=>(g.footprints||[]).flat().every(p=>{const v=renderer3d.project([p[0],0,p[1]]);return Boolean(v&&v[0]>=0&&v[0]<=1&&v[1]>=0&&v[1]<=1);})),productConfirmation:state.intent?productConfirmation(state.intent):[]})),intent:()=>JSON.parse(JSON.stringify(state.intent)),planHighlight:()=>({...(state.planHighlight||{frame:0,divider:0})}),houseWalls:()=>JSON.parse(JSON.stringify((state.intent?.houseEdges||[]).map(i=>{const e=state.model.geometry.edges[i];return {edge:i,band:houseBand(e)};}))),framingGeometry:()=>{const box=pts=>{const xs=pts.map(v=>v[0]),zs=pts.map(v=>v[1]);return [Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs)].map(v=>Math.round(v*1000)/1000);};
