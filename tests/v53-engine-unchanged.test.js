@@ -67,6 +67,11 @@ test('V5.3 guard: same engine output as the d404af5 build itself (direct compari
 
 test('V5.3 guard: golden snapshots are byte-identical to d404af5', () => {
   const rec = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'baseline', 'golden-d404af5.json'), 'utf8')).files, dir = path.join(ROOT, 'tests', 'golden');
+  // V5.3 C7 release (owner approval, 12 Nov 2026): cut-corner.json was re-recorded from the verified proposal
+  // (scripts/propose-cut-corner-golden.js; tests/c7-release-fixes.test.js). It is pinned to that exact file; every
+  // other golden must still be byte-identical to d404af5.
+  const APPROVED = { 'cut-corner.json': '6ef6105f43286728cd1d9cca13f4672b2f0265c5577096877d2c513b21a61efc' };
+  for (const [f, h] of Object.entries(APPROVED)) { assert.ok(rec[f], f); assert.notEqual(rec[f], h); rec[f] = h; }
   assert.deepEqual(fs.readdirSync(dir).sort(), Object.keys(rec).sort());
   for (const f of Object.keys(rec)) assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(dir, f))).digest('hex'), rec[f], f);
 });
