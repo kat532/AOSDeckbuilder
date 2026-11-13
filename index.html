@@ -4950,9 +4950,10 @@ function renderReviewPanel(q){const m=state.model,st=m.stats,mode=state.reviewMo
   html+=reviewDownloads()+`<p class="rv-small">Design concept for discussion. On-screen colors are approximate; AOS confirms final measurements and construction details before building.</p>`;
  }else{
   html+=`<p class="rv-small rv-internal-note">Internal view for AOS staff. This switch only changes what is shown on screen; it is not a password or permission.</p>`;
+  // C7 release: the Materials / Framing tabs come first so they stay in reach on small phones.
+  html+=`<div class="rv-tabs">${seg('reviewTab',[['materials','Materials'],['framing','Framing']],tab)}</div>`;
   html+=`<section class="rv-section rv-design-check" data-section="design-check"><h3>Design check (internal)</h3>${designCheckHtml(designChecks(),{collapse:true,empty:'<p class="rv-small">Nothing to fix in the design. Production review is still required.</p>'})}</section>`;
   html+=reviewProductConfirm(q);
-  html+=`<div class="rv-tabs">${seg('reviewTab',[['materials','Materials'],['framing','Framing']],tab)}</div>`;
   html+=tab==='framing'?reviewFraming(q,m):reviewMaterials(q,m);
   html+=reviewDownloads();}
  return html;}
