@@ -13,6 +13,9 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 const { chromium } = require('playwright-core');
 const { CENSUS_DESIGN } = require('./ui-census');
+// V5.3 C7 release fixes B4 (owner, 12 Nov 2026): a design with unresolved warnings first shows the internal
+// confirmation; throughPdfCheck asserts it appears exactly then (with the right count) and continues explicitly.
+const { throughPdfCheck, DECK_MATERIAL_LABEL, DECK_COLOR_LABEL, RAIL_STYLE_LABEL, RAIL_COLOR_LABEL, LEGACY_CUSTOMER_TEXT } = require('./c7-release');
 const { loadEngine } = require('./engine');
 const { designs } = require('./baseline/designs');
 
@@ -96,10 +99,11 @@ for (const name of ['census (every feature)', 'b2-diagonal-double-frame-dividers
     assert.equal(await metric('totalArea'), st.totalArea.toFixed(1)); assert.equal(await metric('totalRailLF'), st.totalRailLF.toFixed(1));
     assert.ok(Math.abs(st.deckArea + st.stairArea - st.totalArea) < 1e-6, 'total = deck + stairs');
     assert.match(await page.locator('#squareFeet').innerText(), new RegExp(`^${Math.round(st.deckArea)} SQ FT`), 'same deck area as the header');
-    // Selections.
-    assert.match(await rowText(page, 'decking'), new RegExp(`${saved.collection} · ${saved.decking}`));
-    assert.match(await rowText(page, 'frame'), saved.borderCount ? new RegExp(`${saved.borderCount === 2 ? 'Double' : 'Single'} · ${saved.border}`) : /^None$/);
-    if (saved.railEdges.length) assert.match(await rowText(page, 'railing'), new RegExp(`${saved.railStyle} · ${saved.railColor}`));
+    // Selections (C7 release fixes B1/B2: shown with the approved display names of the saved values).
+    assert.match(await rowText(page, 'decking'), new RegExp(`${DECK_MATERIAL_LABEL[saved.collection]} · ${DECK_COLOR_LABEL[saved.decking]}`));
+    assert.match(await rowText(page, 'frame'), saved.borderCount ? new RegExp(`${saved.borderCount === 2 ? 'Double' : 'Single'} · ${DECK_COLOR_LABEL[saved.border]}`) : /^None$/);
+    if (saved.railEdges.length) assert.match(await rowText(page, 'railing'), new RegExp(`${RAIL_STYLE_LABEL[saved.railStyle]} · ${RAIL_COLOR_LABEL[saved.railColor]}`));
+    for (const k of ['decking', 'frame', 'railing']) if (await page.locator(`#stepContent [data-row="${k}"]`).count()) assert.doesNotMatch(await rowText(page, k), LEGACY_CUSTOMER_TEXT, `${k}: no manufacturer or legacy name`);
     assert.equal(await page.locator('#stepContent [data-row="stairs"]').count(), saved.staircases.length ? 1 : 0, 'stairs row only where present');
     if (saved.staircases.length) assert.match(await rowText(page, 'stairs'), new RegExp(`^${saved.staircases.length} staircase`));
     if (st.landings?.length) assert.match(await rowText(page, 'stairs'), /Landing /);
@@ -216,7 +220,7 @@ test('C3 changes made through quick adjustments persist: railing color and deck 
   await page.locator('#stepContent [data-path="railColor"][data-value="Bronze"]').click(); await page.waitForTimeout(250);
   await page.screenshot({ path: path.join(SHOTS, 'c3-desktop-adjust-railings-bronze.png') });
   await page.locator('#stepContent [data-action="return-review"]').click(); await page.waitForTimeout(400);
-  assert.equal(await mode(page), 'customer'); assert.match(await rowText(page, 'railing'), /Westbury Tuscany · Bronze/);
+  assert.equal(await mode(page), 'customer'); assert.match(await rowText(page, 'railing'), /Westbury Tuscany C10 · Bronze Fine Texture/); // C7 release fixes B2 display names
   const rails = await page.evaluate(() => window.AOSDeckStudioTest.scene3d().parts.filter(p => /^stair-(top-rail|bottom-rail|baluster|rail-post)$/.test(p.kind)).map(p => p.color));
   assert.ok(rails.length && rails.every(c => c === '#635849'), '3D stair railings are Bronze');
   await clearToast(page); await page.screenshot({ path: path.join(SHOTS, 'c3-desktop-returned-to-review.png') });
@@ -277,7 +281,7 @@ test('C3 existing buttons and exports: customer concept (.html), design file (.j
   // Customer concept: the same HTML concept page as before (3D image, 2D plan, summary table).
   const concept = page.locator('#stepContent [data-action="export-concept"]');
   assert.equal((await concept.innerText()).trim(), 'Download customer concept (.html)');
-  const html = await download(page, () => concept.click());
+  const html = await download(page, async () => { await concept.click(); await throughPdfCheck(page); }); // C7 B4: same internal check as the PDF
   assert.match(html.name, /_AOS_Concept\.html$/);
   assert.match(html.text, /<title>AOS Deck Concept<\/title>/); assert.match(html.text, /alt="Finished 3D deck" src="data:image\/png/); assert.match(html.text, /alt="Dimensioned 2D deck" src="data:image\/png/);
   assert.ok(html.text.includes(`${st.deckArea.toFixed(1)} / ${st.stairArea.toFixed(1)} / ${st.totalArea.toFixed(1)}`)); assert.match(html.text, /No customer pricing is included/);
@@ -300,7 +304,7 @@ test('C3 existing buttons and exports: customer concept (.html), design file (.j
   assert.equal((await page.locator('#nextBtn').innerText()).replace(/\s+/g, ' ').trim(), 'Finish ✓');
   // V5.3 C4 (owner requirement): Finish now opens the customer PDF preview. It still starts no
   // download by itself and leaves Review underneath; the preview is tested in e2e-v53-c4.test.js.
-  await page.locator('#nextBtn').click(); await page.waitForFunction(() => !document.getElementById('pdfDownloadBtn').disabled || !!document.querySelector('.pdf-problem'), null, { timeout: 60000 });
+  await page.locator('#nextBtn').click(); await throughPdfCheck(page); await page.waitForFunction(() => !document.getElementById('pdfDownloadBtn').disabled || !!document.querySelector('.pdf-problem'), null, { timeout: 60000 });
   assert.equal(await page.locator('#pdfPreview').isVisible(), true); assert.equal(await page.locator('#pdfPreviewTitle').innerText(), 'Customer PDF preview');
   await page.locator('#pdfCloseBtn').click();
   assert.equal(await title(page), 'Review & Present'); assert.equal(downloaded, false, 'Finish and Save project start no download');

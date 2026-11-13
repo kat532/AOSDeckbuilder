@@ -5,6 +5,9 @@ const test = require('node:test');
 const H = require('./c6-helpers');
 const { assert, CORE, ALL, VIEWPORTS, openDesign, step, intent, colors, click, saveFile, reopen, undo, redo, model, canon, without } = H;
 const h = H.harness(test);
+// V5.3 C7 release fixes B1 (owner, 12 Nov 2026): decking is shown as concept materials and colors with no manufacturer
+// name; the stored collection/color values are unchanged. Approved display names: tests/c7-release.js.
+const L = require('./c7-release');
 
 const COLLECTIONS = ['TimberTech Terrain', 'TimberTech Advanced PVC'];
 const NAMES = Object.keys(CORE.PALETTES);
@@ -71,17 +74,17 @@ for (const [name, design] of Object.entries(CASES)) {
   });
 }
 
-test('C6 decking: the panel names the manufacturer, collection and color, marks the active swatch and labels colors as approximate', async () => {
+test('C6 decking: the panel names the concept material and color (C7 B1: no manufacturer), marks the active swatch and labels colors as approximate', async () => {
   const { ctx, page, errors } = await h.newPage();
   await openDesign(page, CASES.rectangle); await toFinish(page);
   const card = page.locator('#stepContent .finish-current');
   assert.equal(await card.count(), 1, 'one current-selection summary');
-  for (const [collection, short] of [['TimberTech Terrain', 'Terrain'], ['TimberTech Advanced PVC', 'Advanced PVC']]) {
+  for (const collection of ['TimberTech Terrain', 'TimberTech Advanced PVC']) {
     await click(page, `#stepContent [data-path="collection"][data-value="${collection}"]`);
     for (const c of ['Silver Maple', 'Rustic Elm']) {
       await click(page, `#stepContent [data-path="decking"][data-value="${c}"]`);
       const t = await page.locator('#stepContent .finish-current').innerText();
-      assert.match(t, /TimberTech/); assert.match(t, new RegExp(short)); assert.match(t, new RegExp(c));
+      assert.ok(t.includes(`${L.DECK_MATERIAL_LABEL[collection]} · ${L.DECK_COLOR_LABEL[c]}`), `${collection} / ${c}: concept material and color named`); assert.doesNotMatch(t, L.LEGACY_CUSTOMER_TEXT, 'no manufacturer or legacy name');
       const sel = page.locator('#stepContent [data-path="decking"].selected');
       assert.equal(await sel.count(), 1); assert.equal(await sel.getAttribute('data-value'), c); assert.equal(await sel.getAttribute('aria-pressed'), 'true');
       assert.equal(await page.locator('#stepContent [data-path="decking"][aria-pressed="false"]').count(), NAMES.length - 1);
@@ -89,12 +92,12 @@ test('C6 decking: the panel names the manufacturer, collection and color, marks 
       const hex = CORE.PALETTES[c], rgb = `rgb(${[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`;
       assert.equal(paint, rgb, 'summary chip shows the catalog color');
     }
-    assert.match(await page.locator('#stepContent').innerText(), new RegExp(`${NAMES.length} colors in ${short}`, 'i'));
+    assert.match(await page.locator('#stepContent').innerText(), new RegExp(`${NAMES.length} concept colors`, 'i'));
   }
   assert.match(await page.locator('#stepContent').innerText(), /approximate/i, 'swatches are labeled approximate');
   await toFinish(page, 'accent');
   const t = await page.locator('#stepContent .finish-current').innerText();
-  assert.match(t, /Accent/i); assert.match(t, /Stone Ash/);
+  assert.match(t, /Accent/i); assert.match(t, new RegExp(L.DECK_COLOR_LABEL['Stone Ash'])); assert.doesNotMatch(t, L.LEGACY_CUSTOMER_TEXT);
   assert.deepEqual(errors, []); await ctx.close();
 });
 

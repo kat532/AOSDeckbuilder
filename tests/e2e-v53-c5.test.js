@@ -17,6 +17,9 @@ const { execFileSync } = require('child_process');
 const { pathToFileURL } = require('url');
 const { chromium } = require('playwright-core');
 const { CENSUS_DESIGN } = require('./ui-census');
+// V5.3 C7 release fixes B4 (owner, 12 Nov 2026): a design with unresolved warnings first shows the internal
+// confirmation; throughPdfCheck asserts it appears exactly then (with the right count) and continues explicitly.
+const { throughPdfCheck, pdfWithReleaseLabels } = require('./c7-release');
 const { loadEngine } = require('./engine');
 const { designs } = require('./baseline/designs');
 
@@ -302,13 +305,14 @@ test('C5 Undo/Redo and save/reopen keep the positions; schema 6 and no new keys 
 
 test('C5 the C4 customer PDF is unchanged for an identical design (text and images byte-identical to the C4 build)', async () => {
   const run = async (app) => { const { ctx, page, errors } = await newPage(undefined, app); await openDesign(page, CENSUS_DESIGN); await step(page, 7);
-    await page.locator('#stepContent [data-action="pdf-preview"]').click(); await page.waitForFunction(() => !document.getElementById('pdfDownloadBtn').disabled, null, { timeout: 60000 });
+    await page.locator('#stepContent [data-action="pdf-preview"]').click(); await throughPdfCheck(page); await page.waitForFunction(() => !document.getElementById('pdfDownloadBtn').disabled, null, { timeout: 60000 });
     const d = (await page.evaluate(() => window.AOSDeckStudioTest.pdf())).doc; assert.deepEqual(errors, []); await ctx.close();
     return { pages: d.pages.map(p => ({ texts: p.texts, images: p.images })), images: Object.fromEntries(Object.entries(d.images).map(([k, v]) => [k, crypto.createHash('sha256').update(v.url).digest('hex')])), checks: d.checks }; };
   const c5 = await run(APP), c4 = await run(C4_APP);
   // V5.3 R1 rail inset (owner, 11 Nov 2026): only the 3D render and the railing figure may differ
   // (checked against the model in tests/e2e-v53-c6-pdf.test.js); everything else is identical to C4.
-  assert.deepEqual(pdfWithoutRail(c5).doc, pdfWithoutRail(c4).doc, 'same document as C4');
+  // V5.3 C7 release fixes B1/B2: the C4 selection lines are mapped to the approved display names first.
+  assert.deepEqual(pdfWithoutRail(c5).doc, pdfWithoutRail(pdfWithReleaseLabels(c4)).doc, 'same document as C4');
 });
 
 test('C5 tablet and phone: Left/Right and Apply work by touch for an opening and a stair; panels scroll to every control', async () => {

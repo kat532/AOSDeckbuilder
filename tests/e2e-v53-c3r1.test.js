@@ -14,6 +14,8 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 const { chromium } = require('playwright-core');
 const { CENSUS_DESIGN } = require('./ui-census');
+// V5.3 C7 release fixes B4: the concept file goes through the same internal check as the PDF (tests/c7-release.js).
+const { throughPdfCheck } = require('./c7-release');
 
 const ROOT = path.join(__dirname, '..');
 const APP = pathToFileURL(path.join(ROOT, 'index.html')).href;
@@ -90,7 +92,7 @@ test('C3r1 version labels: browser title, header and customer concept say V5.3',
     if (vp.width > 800) assert.equal((await page.locator('.brandtext small').innerText()).trim(), 'V5.3 · DECK STUDIO');
     await openDesign(page, CENSUS_DESIGN); await step(page, 7);
     if (vp.width > 800) await page.screenshot({ path: path.join(SHOTS, 'c3r1-header-v53.png'), clip: { x: 0, y: 0, width: 760, height: 120 } });
-    const c = await download(page, async () => { const b = page.locator('#stepContent [data-action="export-concept"]'); await b.scrollIntoViewIfNeeded(); await b.click(); });
+    const c = await download(page, async () => { const b = page.locator('#stepContent [data-action="export-concept"]'); await b.scrollIntoViewIfNeeded(); await b.click(); await throughPdfCheck(page); });
     assert.match(c.text, /<div class="sub">Deck concept · V5\.3 census deck · V5\.3<\/div>/); assert.doesNotMatch(c.text, /V5\.2/);
     if (vp.width > 800) fs.writeFileSync(path.join(SHOTS, 'c3r1-customer-concept.html'), c.text);
     assert.deepEqual(errors, []); await ctx.close();

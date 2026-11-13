@@ -4,6 +4,8 @@ const test = require('node:test');
 const H = require('./c6-helpers');
 const { assert, CORE, ALL, VIEWPORTS, openDesign, step, intent, colors, click, saveFile, reopen, undo, redo, model, canon, without } = H;
 const h = H.harness(test);
+// V5.3 C7 release fixes B2 (owner, 12 Nov 2026): Westbury display names Tuscany C10 and Black/Bronze/White Fine
+// Texture; the stored railStyle/railColor values are unchanged (asserted below through the intent and saved file).
 
 const STYLES = ['Westbury Tuscany', 'No rail product selected'];
 const RAIL_NAMES = [...Object.keys(CORE.RAILS), ...STYLES];
@@ -34,19 +36,19 @@ test('C6 railing: global product and color changes; per-edge custom finish; repe
   const { ctx, page, errors } = await h.newPage();
   await openDesign(page, DESIGN); await toFinish(page);
   const I0 = await intent(page); assert.deepEqual(I0, sanitize(DESIGN));
-  assert.match(await card(page), /All railed edges/); assert.match(await card(page), /Westbury Tuscany · Bronze/);
+  assert.match(await card(page), /All railed edges/); assert.match(await card(page), /Westbury Tuscany C10 · Bronze Fine Texture/);
   // Global product change keeps the Edge 3 custom color.
   await click(page, '#stepContent [data-path="railStyle"][data-value="No rail product selected"]');
   let I = await intent(page); assert.equal(I.railStyle, 'No rail product selected'); assert.deepEqual(I.railOverrides, { 2: { railColor: 'White' } }, 'per-edge color kept on a product change');
   assertOnlyFinishChanged(I0, I, 'global product');
-  assert.match(await card(page), /Product not selected · Bronze/);
+  assert.match(await card(page), /Product not selected · Bronze Fine Texture/);
   await click(page, '#stepContent [data-path="railStyle"][data-value="Westbury Tuscany"]');
   // Per-edge: give Edge 2 (index 1) its own color.
   await target(page, 1);
   assert.match(await card(page), /Edge 2 only/);
   await click(page, '#stepContent [data-path="railColor"][data-value="Textured Black"]');
   I = await intent(page); assert.deepEqual(I.railOverrides, { 1: { railColor: 'Textured Black' }, 2: { railColor: 'White' } }); assert.equal(I.railColor, 'Bronze', 'global color unchanged by an edge choice');
-  assert.match(await card(page), /Edge 2 only · custom/); assert.match(await card(page), /Textured Black/);
+  assert.match(await card(page), /Edge 2 only · custom/); assert.match(await card(page), /Black Fine Texture/); assert.doesNotMatch(await card(page), /Textured Black/);
   assertOnlyFinishChanged(I0, I, 'per-edge color');
   const Iedge = I;
   // Switch the edge color repeatedly; only that edge changes each time.

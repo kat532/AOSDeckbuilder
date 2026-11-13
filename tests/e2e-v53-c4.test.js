@@ -13,6 +13,9 @@ const { execFileSync } = require('child_process');
 const { pathToFileURL } = require('url');
 const { chromium } = require('playwright-core');
 const { CENSUS_DESIGN } = require('./ui-census');
+// V5.3 C7 release fixes B4 (owner, 12 Nov 2026): a design with unresolved warnings first shows the internal
+// confirmation; throughPdfCheck asserts it appears exactly then (with the right count) and continues explicitly.
+const { throughPdfCheck, DECK_MATERIAL_LABEL, DECK_COLOR_LABEL, LEGACY_CUSTOMER_TEXT } = require('./c7-release');
 const { loadEngine } = require('./engine');
 const { designs } = require('./baseline/designs');
 const { inspectPdf, readPgm } = require('./pdf-inspect');
@@ -56,7 +59,7 @@ async function download(page, run) { const [d] = await Promise.all([page.waitFor
 const step = async (page, id) => { await page.locator(`#stepdots [data-step="${id}"]`).click(); await page.waitForTimeout(250); };
 const pdfInfo = (page) => page.evaluate(() => window.AOSDeckStudioTest.pdf());
 const ready = (page) => page.waitForFunction(() => !document.getElementById('pdfDownloadBtn').disabled || !!document.querySelector('.pdf-problem'), null, { timeout: 60000 });
-async function openPreview(page, press = (l) => l.click()) { const b = page.locator('#stepContent [data-action="pdf-preview"]'); await b.scrollIntoViewIfNeeded(); await press(b); await ready(page); return pdfInfo(page); }
+async function openPreview(page, press = (l) => l.click()) { const b = page.locator('#stepContent [data-action="pdf-preview"]'); await b.scrollIntoViewIfNeeded(); await press(b); await throughPdfCheck(page); await ready(page); return pdfInfo(page); }
 const getPdf = (page) => download(page, () => page.locator('#pdfDownloadBtn').click());
 const designFile = async (page) => JSON.parse((await download(page, async () => { const b = page.locator('#stepContent [data-action="download-json"]'); await b.scrollIntoViewIfNeeded(); await b.click(); })).buf.toString());
 const editorState = (page) => page.evaluate(() => ({ camera: window.AOSDeckStudioTest.camera(), step: document.getElementById('stepTitle').textContent, mode: [...document.querySelectorAll('#stepContent [data-path="reviewMode"]')].find(b => b.classList.contains('selected'))?.dataset.value ?? null,
@@ -98,7 +101,7 @@ function innerWidthOf(size) { return size.width; }
 test('C4 Finish opens the preview; when the PDF cannot be made, Finish explains why (no download)', async () => {
   { const { ctx, page, errors } = await newPage(); await openDesign(page, CENSUS_DESIGN); await step(page, 7);
     assert.equal((await page.locator('#nextBtn').innerText()).replace(/\s+/g, ' ').trim(), 'Finish ✓');
-    await page.locator('#nextBtn').click(); await ready(page);
+    await page.locator('#nextBtn').click(); await throughPdfCheck(page); await ready(page);
     const info = await pdfInfo(page); assert.equal(info.open, true); assert.equal(info.doc.pages.length, 2); assert.equal(await page.locator('#pdfDownloadBtn').isEnabled(), true);
     await page.screenshot({ path: path.join(SHOTS, 'c4-desktop-finish-opens-preview.png') });
     assert.deepEqual(errors, []); await ctx.close(); }
@@ -106,7 +109,7 @@ test('C4 Finish opens the preview; when the PDF cannot be made, Finish explains 
   const { ctx, page } = await newPage(undefined, () => { const orig = HTMLCanvasElement.prototype.toDataURL; HTMLCanvasElement.prototype.toDataURL = function (t, q) { if (t === 'image/jpeg' && this.width === 1600) throw new Error('blocked for test'); return orig.call(this, t, q); }; });
   await openDesign(page, CENSUS_DESIGN); await step(page, 7);
   let downloaded = false; page.on('download', () => { downloaded = true; });
-  await page.locator('#nextBtn').click(); await ready(page);
+  await page.locator('#nextBtn').click(); await throughPdfCheck(page); await ready(page);
   assert.equal(await page.locator('#pdfPreviewTitle').innerText(), 'Customer PDF not available');
   assert.match(await page.locator('#pdfPages .pdf-problem').innerText(), /finished 3D view could not be drawn/);
   assert.equal(await page.locator('#pdfDownloadBtn').isDisabled(), true); assert.equal(await page.locator('#pdfPages canvas').count(), 0);
@@ -149,7 +152,8 @@ for (const [name, design] of Object.entries(SAMPLES)) test(`C4 ${name}: the down
   // Page 1 content: the four figures and the selections.
   const t1 = doc.pages[0].texts, saved = await (async () => { await page.locator('#pdfCloseBtn').click(); return designFile(page); })(), st = (await page.evaluate((d) => window.DeckCore.make(window.DeckCore.sanitize(d)).stats, saved.design));
   for (const k of ['deckArea', 'stairArea', 'totalArea', 'totalRailLF']) assert.ok(t1.includes(st[k].toFixed(1)), `page 1 shows ${k} ${st[k].toFixed(1)}`);
-  for (const l of ['Deck sq ft', 'Stair sq ft', 'Total sq ft', 'Railing linear ft', 'YOUR SELECTIONS', 'DECKING', `${saved.design.collection} · ${saved.design.decking}`, 'RAILING']) assert.ok(t1.includes(l), `page 1: ${l}`);
+  for (const l of ['Deck sq ft', 'Stair sq ft', 'Total sq ft', 'Railing linear ft', 'YOUR SELECTIONS', 'DECKING', `${DECK_MATERIAL_LABEL[saved.design.collection]} · ${DECK_COLOR_LABEL[saved.design.decking]}`, 'RAILING']) assert.ok(t1.includes(l), `page 1: ${l}`); // C7 B1 display names
+  assert.doesNotMatch(t1.join('\n'), LEGACY_CUSTOMER_TEXT, 'page 1: no manufacturer or legacy product names');
   assert.match(t1.join(' '), /Preliminary design concept for discussion only\. This is not a construction drawing, an engineered plan or a price quote\./, 'disclaimer');
   assert.match(doc.pages[1].texts.join(' '), /Final site measurements and construction details must be verified by AOS Home Solutions before construction\./, 'plan verification note');
   assert.deepEqual(errors, []); await ctx.close();
@@ -255,7 +259,7 @@ test('C4 previewing and downloading change nothing: project data, schema 6, undo
   await page.locator('#stepContent [data-path="railColor"][data-value="Bronze"]').click(); await page.waitForTimeout(250); await page.locator('#stepContent [data-action="return-review"]').click(); await page.waitForTimeout(300);
   const d0 = await designFile(page), s0 = await editorState(page), ls0 = await page.evaluate(() => JSON.stringify(Object.keys(localStorage).sort().map(k => [k, k.startsWith('aosDeckStudio.projects') ? null : localStorage.getItem(k)])));
   for (let k = 0; k < 2; k++) { await openPreview(page); await getPdf(page); await page.locator('#pdfZoomBtn').click(); await page.locator('#pdfCloseBtn').click(); await page.waitForTimeout(150); }
-  await page.locator('#nextBtn').click(); await ready(page); await page.locator('#pdfCloseBtn').click();
+  await page.locator('#nextBtn').click(); await throughPdfCheck(page); await ready(page); await page.locator('#pdfCloseBtn').click();
   const d1 = await designFile(page);
   for (const k of ['design', 'componentModel', 'counts', 'alerts', 'schemaVersion', 'structuralStatus', 'projectId']) assert.deepEqual(d1[k], d0[k], `project file unchanged: ${k}`);
   assert.equal(d1.schemaVersion, 6); assert.ok(!('camera' in d1.design) && !('pdf' in d1.design) && !('measure' in d1.design), 'no export-only settings in the project');
@@ -273,7 +277,7 @@ test('C4 existing exports still work beside the PDF: customer concept (.html), d
   await openDesign(page, CENSUS_DESIGN); await step(page, 7);
   const buttons = await page.locator('#stepContent [data-section="downloads"] button').allInnerTexts();
   assert.deepEqual(buttons.map(t => t.trim()), ['Preview customer PDF', 'Download customer concept (.html)', 'Download design file (.json)']);
-  const html = await download(page, () => page.locator('#stepContent [data-action="export-concept"]').click());
+  const html = await download(page, async () => { await page.locator('#stepContent [data-action="export-concept"]').click(); await throughPdfCheck(page); }); // C7 B4 check
   assert.match(html.name, /_AOS_Concept\.html$/); assert.match(html.buf.toString(), /<title>AOS Deck Concept<\/title>/); assert.match(html.buf.toString(), /src="data:image\/png/);
   const j = await designFile(page); assert.equal(j.schemaVersion, 6);
   const pj = JSON.parse((await download(page, async () => { await page.locator('#openBtn').click(); await page.locator('#projectsDialog [data-action="project-download"]').click(); })).buf.toString()); await page.keyboard.press('Escape');

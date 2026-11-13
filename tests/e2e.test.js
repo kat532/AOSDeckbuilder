@@ -100,7 +100,8 @@ test('selections survive moving between steps', async () => {
   const { ctx, page } = await openApp();
   await chooseShape(page, 'rectangle');
   for (let i = 0; i < 5; i++) await page.locator('#nextBtn').click(); // Decking Selection
-  await page.getByRole('button', { name: 'Silver Maple' }).first().click();
+  // C7 release fixes B1: the Silver Maple swatch is shown (and named for assistive tech) as the concept color Silver Gray.
+  await page.getByRole('button', { name: 'Silver Gray' }).first().click();
   for (let i = 0; i < 5; i++) await page.locator('#backBtn').click();
   for (let i = 0; i < 5; i++) await page.locator('#nextBtn').click();
   const cls = (v) => page.evaluate((val) => document.querySelector(`[data-value="${val}"]`)?.className || '', v);
@@ -1431,7 +1432,7 @@ test('CP3: landing decking direction — five options, Match follows the main de
   assert.deepEqual(opts.map(t => t.replace(/^\W+\s*/, '').trim()), ['Match main deck', 'Horizontal', 'Vertical', 'Diagonal left', 'Diagonal right']);
   assert.equal(await pressed(page, 'landing-deckline'), 'match', 'new and existing landings start on Match main deck');
   assert.match(await stairPanel(page), /Follows the main deck's board direction \(now horizontal\)/);
-  assert.match(await stairPanel(page), /Uses the main deck's Brown Oak boards with a single Stone Ash picture frame/);
+  assert.match(await stairPanel(page), /Uses the main deck's Warm Brown boards with a single Ash Gray picture frame/); // C7 release fixes B1 concept names (Brown Oak / Stone Ash stored)
   // Main deck turned to outward boards: the Match landing follows.
   await stepBtn(page, 'Layout').click();
   await page.locator('#stepContent [data-path="deckLine"][data-value="vertical"]').click();

@@ -100,6 +100,9 @@
 .aos-confirm-panel h2{font-size:19px;margin:0 0 12px;line-height:1.3}
 .aos-confirm-panel p{font-size:13px;line-height:1.55;color:#526171;margin:0 0 18px}
 .aos-confirm-buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.pdf-confirm .aos-confirm-panel{width:min(460px,100%);max-height:calc(100vh - 36px);overflow:auto}.pdf-confirm-tag{font-size:11px!important;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#a3262f!important;margin:0 0 6px!important}
+.pdf-confirm-list{margin:-8px 0 14px;padding-left:18px;font-size:13px;line-height:1.5;color:#26323d}.pdf-confirm-list li{margin:2px 0}.pdf-confirm-list b{font-variant-numeric:tabular-nums}
+.pdf-confirm .pdf-confirm-note{font-size:12px!important;background:#f7f4ec;border:1px solid #e8dcc0;border-radius:8px;padding:8px 10px;color:#594a2b!important}
 .aos-confirm-buttons button{min-height:46px;border-radius:9px;font-size:12px;font-weight:800;padding:10px 8px}
 .aos-confirm-buttons .cancel{border:1px solid #d9e0e5;background:#f5f7f8;color:#334557}
 .aos-confirm-buttons.three{grid-template-columns:1fr 1fr 1fr}.aos-confirm-buttons .primary{border:1px solid #1f2d3a;background:#253746;color:#fff}.textbtn.newplan{background:#ffffff12;color:#fff;border:1px solid #ffffff3d;padding:10px 13px}.textbtn.newplan:hover{background:#ffffff24}.np-short{display:none}@media(max-width:800px){.textbtn.newplan{padding:8px 9px;font-size:10px}.np-long{display:none}.np-short{display:inline}}.newplan-form{display:flex;flex-direction:column;gap:6px;width:min(340px,100%);text-align:left;margin-top:4px}.newplan-form label{font-size:10px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;color:#4f5d6e}.newplan-form input{min-height:44px;border:1px solid #c9d2d8;border-radius:9px;padding:0 12px;font-size:14px;background:#fff}.newplan-form input:focus{outline:2px solid #c32e3c55;border-color:#c32e3c}.newplan-error{min-height:14px;font-size:11px;font-weight:700;color:#b21d31}.newplan-actions{display:grid;grid-template-columns:1fr;gap:8px}.newplan-next{font-size:12px;font-weight:700;color:#344757}.panel-newplan{width:100%;margin:0 0 4px}.panel-newplan label em{font-style:normal;font-weight:700;letter-spacing:0;text-transform:none;color:#a9303d;margin-left:4px}.newplan-actions .start-btn{margin-top:0;min-height:46px}.open-existing{min-height:46px;border:1px solid #c9d2d8;border-radius:10px;background:#fff;color:#253746;font-size:12px;font-weight:800}.aos-confirm-buttons .danger{border:1px solid #ad2736;background:#c32e3c;color:#fff}
@@ -258,6 +261,9 @@
 
 /* V5.3 C4: customer PDF preview. */
 .rv-pdf{width:100%;border:0;border-radius:10px;background:var(--red);color:#fff;font-weight:850;font-size:12.5px;padding:11px 12px;cursor:pointer}.rv-pdf:hover{background:var(--red-dark)}
+.rv-confirm-list{margin:4px 0 6px;padding-left:18px;font-size:12.5px;line-height:1.45;color:#3c4954}.rv-confirm-list li{margin:3px 0}
+.stair-review{margin:8px 0 6px;padding:7px 10px;border:1px solid #f0c9a8;background:#fff7ef;border-radius:8px;font-size:12.5px;line-height:1.4;color:#5a3a1c}.stair-review-tag{display:block;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#a3262f;margin-bottom:2px}.stair-review ul{margin:0;padding-left:17px}.stair-review li.warning{font-weight:700;color:#8a2b12}
+.framing-recalc{display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid #e8c77d;background:#fff8e6;border-radius:8px;font-size:12px;line-height:1.35;color:#4f3d12}.framing-recalc small{display:block;color:#7a6630}.framing-recalc button{flex:none;padding:5px 10px;border-radius:6px;border:1px solid #c9a24a;background:#fff;font-weight:700}
 .pdf-preview{position:fixed;inset:0;z-index:60;background:rgba(14,20,28,.94);display:flex;flex-direction:column}.pdf-preview[hidden]{display:none}
 .pdf-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:#151c26;color:#fff;flex:0 0 auto}
 .pdf-heading{min-width:0}.pdf-heading h2{margin:0;font-size:15px;font-weight:800}.pdf-heading span{display:block;font-size:11px;color:#aab4bd;margin-top:2px}
@@ -350,6 +356,19 @@ body.pdf-open{overflow:hidden}
     <div class="aos-confirm-buttons">
       <button class="cancel" type="button" id="dividerConfirmCancel">Keep Dividers</button>
       <button class="danger" type="button" id="dividerConfirmAccept">Remove All</button>
+    </div>
+  </div>
+</div>
+<div class="aos-confirm pdf-confirm" id="pdfConfirm" role="dialog" aria-modal="true" aria-labelledby="pdfConfirmTitle" aria-describedby="pdfConfirmSummary" hidden>
+  <div class="aos-confirm-panel">
+    <p class="pdf-confirm-tag">AOS internal · not shown to the customer</p>
+    <h2 id="pdfConfirmTitle">Unresolved design warnings</h2>
+    <p id="pdfConfirmSummary"></p>
+    <ul id="pdfConfirmList" class="pdf-confirm-list"></ul>
+    <p class="pdf-confirm-note">Continuing makes a preliminary concept only. It does not approve the design or clear these warnings; they stay open in Review › Internal › Framing.</p>
+    <div class="aos-confirm-buttons">
+      <button class="cancel" type="button" id="pdfConfirmBack">Return to design review</button>
+      <button class="primary" type="button" id="pdfConfirmGo">Continue with preliminary concept PDF</button>
     </div>
   </div>
 </div>
@@ -3349,6 +3368,10 @@ class Renderer3D{
  // Keep the real notched stair stringers visible beneath the treads in the
  // finished 3D deck view, as well as in the framing-only view.
  setModel(model){this.model=model; if(!model)return;this.clampTargetToWorkArea();this.visibleParts=model.parts.filter(p=>!this.showStructure || (!['finish','stair','rail','site'].includes(p.group)&&p.kind!=='earth'));
+  // C7 release fixes B4: concept-only finished view for customer images of a design whose framing is not valid.
+  // The support structure (deck framing, footings, stair framing) and every member marked NOT BUILDABLE are left
+  // out; nothing is recolored. Set only while a customer image is captured.
+  if(this.conceptOnly&&!this.showStructure)this.visibleParts=this.visibleParts.filter(p=>!p.structuralFault&&!['framing','foundation','stair-framing'].includes(p.group));
   this.finishSeams=this.showStructure?[]:buildFinishSeams(this.visibleParts);
   if(!this.gl){this.draw();return;}
   const gl=this.gl,bucket={lawn:[],main:[],ground:[],siding:[]};
@@ -3856,6 +3879,7 @@ const $=id=>document.getElementById(id),core=window.DeckCore;
 // V5.3 C2: nine steps. Internal step IDs never change (saved state, tests and panels use them); the
 // display order is STEP_FLOW. Patio & Walkway is the new ID 8, shown just before Review & Present.
 const STEP_FLOW=[0,1,6,2,3,4,5,8,7],LAST_STEP=STEP_FLOW[STEP_FLOW.length-1];
+const STAIR_REFIT_FT=1.5; // C7 release fixes S3: run growth (ft) that refits the 3D view once
 const flowPosition=id=>STEP_FLOW.indexOf(id);
 const nextStep=id=>STEP_FLOW[Math.min(STEP_FLOW.length-1,flowPosition(id)+1)];
 const previousStep=id=>STEP_FLOW[Math.max(0,flowPosition(id)-1)];
@@ -3953,6 +3977,15 @@ function setProject(raw,commit=true,keepPanel=false){
  // C7 Gate C (owner testing): a stair that gains stringer support members (added, lengthened or given a landing)
  // reaches out of the original 3D frame; refit once when that set changes so the supports are in view.
  if(!state.model.preview){const k=state.model.parts.filter(p=>p.kind==='stair-stringer-support').length;if(state._stairSupportKey!==undefined&&k>0&&k!==state._stairSupportKey)state._fitted=false;state._stairSupportKey=k;}
+ // C7 release fixes S3: also refit ONCE when a staircase is added, gains a landing or a turn, or its run grows by
+ // STAIR_REFIT_FT or more since the last fit, so a long stair is not left outside the 3D view. Only completed
+ // models count (never during a drag), and the camera is not touched while the user orbits or moves the view.
+ if(!state.model.preview&&state.intent){const prev=state._stairFit,cur={};let grow=false;
+  for(const g of state.model.geometry.stairs||[]){const was=prev&&prev[g.id],now={run:Number(g.run)||0,landing:Boolean(g.landing),turn:g.landing?(g.turn||'straight'):''};
+   if(prev&&(!was||(now.landing&&!was.landing)||(now.landing&&now.turn!==was.turn)||now.run>=was.run+STAIR_REFIT_FT))grow=true;
+   cur[g.id]={...now,run:was&&now.run>was.run?was.run:now.run};}
+  if(grow){state._fitted=false;for(const g of state.model.geometry.stairs||[])cur[g.id].run=Number(g.run)||0;state._stairRefits=(state._stairRefits||0)+1;}
+  state._stairFit=cur;}
  if(state.intent&&!state._fitted){renderer3d.fit();state._fitted=true;}if(!state.intent)state._fitted=false;
  if(!state.model.preview)$('modelBadge').textContent=state.model.stats.partCount?`${state.model.stats.partCount} COMPONENTS`:'READY TO DESIGN';
  if(!state.intent)setFramingStatus('none');
@@ -4069,8 +4102,8 @@ function undo(re=false){
    if(re){const p=state.freeRedo.pop();if(p)state.freePts.push(p);}else{const p=state.freePts.pop();if(p)state.freeRedo.push(p);}
    renderPanel();planDraw();updateHeader();return;}
  const i=state.historyAt+(re?1:-1);if(i<0||i>=state.history.length)return;state.historyAt=i;setProject(state.history[i],false);fit2d();toast(re?'Restored':'Undone');scheduleAutosave();}
-function railSummary(q){const keys=Object.keys(q.railOverrides||{}).map(Number).sort((a,b)=>a-b),base=`${q.railStyle} · ${q.railColor}`;
- return keys.length?`${base} (other edges); `+keys.map(k=>{const f=core.railFinish(q,k);return `Edge ${k+1}: ${f.railStyle} · ${f.railColor}`;}).join('; '):base;}
+function railSummary(q){const keys=Object.keys(q.railOverrides||{}).map(Number).sort((a,b)=>a-b),base=`${railSty(q.railStyle)} · ${railCol(q.railColor)}`;
+ return keys.length?`${base} (other edges); `+keys.map(k=>{const f=core.railFinish(q,k);return `Edge ${k+1}: ${railSty(f.railStyle)} · ${railCol(f.railColor)}`;}).join('; '):base;}
 function toggleEdge(kind,i){const q=structuredClone(state.intent),set=new Set(kind==='house'?q.houseEdges:q.railEdges);
  if(kind==='house'){
    if(set.has(i)){set.delete(i);q.ledgerEdges=q.ledgerEdges.filter(e=>e!==i);}
@@ -4173,10 +4206,25 @@ function updateHeader(){
 }
 const seg=(path,opts,cur)=>`<div class="seg">${opts.map(([v,t])=>`<button type="button" data-path="${path}" data-value="${v}" class="${String(v)===String(cur)?'selected':''}">${t}</button>`).join('')}</div>`;
 const input=(path,label,val,min,max,step=.5)=>`<div class="field-card"><label>${label}</label><div class="field-input"><input type="text" class="len-input" data-field="${path}" aria-label="${label} (feet and inches)" inputmode="text" autocomplete="off" spellcheck="false" data-min="${min}" data-max="${max}" value="${fmt(val)}"></div></div>`;
-const swatches=(path,palette,selected,rail=false,mark=false)=>`<div class="swatches${mark?' marked':''}">${Object.entries(palette).map(([name,hex])=>`<button type="button" data-path="${path}" data-value="${name}" class="swatch ${rail?'rail':''} ${name===selected?'selected':''}" aria-label="${name}" title="${name}"${mark?` aria-pressed="${name===selected}"`:''}><span class="swatch-paint" style="background-color:${hex}">${mark&&name===selected?'<i class="swatch-check" aria-hidden="true">✓</i>':''}</span><span>${name}</span></button>`).join('')}</div>`;
+const swatches=(path,palette,selected,rail=false,mark=false,label=n=>n)=>`<div class="swatches${mark?' marked':''}">${Object.entries(palette).map(([name,hex])=>`<button type="button" data-path="${path}" data-value="${name}" class="swatch ${rail?'rail':''} ${name===selected?'selected':''}" aria-label="${esc(label(name))}" title="${esc(label(name))}"${mark?` aria-pressed="${name===selected}"`:''}><span class="swatch-paint" style="background-color:${hex}">${mark&&name===selected?'<i class="swatch-check" aria-hidden="true">✓</i>':''}</span><span>${esc(label(name))}</span></button>`).join('')}</div>`;
 // V5.3 C6: one-line "what is chosen now" card for the finish steps (presentation only).
 const finishCard=(rows)=>`<div class="finish-current" role="status">${rows.map(([label,hex,main,sub])=>`<div class="finish-row"><span class="finish-chip" style="background-color:${hex}"></span><span class="finish-text"><small>${label}</small><b>${main}</b>${sub?`<em>${sub}</em>`:''}</span></div>`).join('')}</div>`;
 const COLLECTION_INFO={'TimberTech Terrain':{brand:'TimberTech',short:'Terrain',kind:'capped composite'},'TimberTech Advanced PVC':{brand:'TimberTech',short:'Advanced PVC',kind:'PVC'}};
+// V5.3 C7 release fixes (owner authorization, B1/B2): DISPLAY NAMES ONLY. The stored values in designs and
+// saved files (collection, decking, border, railStyle, railColor) are unchanged, so saved projects, geometry,
+// board spacing and quantities are untouched. B1: the decking collections and colors are not verified as
+// purchasable manufacturer products, so they are shown as clearly labelled concept materials and colors with no
+// manufacturer name. B2: Westbury labels follow the owner's spec (W01/W02): Tuscany C10; Fine Texture finishes.
+const DECK_MATERIAL_LABEL={'TimberTech Terrain':'Concept composite decking','TimberTech Advanced PVC':'Concept PVC decking'};
+const DECK_MATERIAL_SHORT={'TimberTech Terrain':'Composite (concept)','TimberTech Advanced PVC':'PVC (concept)'};
+const DECK_COLOR_LABEL={'Brown Oak':'Warm Brown','Rustic Elm':'Dark Brown','Sandy Birch':'Sand','Silver Maple':'Silver Gray','Stone Ash':'Ash Gray'};
+const RAIL_STYLE_LABEL={'Westbury Tuscany':'Westbury Tuscany C10','No rail product selected':'No rail product selected'};
+const RAIL_COLOR_LABEL={'Textured Black':'Black Fine Texture','Bronze':'Bronze Fine Texture','White':'White Fine Texture'};
+// Finishes whose availability for this exact model has not been verified from manufacturer documents (owner
+// stock finishes; supplier/manufacturer confirmation pending). Shown internally only, never to the customer.
+const RAIL_FINISH_TO_CONFIRM={'Bronze':true,'White':true};
+const deckMat=v=>DECK_MATERIAL_LABEL[v]||'Concept decking',deckCol=v=>DECK_COLOR_LABEL[v]||String(v||''),railSty=v=>RAIL_STYLE_LABEL[v]||String(v||''),railCol=v=>RAIL_COLOR_LABEL[v]||String(v||'');
+const CONCEPT_NOTE='<div class="approx-note" data-note="concept-decking">Concept decking colors shown for design discussion. AOS confirms the final decking product and color before ordering.</div>';
 // Simple picket railing drawn in the chosen color (approximate; not the manufacturer's artwork).
 const railPreview=(hex,style)=>`<svg class="rail-preview" viewBox="0 0 64 34" width="64" height="34" aria-hidden="true">${style==='No rail product selected'?`<rect x="1" y="1" width="62" height="32" rx="4" fill="none" stroke="#b9c3cb" stroke-dasharray="3 3"/>`:`<rect x="3" y="3" width="5" height="29" fill="${hex}"/><rect x="56" y="3" width="5" height="29" fill="${hex}"/><rect x="2" y="2" width="60" height="3.5" fill="${hex}"/><rect x="8" y="26" width="48" height="2.5" fill="${hex}"/>${[13,19,25,31,37,43,49].map(x=>`<rect x="${x}" y="5.5" width="1.8" height="20.5" fill="${hex}"/>`).join('')}`}<rect x="0" y="32" width="64" height="2" fill="#c9cfd3"/></svg>`;
 // Small plan icon: house wall on top (red), field boards in the chosen direction (presentation only).
@@ -4694,6 +4742,18 @@ function changeOpening(update,done){const q=structuredClone(state.intent),o=(q.o
  if(problem==='overlap'){toast(`That would overlap another opening on the ${wallName(core.edges(core.polygon(q)),o.edge).toLowerCase()}; openings need ${Math.round(core.OPENING_GAP*12)} in. between them.`);renderPanel();return false;}
  if(problem==='not-house-wall'){toast('Openings go on house walls only.');renderPanel();return false;}
  setProject(q);if(done)toast(done);return true;}
+// C7 release fixes S1: concise internal review lines for the selected stair, where James edits stairs. The same
+// items stay in Framing and Review › Internal. Built from the current model; nothing here changes the design.
+function stairReviewNotes(q,stair,m=state.model){if(!stair||!m||m.preview)return [];const out=[],al=m.alerts||[];
+ const onEdge=a=>new RegExp(`(^|\\b)[Ss]tair on edge ${stair.edge+1}\\b`).test(String(a.message));
+ const span=(m.stats.stairSpanReview||[]).filter(r=>r.stair===stair.id);
+ if(span.length)out.push({key:'span',level:'warning',text:`Structural Review Required — stringer span (${span.map(r=>fmt(r.run)).join(', ')} unsupported; 6 ft limit)`});
+ if(al.some(a=>a.code==='stair-handrail-required'&&onEdge(a)))out.push({key:'handrail',level:'warning',text:'Required handrail not verified'});
+ if(al.some(a=>a.code==='stair-guard-required'&&onEdge(a)))out.push({key:'guard',level:'warning',text:'Open stair side needs a guard — turn the rail on or confirm in review'});
+ if(al.some(a=>(a.code==='stair-finished-clearance'||a.code==='stair-rail-clear-width')&&onEdge(a)))out.push({key:'clearance',level:'review',text:'Stair clearance requires review'});
+ if(al.some(a=>(a.code==='stair-stringer-support'||a.code==='stair-intermediate-support')&&onEdge(a)))out.push({key:'supports',level:'review',text:'Generated stair supports are a concept — AOS review'});
+ return out;}
+const stairNotesHtml=notes=>notes.length?`<div class="stair-review" data-note="stair-review" role="note"><span class="stair-review-tag">AOS internal</span><ul>${notes.map(n=>`<li data-item="${n.key}" class="${n.level}">${esc(n.text)}</li>`).join('')}</ul></div>`:'';
 function renderStairPanel(q){
  const list=q.staircases||[];state.stairSelected=clamp(state.stairSelected,0,Math.max(0,list.length-1));
  const stair=list[state.stairSelected],g=state.model.geometry.stairs?.[state.stairSelected];
@@ -4702,7 +4762,7 @@ function renderStairPanel(q){
    const e=core.edges(core.polygon(q))[stair.edge];
    // V5.2 A3: full-width stairs and landings.
    const full=Boolean(stair.fullWidth),L=stair.landing,gl=g?.landing,canLand=q.height>=core.LANDING_MIN_HEIGHT-1e-9;
-   html+=`<div class="editor-panel"><div class="editor-head">STAIR ${state.stairSelected+1} · EDGE ${stair.edge+1}<span>${g?.risers||'—'} risers${gl?` · ${gl.upperRisers} + ${gl.lowerRisers}`:''}</span></div>
+   html+=`<div class="editor-panel"><div class="editor-head">STAIR ${state.stairSelected+1} · EDGE ${stair.edge+1}<span>${g?.risers||'—'} risers${gl?` · ${gl.upperRisers} + ${gl.lowerRisers}`:''}</span></div>${stairNotesHtml(stairReviewNotes(q,stair))}
    <div class="editor-actions stair-options"><button data-action="stair-full" class="${full?'selected':''}" aria-pressed="${full}">Full edge width ${full?'✓':'+'}</button><button data-action="stair-landing" class="${L?'selected':''}" aria-pressed="${Boolean(L)}" ${!canLand&&!L?'disabled':''}>Landing ${L?'✓':'+'}</button></div>
    <div class="editor-fields"><label>Stair width (ft / in)<input data-stair-field="width" value="${fmt(stair.width)}" ${full?'disabled':''}></label></div>
    ${(()=>{const fr=sideFrame(q,stair.edge,'stair');return fr?posBlock({kind:'stair',ref:state.stairRef,frame:fr,offset:full?0:stair.offset,width:full?fr.len:stair.width,what:'stairs',disabled:full,
@@ -4712,7 +4772,7 @@ function renderStairPanel(q){
    <p class="group-title landing-sub">Lower flight</p><div class="seg turns" data-stair-turns>${[['straight','Straight'],['left','↰ Turn left'],['right','Turn right ↱']].map(([v,t])=>`<button type="button" data-action="stair-turn" data-value="${v}" class="${(L.turn||'straight')===v?'selected':''}" aria-pressed="${(L.turn||'straight')===v}" ${v!=='straight'&&stair.width>core.MAX_TURN_WIDTH?'disabled':''}>${t}</button>`).join('')}</div>
    ${L.turn?`<div class="editor-tip">The lower flight turns 90° to your ${L.turn} as you walk down and leaves from the side of the landing. The landing must be at least as deep as the stair is wide (${fmt(stair.width)}).</div>`:stair.width>core.MAX_TURN_WIDTH?`<div class="editor-tip">Turning stairs can be up to ${fmt(core.MAX_TURN_WIDTH)} wide.</div>`:''}
    <p class="group-title landing-sub">Landing decking direction</p><div class="seg wrap" data-landing-decklines>${[['match','Match main deck'],['horizontal','↔ Horizontal'],['vertical','↕ Vertical'],['diagonal-left','⟍ Diagonal left'],['diagonal-right','⟋ Diagonal right']].map(([v,t])=>`<button type="button" data-action="landing-deckline" data-value="${v}" class="${(L.deckLine||'match')===v?'selected':''}" aria-pressed="${(L.deckLine||'match')===v}">${t}</button>`).join('')}</div>
-   <div class="editor-tip">Uses the main deck's ${esc(q.decking)} boards${q.borderCount?` with a ${q.borderCount===2?'double':'single'} ${esc(q.border)} picture frame`:''}. ${(L.deckLine||'match')==='match'?`Follows the main deck's board direction (now ${({horizontal:'horizontal',vertical:'vertical','diagonal-left':'diagonal left','diagonal-right':'diagonal right'})[state.model.geometry.deckLineResolved]||q.deckLine}).`:'Horizontal runs parallel to the deck edge, like the treads; vertical runs down the stairs; diagonals lean 45° to your left or right as you walk down.'}${gl?.decking?` ${gl.decking.fieldBoards} field + ${gl.decking.frameBoards} frame boards.`:''}</div>
+   <div class="editor-tip">Uses the main deck's ${esc(deckCol(q.decking))} boards${q.borderCount?` with a ${q.borderCount===2?'double':'single'} ${esc(deckCol(q.border))} picture frame`:''}. ${(L.deckLine||'match')==='match'?`Follows the main deck's board direction (now ${({horizontal:'horizontal',vertical:'vertical','diagonal-left':'diagonal left','diagonal-right':'diagonal right'})[state.model.geometry.deckLineResolved]||q.deckLine}).`:'Horizontal runs parallel to the deck edge, like the treads; vertical runs down the stairs; diagonals lean 45° to your left or right as you walk down.'}${gl?.decking?` ${gl.decking.fieldBoards} field + ${gl.decking.frameBoards} frame boards.`:''}</div>
    <div class="editor-tip">${gl?`Upper flight: ${gl.upperRisers} risers down to the landing. Lower flight: ${gl.lowerRisers} risers to grade. Every riser ${inchText(g.rise)}; the landing height is set to a whole number of risers. `:''}Landing posts, footings and framing are drawn as a concept for AOS production review, not an approved structure.</div>`:''}
    ${!canLand&&!L?`<div class="editor-tip">A landing needs at least four risers: a deck about ${fmt(core.LANDING_MIN_HEIGHT)} high or more.</div>`:''}<div class="editor-actions"><button data-action="stair-rail" data-side="left" class="${stair.rails.left?'selected':''}">Left rail ${stair.rails.left?'✓':'+'}</button><button data-action="stair-rail" data-side="right" class="${stair.rails.right?'selected':''}">Right rail ${stair.rails.right?'✓':'+'}</button><span class="rail-side-note">Rail left/right: as you walk down the stairs.</span><button data-action="stair-remove" class="danger">Remove selected</button></div><div class="editor-tip">Drag this staircase in 2D to slide it along its edge. Tap another exposed edge to relocate it.</div></div>`;
  }
@@ -4743,13 +4803,13 @@ const stockText=x=>Object.entries(x.stockBoards).filter(([,n])=>n).map(([l,n])=>
 function reviewRailing(q){const stairRails=q.staircases.some(s=>s.rails?.left||s.rails?.right);
  if(!q.railEdges.length&&!stairRails)return 'None';
  const where=[q.railEdges.length?plural(q.railEdges.length,'deck edge'):'',stairRails?'stairs':''].filter(Boolean).join(' + ');
- const own=Object.keys(q.railOverrides||{}).map(Number).filter(k=>q.railEdges.includes(k)).sort((a,b)=>a-b).map(k=>{const f=core.railFinish(q,k);return `Edge ${k+1}: ${f.railStyle===q.railStyle?'':esc(f.railStyle)+' · '}${esc(f.railColor)}`;});
- return `${esc(q.railStyle)} · ${esc(q.railColor)}${own.map(t=>`<small>${t}</small>`).join('')}<small>On ${where}</small>`;}
+ const own=Object.keys(q.railOverrides||{}).map(Number).filter(k=>q.railEdges.includes(k)).sort((a,b)=>a-b).map(k=>{const f=core.railFinish(q,k);return `Edge ${k+1}: ${f.railStyle===q.railStyle?'':esc(railSty(f.railStyle))+' · '}${esc(railCol(f.railColor))}`;});
+ return `${esc(railSty(q.railStyle))} · ${esc(railCol(q.railColor))}${own.map(t=>`<small>${t}</small>`).join('')}<small>On ${where}</small>`;}
 function reviewSelections(q,m){const st=m.stats,c=m.counts,rows=[];
  rows.push(rvRow('deck','Deck',`${esc(SHAPE_NAMES[q.shape]||q.shape)} · ${fmt(q.width)} × ${fmt(q.depth)}<small>${fmt(q.height)} above grade</small>`));
- rows.push(rvRow('decking','Decking',`${esc(q.collection)} · ${esc(q.decking)}<small>${esc(BOARD_DIRECTIONS[m.geometry.deckLineResolved]||q.deckLine)} boards</small>`));
- rows.push(rvRow('frame','Picture frame',q.borderCount?`${q.borderCount===2?'Double':'Single'} · ${esc(q.border)}${q.frameHouseWalls?'<small>including house walls</small>':''}`:'None'));
- if(st.dividerRowCount)rows.push(rvRow('dividers','Divider boards',`${plural(st.dividerRowCount,'row')} · ${esc(q.border)}`));
+ rows.push(rvRow('decking','Decking',`${esc(deckMat(q.collection))} · ${esc(deckCol(q.decking))}<small>Concept color · product confirmed by AOS</small><small>${esc(BOARD_DIRECTIONS[m.geometry.deckLineResolved]||q.deckLine)} boards</small>`));
+ rows.push(rvRow('frame','Picture frame',q.borderCount?`${q.borderCount===2?'Double':'Single'} · ${esc(deckCol(q.border))}${q.frameHouseWalls?'<small>including house walls</small>':''}`:'None'));
+ if(st.dividerRowCount)rows.push(rvRow('dividers','Divider boards',`${plural(st.dividerRowCount,'row')} · ${esc(deckCol(q.border))}`));
  rows.push(rvRow('railing','Railing',reviewRailing(q)));
  if(q.staircases.length){const L=st.landings||[];
    rows.push(rvRow('stairs','Stairs',`${plural(q.staircases.length,'staircase')} · ${q.staircases.map(s=>fmt(s.width)).join(', ')} wide${L.length?`<small>${L.map(l=>`Landing ${fmt(l.widthFt)} × ${fmt(l.depthFt)}${l.turn&&l.turn!=='straight'?`, turns ${esc(l.turn)}`:''}`).join('; ')}</small>`:''}`));}
@@ -4805,6 +4865,21 @@ function reviewFraming(q,m){const c=m.counts,st=m.stats,alerts=m.alerts||[],warn
  const other=alerts.filter(a=>!['warning','review','info'].includes(a.level));
  html+=rvSection('review-items','Review items',alerts.length?group('warning','Needs attention')+group('review','Production review required')+group('info','Notes')+(other.length?`<div class="rv-issues" data-level="other"><ul>${other.map(a=>`<li>${esc(alertText(a.message))}</li>`).join('')}</ul></div>`:''):'<p class="rv-small">No review items were reported for this design. Production review is still required.</p>');
  return html;}
+// C7 release fixes B1/B2: internal record of the stored (legacy) product selections and what still needs AOS
+// product confirmation. Internal mode only; never in the customer Review, PDF or concept file.
+function productConfirmation(q){const items=[],accent=q.borderCount||(state.model?.stats?.dividerRowCount)||q.staircases.length;
+ items.push({key:'decking',text:`Decking: shown as “${deckMat(q.collection)} · ${deckCol(q.decking)}”. Saved selection “${q.collection} · ${q.decking}” is a legacy name, not a verified product/color; requires product confirmation.`});
+ if(accent)items.push({key:'accent',text:`Accent (frame, dividers, fascia, stairs): shown as “${deckCol(q.border)}”. Saved selection “${q.border}” is a legacy name; requires product confirmation.`});
+ const railed=q.railEdges.length||q.staircases.some(s=>s.rails?.left||s.rails?.right);
+ if(railed){const used=new Map();const add=(f,where)=>{const k=`${f.railStyle}|${f.railColor}`;if(!used.has(k))used.set(k,{f,where:[]});used.get(k).where.push(where);};
+  if(!q.railEdges.length||q.railEdges.some(i=>!q.railOverrides?.[i]))add({railStyle:q.railStyle,railColor:q.railColor},'default');
+  for(const i of q.railEdges)if(q.railOverrides?.[i])add(core.railFinish(q,i),`edge ${i+1}`);
+  for(const {f,where} of used.values()){const wh=where.includes('default')?'':` (${where.join(', ')})`;
+   if(f.railStyle==='No rail product selected')items.push({key:'rail-none',text:`Railing${wh}: no product selected; AOS to choose before quoting.`});
+   else if(RAIL_FINISH_TO_CONFIRM[f.railColor])items.push({key:'rail-finish',text:`Railing${wh}: ${railSty(f.railStyle)} · ${railCol(f.railColor)} is an AOS stock finish; availability for this model and section type is not yet verified from manufacturer documents. Requires product confirmation.`});}}
+ return items;}
+function reviewProductConfirm(q){const items=productConfirmation(q);
+ return `<section class="rv-section rv-product-confirm" data-section="product-confirmation"><h3>Product confirmation (internal)</h3><ul class="rv-confirm-list">${items.map(i=>`<li data-item="${i.key}">${esc(i.text)}</li>`).join('')}</ul><p class="rv-small">Customer views show concept decking names only. Saved selections are kept unchanged.</p></section>`;}
 function renderReviewPanel(q){const m=state.model,st=m.stats,mode=state.reviewMode==='internal'?'internal':'customer',tab=state.reviewTab==='framing'?'framing':'materials';
  let html=`<div class="rv-switch"><span class="rv-switch-label" id="rvModeLabel">Showing</span><div class="rv-switch-seg" role="group" aria-labelledby="rvModeLabel">${seg('reviewMode',[['customer','Customer'],['internal','Internal']],mode)}</div></div>`;
  if(mode==='customer'){
@@ -4815,6 +4890,7 @@ function renderReviewPanel(q){const m=state.model,st=m.stats,mode=state.reviewMo
   html+=reviewDownloads()+`<p class="rv-small">Design concept for discussion. On-screen colors are approximate; AOS confirms final measurements and construction details before building.</p>`;
  }else{
   html+=`<p class="rv-small rv-internal-note">Internal view for AOS staff. This switch only changes what is shown on screen; it is not a password or permission.</p>`;
+  html+=reviewProductConfirm(q);
   html+=`<div class="rv-tabs">${seg('reviewTab',[['materials','Materials'],['framing','Framing']],tab)}</div>`;
   html+=tab==='framing'?reviewFraming(q,m):reviewMaterials(q,m);
   html+=reviewDownloads();}
@@ -4871,13 +4947,13 @@ function pdfTitle(pg,project,sub){const lines=pdfWrap(project,'B',18,PDF_PAGE.w-
 // Customer selections (the same facts as Review's Customer panel).
 function pdfSelections(q,m){const st=m.stats,c=m.counts,rows=[];
  rows.push(['Deck',[`${SHAPE_NAMES[q.shape]||q.shape} · ${pdfFt(q.width)} × ${pdfFt(q.depth)}`],[`${pdfFt(q.height)} above grade`]]);
- rows.push(['Decking',[`${q.collection} · ${q.decking}`],[`${BOARD_DIRECTIONS[m.geometry.deckLineResolved]||q.deckLine} boards`]]);
- rows.push(['Picture frame',[q.borderCount?`${q.borderCount===2?'Double':'Single'} · ${q.border}`:'None'],q.borderCount&&q.frameHouseWalls?['Including house walls']:[]]);
- if(st.dividerRowCount)rows.push(['Divider boards',[`${plural(st.dividerRowCount,'row')} · ${q.border}`],[]]);
+ rows.push(['Decking',[`${deckMat(q.collection)} · ${deckCol(q.decking)}`],['Concept color · product confirmed by AOS',`${BOARD_DIRECTIONS[m.geometry.deckLineResolved]||q.deckLine} boards`]]);
+ rows.push(['Picture frame',[q.borderCount?`${q.borderCount===2?'Double':'Single'} · ${deckCol(q.border)}`:'None'],q.borderCount&&q.frameHouseWalls?['Including house walls']:[]]);
+ if(st.dividerRowCount)rows.push(['Divider boards',[`${plural(st.dividerRowCount,'row')} · ${deckCol(q.border)}`],[]]);
  const stairRails=q.staircases.some(s=>s.rails?.left||s.rails?.right);
  if(!q.railEdges.length&&!stairRails)rows.push(['Railing',['None'],[]]);
- else{const own=Object.keys(q.railOverrides||{}).map(Number).filter(k=>q.railEdges.includes(k)).sort((a,b)=>a-b).map(k=>{const f=core.railFinish(q,k);return `Edge ${k+1}: ${f.railStyle===q.railStyle?'':f.railStyle+' · '}${f.railColor}`;});
-   rows.push(['Railing',[`${q.railStyle} · ${q.railColor}`],[...own,`On ${[q.railEdges.length?plural(q.railEdges.length,'deck edge'):'',stairRails?'stairs':''].filter(Boolean).join(' + ')}`]]);}
+ else{const own=Object.keys(q.railOverrides||{}).map(Number).filter(k=>q.railEdges.includes(k)).sort((a,b)=>a-b).map(k=>{const f=core.railFinish(q,k);return `Edge ${k+1}: ${f.railStyle===q.railStyle?'':railSty(f.railStyle)+' · '}${railCol(f.railColor)}`;});
+   rows.push(['Railing',[`${railSty(q.railStyle)} · ${railCol(q.railColor)}`],[...own,`On ${[q.railEdges.length?plural(q.railEdges.length,'deck edge'):'',stairRails?'stairs':''].filter(Boolean).join(' + ')}`]]);}
  if(q.staircases.length){const L=st.landings||[];rows.push(['Stairs',[`${plural(q.staircases.length,'staircase')} · ${q.staircases.map(s=>pdfFt(s.width)).join(', ')} wide`],L.map(l=>`Landing ${pdfFt(l.widthFt)} × ${pdfFt(l.depthFt)}${l.turn&&l.turn!=='straight'?`, turns ${l.turn}`:''}`)]);}
  if(q.houseEdges.length){const hl=m.geometry.house||{},look=core.SIDING_STYLES[hl.siding||q.siding]?.label;const op=[c.doors?plural(c.doors,'door'):'',c.patioDoors?plural(c.patioDoors,'patio door'):'',c.windows?plural(c.windows,'window'):''].filter(Boolean).join(', ');
    rows.push(['House',[`${look?look+' · ':''}${hl.colorName||q.houseColor||''}`],op?[op]:[]]);}
@@ -4971,7 +5047,8 @@ function pdfBuildDoc({q,m,view3d,logo,date}){const doc={pages:[],images:{},proje
  // Page 1: design overview.
  const p1=pdfPageNew(doc);pdfHeader(doc,p1,'Deck Design Concept');const top=pdfTitle(p1,doc.project,`Design overview · prepared by AOS Home Solutions on ${date}`);
  const imgY=Math.max(112,top+8),IW=464,IH=290;pdfAdd(p1,{t:'image',id:'view3d',x:PDF_M,y:imgY,w:IW,h:IH});pdfAdd(p1,{t:'rect',x:PDF_M,y:imgY,w:IW,h:IH,stroke:'#d3dadf',lw:.75});
- pdfText(p1,PDF_M,imgY+IH+13,'Finished 3D view of the proposed deck. Screen and print colors are approximate.',{size:8,color:'#5f6e7a'});
+ pdfText(p1,PDF_M,imgY+IH+13,view3d?.audit?.concept?'Finished concept view; support structure not shown. AOS designs and verifies it before construction.':'Finished 3D view of the proposed deck. Screen and print colors are approximate.',{size:8,color:'#5f6e7a'});
+ doc.conceptView=Boolean(view3d?.audit?.concept);
  const RX=PDF_M+IW+20,RW=PDF_PAGE.w-PDF_M-RX,tw=(RW-10)/2;
  [['deckArea','Deck sq ft'],['stairArea','Stair sq ft'],['totalArea','Total sq ft'],['totalRailLF','Railing linear ft']].forEach(([k,label],i)=>{const x=RX+(i%2)*(tw+10),y=imgY+Math.floor(i/2)*60;
    pdfAdd(p1,{t:'rect',x,y,w:tw,h:52,fill:'#f4f6f7',stroke:'#dde3e7',lw:.6});pdfText(p1,x+10,y+24,st[k].toFixed(1),{size:17,font:'B'});pdfText(p1,x+10,y+40,label,{size:8,color:'#5f6e7a'});});
@@ -5059,13 +5136,15 @@ function pdfRenderPage(canvas,pg,imgs,k){canvas.width=Math.round(PDF_PAGE.w*k);c
 
 // -- independent captures (the editor's camera, view, dimensions setting and selection are restored) --
 function pdfCapture3d(W=1600,H=1000){const r=renderer3d;if(!state.model||!r)return null;
- const keep={az:r.az,el:r.el,radius:r.radius,target:[...r.target],structure:r.showStructure};let url=null;
- try{if(r.model!==state.model)r.setModel(state.model);if(keep.structure)r.setStructureVisible(false);r._forceSize=[W,H];r.presentationCamera();r.draw();
+ const keep={az:r.az,el:r.el,radius:r.radius,target:[...r.target],structure:r.showStructure};let url=null;const concept=conceptViewNeeded(state.model);let audit=null;
+ try{if(r.model!==state.model)r.setModel(state.model);if(keep.structure)r.setStructureVisible(false);if(concept){r.conceptOnly=true;r.setModel(state.model);}
+  audit={concept,faultedShown:(r.visibleParts||[]).filter(p=>p.structuralFault).length,structureShown:(r.visibleParts||[]).filter(p=>['framing','foundation','stair-framing'].includes(p.group)).length};
+  r._forceSize=[W,H];r.presentationCamera();r.draw();
   const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#e8eff5');gr.addColorStop(.62,'#f4f6f7');gr.addColorStop(1,'#f7f8f7');g.fillStyle=gr;g.fillRect(0,0,W,H);
   if(r.canvas.width===W&&r.canvas.height===H){g.drawImage(r.canvas,0,0,W,H);url=c.toDataURL('image/jpeg',.9);}}
  catch(e){url=null;}
- finally{r._forceSize=null;if(keep.structure)r.setStructureVisible(true);r.az=keep.az;r.el=keep.el;r.radius=keep.radius;r.target=keep.target;r.draw();}
- return url?{url,w:W,h:H,camera:{az:r.presentationAz(),el:.48}}:null;}
+ finally{r._forceSize=null;if(r.conceptOnly){r.conceptOnly=false;r.setModel(state.model);}if(keep.structure)r.setStructureVisible(true);r.az=keep.az;r.el=keep.el;r.radius=keep.radius;r.target=keep.target;r.draw();}
+ return url?{url,w:W,h:H,camera:{az:r.presentationAz(),el:.48},audit}:null;}
 let pdfLogoCache=null;
 async function pdfLogo(){if(pdfLogoCache)return pdfLogoCache;const img=document.querySelector('.aos-brand-wide');if(!img)return null;try{if(!img.complete)await img.decode();}catch(e){return null;}
  const w=img.naturalWidth,h=img.naturalHeight;if(!w||!h)return null;const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#151c26';g.fillRect(0,0,w,h);g.drawImage(img,0,0,w,h);
@@ -5076,6 +5155,35 @@ function pdfProblems(){const p=[];if(!state.intent)return ['Choose a deck shape 
  if(state.freeDraw)p.push('Finish or cancel the deck drawing first.');if(state.model?.stats?.invalidGeometry)p.push('The deck outline has crossed or overlapping edges. Fix the outline in Shape & Size.');
  if(!state.model||state.model.preview||state.framingStatus!=='current')p.push('The design is still updating. Try again in a moment.');return p;}
 const pdfState={doc:null,bytes:null,opener:null};
+// ---- C7 release fixes B4: internal check before any customer output ----
+// Unresolved warnings = every current alert at level "warning" (structural, guard, handrail and other code
+// screening). Standing production-review notes (level "review"/"info") are on every design and do not stop the
+// streamlined flow. Nothing is dismissed: the check runs again on every request.
+const PDF_ISSUE_TYPES=[['framing','Framing structural review'],['stair','Stair structural review — stringer span'],['guard','Required guard missing'],['handrail','Required handrail not verified'],['other','Other design warnings']];
+function issueType(a){const c=a.code||'',t=alertText(a.message);
+ if(c==='stair-stringer-span'||c==='stair-stringer-support'||c==='stair-intermediate-support')return 'stair';
+ if(c==='guard-required'||c==='stair-guard-required')return 'guard';if(c==='stair-handrail-required')return 'handrail';
+ if(/^framing-/.test(c)||(!c&&/beam|joist|header|framing|bearing|post|footing|ledger|support|span/i.test(t)))return 'framing';return 'other';}
+function openDesignIssues(m=state.model){const list=(m?.alerts||[]).filter(a=>a.level==='warning'),by={};for(const a of list){const k=issueType(a);by[k]=(by[k]||0)+1;}
+ return {total:list.length,types:PDF_ISSUE_TYPES.filter(([k])=>by[k]).map(([k,label])=>({key:k,label,count:by[k]}))};}
+// A customer image uses the concept-only view when the generated framing is not valid (fallback layout with
+// members marked NOT BUILDABLE); otherwise the normal finished view.
+const conceptViewNeeded=m=>Boolean(m&&(m.parts.some(p=>p.structuralFault)||m.alerts.some(a=>a.code==='framing-structural-review')));
+const pdfConfirmState={open:false,kind:null,issues:null,opener:null,shown:0};
+function requestCustomerOutput(kind){const issues=openDesignIssues();
+ if(!state.intent||!issues.total||pdfProblems().length)return kind==='concept'?exportConcept():openPdfPreview();
+ const box=$('pdfConfirm');pdfConfirmState.open=true;pdfConfirmState.kind=kind;pdfConfirmState.issues=issues;pdfConfirmState.opener=document.activeElement;pdfConfirmState.shown++;
+ $('pdfConfirmTitle').textContent=`${plural(issues.total,'unresolved design warning')}`;
+ $('pdfConfirmSummary').textContent=`This design has ${plural(issues.total,'warning')} that need${issues.total===1?'s':''} AOS review. The customer ${kind==='concept'?'concept file':'PDF'} does not show them.`;
+ $('pdfConfirmList').innerHTML=issues.types.map(t=>`<li data-type="${t.key}"><b>${t.count}</b> · ${esc(t.label)}</li>`).join('');
+ $('pdfConfirmGo').textContent=kind==='concept'?'Continue with preliminary concept file':'Continue with preliminary concept PDF';
+ box.hidden=false;$('pdfConfirmBack').focus();}
+function closePdfConfirm(){const box=$('pdfConfirm');if(box.hidden)return;box.hidden=true;pdfConfirmState.open=false;const o=pdfConfirmState.opener;pdfConfirmState.opener=null;return o;}
+function pdfConfirmBack(){const o=closePdfConfirm();pdfConfirmState.kind=null;
+ // Back to the design: Review › Internal › Framing, where every open warning is listed.
+ state.reviewMode='internal';state.reviewTab='framing';if(state.step!==LAST_STEP)stepTo(LAST_STEP);else{renderPanel();planDraw();}
+ const t=document.querySelector('#stepContent [data-section="review-items"]');if(t&&t.scrollIntoView)t.scrollIntoView({block:'nearest'});else if(o&&document.contains(o))o.focus();}
+function pdfConfirmGo(){const kind=pdfConfirmState.kind,o=closePdfConfirm();pdfConfirmState.kind=null;if(o&&document.contains(o)&&typeof o.focus==='function')o.focus();/* the preview then returns focus to the original button */if(kind==='concept')exportConcept();else openPdfPreview();}
 async function pdfPrepare(){const problems=pdfProblems();if(problems.length)return {problems};
  const logo=await pdfLogo(),view3d=pdfCapture3d();if(!view3d)return {problems:['The finished 3D view could not be drawn in this browser, so the PDF cannot include it.']};
  const date=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
@@ -5093,7 +5201,7 @@ function closePdfPreview(){const box=$('pdfPreview');if(box.hidden)return;box.hi
  const o=pdfState.opener;pdfState.opener=null;if(o&&document.contains(o)&&typeof o.focus==='function')o.focus();}
 function downloadPdf(){if(!pdfState.doc)return;pdfState.bytes=pdfWrite(pdfState.doc);offerFile(`${filename()}_AOS_Deck_Concept.pdf`,pdfState.bytes,'application/pdf');}
 // Finish opens the preview; when the PDF cannot be made, the same window explains why.
-function finishReview(){openPdfPreview();}
+function finishReview(){requestCustomerOutput('pdf');}
 // V5.3 C1: the settings area (#stepContent) is the one scroll container for every step (CSS
 // .inspector-content). A re-render of the same panel keeps the reader where they were; a different
 // step, tab or editing mode starts at the top.
@@ -5128,16 +5236,17 @@ function renderPanelNow(){const s=state.step,q=state.intent;const inspector=docu
      const selected=state.dividerSelected,position=count?dm.positions[selected]:.5;
      const bounds=count?dividerBounds(dm.positions,selected,dm.span):{min:.02,max:.98};
      const same=q.border===q.decking,frameTxt=['None','Single','Double'][q.borderCount]||String(q.borderCount);
-     html+=`<div class="finish-current layout-current" role="status" data-frame="${q.borderCount}" data-dividers="${count}"><div class="finish-row"><span class="finish-chip" style="background-color:${core.PALETTES[q.border]}"></span><span class="finish-text"><small>Picture frame</small><b>${q.borderCount?`${frameTxt} · ${esc(q.border)}`:'Off'}</b></span></div><div class="finish-row"><span class="finish-chip" style="background-color:${core.PALETTES[q.border]}"></span><span class="finish-text"><small>Divider boards</small><b>${count?`${count} · ${esc(q.border)}`:'None'}</b></span></div><div class="finish-row"><span class="finish-chip" style="background-color:${core.PALETTES[q.decking]}"></span><span class="finish-text"><small>Field decking</small><b>${esc(q.decking)}</b></span></div></div><div class="approx-note layout-highlight-note"><span class="hl-key"></span>${q.borderCount||count?`Frame and divider boards are highlighted on the plan while this tab is open.${same?' They share the field color, so their edges are outlined.':''} Highlight is for viewing only; board sizes are unchanged.`:'No frame or divider boards to highlight.'} Colors are chosen in Decking Selection.</div>`;
+     html+=`<div class="finish-current layout-current" role="status" data-frame="${q.borderCount}" data-dividers="${count}"><div class="finish-row"><span class="finish-chip" style="background-color:${core.PALETTES[q.border]}"></span><span class="finish-text"><small>Picture frame</small><b>${q.borderCount?`${frameTxt} · ${esc(deckCol(q.border))}`:'Off'}</b></span></div><div class="finish-row"><span class="finish-chip" style="background-color:${core.PALETTES[q.border]}"></span><span class="finish-text"><small>Divider boards</small><b>${count?`${count} · ${esc(deckCol(q.border))}`:'None'}</b></span></div><div class="finish-row"><span class="finish-chip" style="background-color:${core.PALETTES[q.decking]}"></span><span class="finish-text"><small>Field decking</small><b>${esc(deckCol(q.decking))}</b></span></div></div><div class="approx-note layout-highlight-note"><span class="hl-key"></span>${q.borderCount||count?`Frame and divider boards are highlighted on the plan while this tab is open.${same?' They share the field color, so their edges are outlined.':''} Highlight is for viewing only; board sizes are unchanged.`:'No frame or divider boards to highlight.'} Colors are chosen in Decking Selection.</div>`;
      html+=`<p class="group-title">Picture-frame boards</p>${seg('borderCount',[[0,'None'],[1,'Single'],[2,'Double']],q.borderCount)}${q.borderCount&&q.houseEdges.length?`<p class="group-title">Along house walls</p>${seg('frameHouseWalls',[['false','No frame (usual)'],['true','Frame house walls too']],String(Boolean(q.frameHouseWalls)))}`:''}<p class="group-title">Breaker / divider boards</p>${seg('dividerMode',[['auto','Automatic'],['single','Single'],['double','Double']],q.dividerMode)}<div class="divider-manager"><button data-action="divider-prev" ${selected<=0?'disabled':''} title="Previous divider">‹</button><strong>${count?`Divider ${selected+1} of ${count}`:'No dividers'}</strong><button data-action="divider-next" ${selected>=count-1?'disabled':''} title="Next divider">›</button><button data-action="divider-remove" ${!count?'disabled':''}>− Remove</button><button class="add" data-action="divider-add" ${count>=core.MAX_DIVIDER_ROWS?'disabled':''}>+ Add</button></div><div class="position-row divider-position"><span>Position</span><input aria-label="Selected divider position" type="range" data-divider-slider min="${bounds.min}" max="${bounds.max}" step="0.005" value="${position}" ${!count?'disabled':''}><output data-divider-readout>${count?fmt(position*dm.span):'—'}</output></div><div class="divider-utilities"><button data-action="divider-remove-all" ${!count?'disabled':''}>Remove All</button><button data-action="divider-reset">↶ Reset to Default</button></div><div class="divider-help ${!count||longDividerSection(dm.positions,dm.span)>core.MAX_FIELD_SECTION_FT+.01?'seams-warning':''}">${!count?'⚠ No divider boards: field decking may need butt seams/joints.':longDividerSection(dm.positions,dm.span)>core.MAX_FIELD_SECTION_FT+.01?'⚠ A section exceeds 20 ft: plan for field seams/joints.':'Drag numbered handles in 2D · 20-ft planning sections'} · ${q.dividerMode==='auto'&&!Array.isArray(q.dividerPositions)?'Default spacing':'Custom layout'}</div><div class="divider-help">Longest field-board run without a divider: ${fmt(longestRun())}. Boards are 20 ft at most, so any longer run needs a divider (or butt joints).${state.model.geometry.dividerAdjust&&(state.model.geometry.dividerAdjust.moved||state.model.geometry.dividerAdjust.setAside)?` <b>Adjusted for this size/direction: ${[state.model.geometry.dividerAdjust.moved?`${state.model.geometry.dividerAdjust.moved} moved in from an end`:'',state.model.geometry.dividerAdjust.setAside?`${state.model.geometry.dividerAdjust.setAside} set aside (kept in the project)`:''].filter(Boolean).join(', ')}.</b>`:''}</div>`;
    }
  }
- if(s===4&&q){const ci=COLLECTION_INFO[q.collection]||{brand:'',short:q.collection,kind:''},nColors=Object.keys(core.PALETTES).length;
+ if(s===4&&q){const nColors=Object.keys(core.PALETTES).length,mat=deckMat(q.collection);
    html=`${seg('finishTab',[['field','Main decking'],['accent','Border / stair accent']],state.finishTab)}`;
    // V5.3 C6: the current choice is always named first; picking a product changes only the decking choice.
-   html+=finishCard(state.finishTab==='field'?[['Main decking',core.PALETTES[q.decking],`${esc(ci.brand)} ${esc(ci.short)} · ${esc(q.decking)}`,`${esc(ci.kind)}`],['Accent',core.PALETTES[q.border],esc(q.border),'border · dividers · fascia · stairs']]:[['Accent',core.PALETTES[q.border],esc(q.border),'border · dividers · fascia · stairs'],['Main decking',core.PALETTES[q.decking],`${esc(ci.brand)} ${esc(ci.short)} · ${esc(q.decking)}`,'']]);
-   if(state.finishTab==='field')html+=`<div class="control-group"><p class="group-title">Manufacturer · ${esc(ci.brand)} — collection (visual concept)</p>${seg('collection',[['TimberTech Terrain','Terrain'],['TimberTech Advanced PVC','Advanced PVC']],q.collection)}</div><p class="group-title">${nColors} colors in ${esc(ci.short)} · field color</p>${swatches('decking',core.PALETTES,q.decking,false,true)}${APPROX_NOTE}`;
-   else html+=`<p class="group-title">Picture frame · dividers · fascia · all stair finishes</p>${swatches('border',core.PALETTES,q.border,false,true)}<div class="compact-status">Accent color is shared by all these components.</div>${APPROX_NOTE}`;
+   // C7 release fixes B1: concept material and color names; no manufacturer is named (stored values unchanged).
+   html+=finishCard(state.finishTab==='field'?[['Main decking',core.PALETTES[q.decking],`${esc(mat)} · ${esc(deckCol(q.decking))}`,'concept color · product to be confirmed'],['Accent',core.PALETTES[q.border],esc(deckCol(q.border)),'border · dividers · fascia · stairs']]:[['Accent',core.PALETTES[q.border],esc(deckCol(q.border)),'border · dividers · fascia · stairs'],['Main decking',core.PALETTES[q.decking],`${esc(mat)} · ${esc(deckCol(q.decking))}`,'']]);
+   if(state.finishTab==='field')html+=`<div class="control-group"><p class="group-title">Decking material (concept)</p>${seg('collection',[['TimberTech Terrain',DECK_MATERIAL_SHORT['TimberTech Terrain']],['TimberTech Advanced PVC',DECK_MATERIAL_SHORT['TimberTech Advanced PVC']]],q.collection)}</div><p class="group-title">${nColors} concept colors · field color</p>${swatches('decking',core.PALETTES,q.decking,false,true,deckCol)}${CONCEPT_NOTE}${APPROX_NOTE}`;
+   else html+=`<p class="group-title">Picture frame · dividers · fascia · all stair finishes</p>${swatches('border',core.PALETTES,q.border,false,true,deckCol)}<div class="compact-status">Accent color is shared by all these components.</div>${CONCEPT_NOTE}${APPROX_NOTE}`;
  }
  if(s===5&&q){html=`${seg('railTab',[['locations','Railing locations'],['finish','Railing finish']],state.railTab)}`;
    if(state.railTab==='locations')html+=`<div class="compact-intro">Tap deck edges to add or remove railings. Tap either stair side to toggle its railing.</div><div class="rail-summary">${q.railEdges.length} deck edges selected</div><div class="action-row"><button data-action="rails-all">Rail exposed edges</button><button data-action="rails-none">Remove deck rails</button></div>${q.staircases.length?`<div class="stair-picker"><button data-action="stair-prev" ${state.stairSelected<1?'disabled':''}>‹</button><strong>Stair ${state.stairSelected+1} of ${q.staircases.length}</strong><button data-action="stair-next" ${state.stairSelected>=q.staircases.length-1?'disabled':''}>›</button></div><div class="stair-rails"><button data-action="stair-rail" data-side="left" class="${currentStair()?.rails.left?'selected':''}">Left stair rail ${currentStair()?.rails.left?'✓':'+'}</button><button data-action="stair-rail" data-side="right" class="${currentStair()?.rails.right?'selected':''}">Right stair rail ${currentStair()?.rails.right?'✓':'+'}</button></div><div class="rail-side-note">Left/right as you walk down the stairs. Tap ✓ / + beside the stair on the plan to toggle a side.</div>`:''}`;
@@ -5150,8 +5259,8 @@ function renderPanelNow(){const s=state.step,q=state.intent;const inspector=docu
      html+=railed.length?`<p class="group-title">Apply to</p><div class="rail-targets" role="group" aria-label="Railing edges">${chip('all','All railed edges',q.railColor,false)}${railed.map(e=>chip(e.i,`Edge ${e.i+1} · ${fmt(e.len)}`,core.railFinish(q,e.i).railColor,Boolean(ro[e.i]))).join('')}</div><div class="compact-status">${t==='all'?(nCustom?`Your choice applies to every railed edge, including ${nCustom===1?'1 edge':nCustom+' edges'} with a custom finish.`:'Tap an edge here or on the plan to give it its own finish.'):`Only Edge ${t+1} changes${q.staircases.some(s=>s.edge===t)?', including stair railings on this edge':''}.`}</div>`:`<div class="compact-intro">No deck edges have railings yet. Add them under Railing locations.</div>`;
      // V5.3 C6: name the finish being edited and show an approximate picture of it (presentation only).
      const stairsHere=t==='all'?q.staircases.length:q.staircases.filter(s=>s.edge===t).length;
-     html+=`<div class="finish-current rail-current" role="status"><div class="finish-row">${railPreview(core.RAILS[f.railColor],f.railStyle)}<span class="finish-text"><small>${t==='all'?'All railed edges':`Edge ${t+1} only`}${t!=='all'&&ro[t]?' · custom':''}</small><b>${esc(f.railStyle==='No rail product selected'?'Product not selected':f.railStyle)} · ${esc(f.railColor)}</b><em>${stairsHere?`Stair railings ${t==='all'?'follow their deck edge':'on this edge match'}`:'Deck railing'}</em></span></div></div>`;
-     html+=`<p class="group-title">Railing product</p>${seg('railStyle',[['Westbury Tuscany','Westbury Tuscany'],['No rail product selected','Unspecified']],f.railStyle)}<p class="group-title">Railing color</p>${swatches('railColor',core.RAILS,f.railColor,true,true)}<div class="approx-note">Approximate color preview, not a photo of the product. Confirm with a physical sample.</div>`;
+     html+=`<div class="finish-current rail-current" role="status"><div class="finish-row">${railPreview(core.RAILS[f.railColor],f.railStyle)}<span class="finish-text"><small>${t==='all'?'All railed edges':`Edge ${t+1} only`}${t!=='all'&&ro[t]?' · custom':''}</small><b>${esc(f.railStyle==='No rail product selected'?'Product not selected':railSty(f.railStyle))} · ${esc(railCol(f.railColor))}</b><em>${stairsHere?`Stair railings ${t==='all'?'follow their deck edge':'on this edge match'}`:'Deck railing'}</em></span></div></div>`;
+     html+=`<p class="group-title">Railing product</p>${seg('railStyle',[['Westbury Tuscany',RAIL_STYLE_LABEL['Westbury Tuscany']],['No rail product selected','Unspecified']],f.railStyle)}<p class="group-title">Railing finish</p>${swatches('railColor',core.RAILS,f.railColor,true,true,railCol)}<div class="approx-note">Approximate color preview, not a photo of the product. Confirm with a physical sample.</div>`;
      if(t!=='all'&&ro[t])html+=`<div class="action-row"><button type="button" data-action="rail-match">Match other edges</button><button type="button" data-action="rail-everywhere">Use on all edges</button></div>`;
    }
  }
@@ -5174,7 +5283,7 @@ function renderPanelNow(){const s=state.step,q=state.intent;const inspector=docu
  if(s===7&&q)html=renderReviewPanel(q);
  // V5.3 C3: after a quick adjustment from Review, every editor shows a way back.
  if(state.reviewReturn&&s!==7&&q)html=`<button type="button" class="return-review" data-action="return-review">↩ Return to Review</button>`+html;
- {const sc=$('stepContent'),key=panelKeyNow(),keep=key===panelScrollKey?sc.scrollTop:0;sc.innerHTML=html;sc.scrollTop=keep;panelScrollKey=key;}updateHeader();
+ {const sc=$('stepContent'),key=panelKeyNow(),keep=key===panelScrollKey?sc.scrollTop:0;sc.innerHTML=framingNoticeHtml()+html;sc.scrollTop=keep;panelScrollKey=key;}updateHeader();
 }
 // ---- V5.1 projects: storage, autosave, recent projects, honest downloads ----
 // Where projects live: inside the Claude preview, in each signed-in person's own private
@@ -5182,6 +5291,33 @@ function renderPanelNow(){const s=state.step,q=state.intent;const inspector=docu
 // nobody else, the owner included, can read it). Anywhere else (the HTML file opened in a
 // browser), in this browser's local storage on this device. The UI always says which.
 const APP_VERSION='5.3-c5',LOCAL_PROJECTS='aosDeckStudio.projects.v1';
+// C7 release fixes S2: the framing rules a saved file was made with. Written to every new save (JSON file and
+// browser project record) with a signature of the generated framing; older files without it still open.
+const PLANNER_VERSION='aos-framing-5.3-c7',FRAMING_NOTICE_ACK='aosDeckStudio.framingNotice.v1';
+const FRAMING_GROUPS=['framing','foundation','stair-framing'];
+const hashText=t=>{let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}return h.toString(16).padStart(8,'0');};
+// Order-independent signature of the generated framing members (kind and box to 0.01 ft; ids ignored).
+function framingSignature(parts){const r=v=>Number.isFinite(Number(v))?(Math.round(Number(v)*100)/100).toFixed(2):'-';
+ const rows=(parts||[]).filter(p=>p&&FRAMING_GROUPS.includes(p.group)).map(p=>[p.kind,r(p.x),r(p.y),r(p.z),r(p.w),r(p.h),r(p.d),r(p.yaw||0)].join('|')).sort();
+ return `${rows.length}:${hashText(rows.join(';'))}`;}
+function savedFraming(src){if(!src||typeof src!=='object')return null;
+ if(typeof src.framingSignature==='string')return {sig:src.framingSignature,version:src.plannerVersion||null};
+ if(Array.isArray(src.componentModel)&&src.componentModel.some(p=>p&&FRAMING_GROUPS.includes(p.group)))return {sig:framingSignature(src.componentModel),version:src.plannerVersion||null};
+ return null;}
+const framingAck={read(){try{const v=JSON.parse(localStorage.getItem(FRAMING_NOTICE_ACK)||'[]');return Array.isArray(v)?v:[];}catch(e){return [];}},
+ has(k){return this.read().includes(k);},add(k){try{const v=this.read().filter(x=>x!==k);v.push(k);localStorage.setItem(FRAMING_NOTICE_ACK,JSON.stringify(v.slice(-200)));}catch(e){}}};
+// After a saved project or file is reopened: if the framing generated now differs from the framing it was saved
+// with (or the save predates framing records), show ONE internal notice. The saved design is never changed; the
+// notice is remembered per saved design + current framing, so it does not repeat when nothing has changed.
+function checkFramingRecalc(src,design){state.framingNotice=null;if(!state.intent||!state.model||state.model.preview)return;
+ const now=framingSignature(state.model.parts),saved=savedFraming(src);
+ if(saved&&saved.sig===now)return;
+ // No framing record: only a save made by the app before planner versions were recorded (it names the app or a
+ // version) is treated as recalculated; a bare design with nothing to compare shows no notice.
+ if(!saved&&!(src&&typeof src==='object'&&(src.appVersion||src.application||src.version)))return;
+ const key=`${hashText(JSON.stringify(design??null))}|${now}`;if(framingAck.has(key))return;framingAck.add(key);
+ state.framingNotice={unrecorded:!saved,savedVersion:saved?.version||null};}
+const framingNoticeHtml=()=>state.framingNotice&&!(state.step===LAST_STEP&&state.reviewMode!=='internal')?`<div class="framing-recalc" role="status" data-note="framing-recalc"><span><b>Framing recalculated using current AOS rules.</b> Review the updated framing before construction planning.${state.framingNotice.unrecorded?' <small>Saved before framing versions were recorded.</small>':''}</span><button type="button" data-action="framing-notice-ok">OK</button></div>`:'';
 const localProjects={kind:'browser',
  read(){try{const v=JSON.parse(localStorage.getItem(LOCAL_PROJECTS)||'{}');return v&&typeof v==='object'?v:{};}catch(e){return null;}},
  write(m){localStorage.setItem(LOCAL_PROJECTS,JSON.stringify(m));},
@@ -5213,7 +5349,7 @@ function markSave(status,where,at){state.saveState={status,where:where||state.sa
 function scheduleAutosave(){if(!state.intent||state.freeDraw)return;markSave('pending');clearTimeout(autosaveTimer);autosaveTimer=setTimeout(()=>{autosaveTimer=null;if(state.leaveGuard)return;saveProject(false);},1000);}
 function projectRecord(){const q=structuredClone(state.intent),now=new Date().toISOString();
  if(!state.projectId){state.projectId=newProjectId();state.projectCreated=now;}
- return {id:state.projectId,name:String(q.project||'Untitled deck'),created:state.projectCreated||now,updated:now,app:'AOS Deck Studio',appVersion:APP_VERSION,schemaVersion:core.SCHEMA_VERSION,areaSqFt:Math.round(state.model?.stats?.deckArea||0),design:q};}
+ return {id:state.projectId,name:String(q.project||'Untitled deck'),created:state.projectCreated||now,updated:now,app:'AOS Deck Studio',appVersion:APP_VERSION,schemaVersion:core.SCHEMA_VERSION,areaSqFt:Math.round(state.model?.stats?.deckArea||0),design:q,plannerVersion:PLANNER_VERSION,framingSignature:framingSignature(state.model?.parts)};}
 function saveProject(explicit=true){clearTimeout(autosaveTimer);autosaveTimer=null;
  if(!state.intent){if(explicit)toast('Choose a shape first.');return Promise.resolve(false);}
  const rec=projectRecord();
@@ -5231,14 +5367,14 @@ async function listProjects(){const store=await projectStore.ready();let rows=[]
  return {store,rows:rows.filter(r=>r&&r.id&&r.design).sort((a,b)=>String(b.updated).localeCompare(String(a.updated)))};}
 const whenText=iso=>{const d=new Date(iso);if(isNaN(d))return '';const diff=(Date.now()-d)/60000;
  return diff<1?'just now':diff<60?`${Math.round(diff)} min ago`:diff<1440&&d.getDate()===new Date().getDate()?d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):d.toLocaleDateString([],{month:'short',day:'numeric',year:d.getFullYear()===new Date().getFullYear()?undefined:'numeric'});};
-function resetForProject(){state.reviewReturn=false;state.posError=null;state.edgeError=null;state.freeDraw=false;state.freePts=[];state.shapePicker=false;state.selectedEdge=null;state.selectedCorner=null;state.railTarget='all';state.stairSelected=0;state.dividerSelected=0;state.featureSelected=null;state._fitted=false;}
+function resetForProject(){state.framingNotice=null;state._stairFit=null;state.reviewReturn=false;state.posError=null;state.edgeError=null;state.freeDraw=false;state.freePts=[];state.shapePicker=false;state.selectedEdge=null;state.selectedCorner=null;state.railTarget='all';state.stairSelected=0;state.dividerSelected=0;state.featureSelected=null;state._fitted=false;}
 function loadDesign(design,{id=null,created=null,name}={}){resetForProject();state.pendingPlanName='';state.savedRecord=null;
  const q=core.migrate({design}).intent;if(name)q.project=name;
  state.projectId=id;state.projectCreated=created;setProject(q,false);
  state.history=[structuredClone(state.intent)];state.historyAt=0;fit2d();state.visited=new Set(titles.keys());stepTo(0);}
 async function openProject(id){await flushSave();const store=await projectStore.ready();let rec=null;try{rec=await store.get(id);}catch(e){}
  if(!rec?.design){toast('That project could not be opened.');renderProjects();return;}
- loadDesign(rec.design,{id:rec.id,created:rec.created});state.savedSnapshot=JSON.stringify(state.intent);state.savedRecord=structuredClone(rec);markSave('saved',store.kind,rec.updated);closeProjects();toast(`Opened “${rec.name}”.`);}
+ loadDesign(rec.design,{id:rec.id,created:rec.created});checkFramingRecalc(rec,rec.design);renderPanel();state.savedSnapshot=JSON.stringify(state.intent);state.savedRecord=structuredClone(rec);markSave('saved',store.kind,rec.updated);closeProjects();toast(`Opened “${rec.name}”.`);}
 async function duplicateProject(id){await flushSave();const store=await projectStore.ready();const rec=await store.get(id).catch(()=>null);if(!rec)return;
  const now=new Date().toISOString(),name=`${rec.name} (copy)`.slice(0,90);
  try{await store.put({...rec,id:newProjectId(),name,created:now,updated:now,design:{...rec.design,project:name}});toast(`Duplicated as “${name}”.`);}catch(e){toast('Could not duplicate: storage is unavailable.');}
@@ -5289,22 +5425,24 @@ async function offerFile(filename,content,mime){let dl=null;try{dl=window.claude
  download(filename,content,mime);toast(`Download started: ${filename}`);return true;}
 function download(name,content,mime){const blob=new Blob([content],{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);}
 const filename=()=>String(state.intent?.project||'AOS_Deck_Studio').replace(/[^a-z0-9_-]+/gi,'_').slice(0,55);
-function saveDesign(){if(!state.intent){toast('Choose a shape first.');return;}offerFile(`${filename()}_AOS_Deck.json`,JSON.stringify({application:'AOS Deck Studio V5.2',version:APP_VERSION,projectId:state.projectId,schemaVersion:core.SCHEMA_VERSION,date:new Date().toISOString(),design:state.intent,componentModel:state.model.parts,counts:state.model.counts,alerts:state.model.alerts,structuralStatus:'PRELIMINARY CONCEPT – AOS production review required'},null,2),'application/json');}
+function saveDesign(){if(!state.intent){toast('Choose a shape first.');return;}offerFile(`${filename()}_AOS_Deck.json`,JSON.stringify({application:'AOS Deck Studio V5.2',version:APP_VERSION,projectId:state.projectId,schemaVersion:core.SCHEMA_VERSION,date:new Date().toISOString(),design:state.intent,componentModel:state.model.parts,counts:state.model.counts,alerts:state.model.alerts,structuralStatus:'PRELIMINARY CONCEPT – AOS production review required',plannerVersion:PLANNER_VERSION,framingSignature:framingSignature(state.model.parts)},null,2),'application/json');}
 function exportConcept(){if(!state.intent){toast('Choose a shape first.');return;}
- const wasFrame=renderer3d.showStructure;if(wasFrame)renderer3d.setStructureVisible(false);renderer3d.draw();planDraw();
+ const wasFrame=renderer3d.showStructure,concept=conceptViewNeeded(state.model);if(wasFrame)renderer3d.setStructureVisible(false);if(concept){renderer3d.conceptOnly=true;renderer3d.setModel(state.model);}renderer3d.draw();planDraw();
  const pic3d=renderer3d.gl?renderer3d.screenshot():null,pic2d=planCanvas.toDataURL('image/png'),q=state.intent,ec=state.model.geometry.edges;
+ state.lastConceptExport={concept,faultedShown:(renderer3d.visibleParts||[]).filter(p=>p.structuralFault).length};
+ if(concept){renderer3d.conceptOnly=false;renderer3d.setModel(state.model);}
  if(wasFrame)renderer3d.setStructureVisible(true);
- const html=`<!doctype html><html><head><meta charset="utf-8"><title>AOS Deck Concept</title><style>body{font:14px Arial,sans-serif;color:#24313b;margin:0;padding:35px;background:#f4f4f4}.wrap{max-width:960px;margin:auto;background:white;padding:30px;border-top:8px solid #c32e3c}h1{margin:0}.sub{color:#728090;margin:7px 0 23px}.images{display:grid;grid-template-columns:1fr 1fr;gap:12px}.images img{width:100%;border:1px solid #ddd;border-radius:8px}table{width:100%;margin:18px 0;border-collapse:collapse}td{padding:9px;border-bottom:1px solid #e7e7e7}.note{font-size:12px;color:#71808d;line-height:1.6;border-top:1px solid #ddd;padding-top:14px}@media(max-width:650px){.images{grid-template-columns:1fr}}@media print{body{padding:0;background:white}.wrap{padding:16px}}</style></head><body><div class="wrap"><h1><span style="color:#c32e3c">AOS</span> HOME SOLUTIONS</h1><div class="sub">Deck concept · ${esc(q.project)} · V5.3</div><div class="images">${pic3d?`<img alt="Finished 3D deck" src="${pic3d}">`:''}<img alt="Dimensioned 2D deck" src="${pic2d}"></div><table><tr><td>Shape / overall dimensions</td><td>${esc(q.shape.toUpperCase())} · ${fmt(q.width)} × ${fmt(q.depth)}</td></tr><tr><td>Deck / stairs / total SQ FT</td><td>${state.model.stats.deckArea.toFixed(1)} / ${state.model.stats.stairArea.toFixed(1)} / ${state.model.stats.totalArea.toFixed(1)}</td></tr><tr><td>Deck / stair / total railing LF</td><td>${state.model.stats.deckRailLF.toFixed(1)} / ${state.model.stats.stairRailLF.toFixed(1)} / ${state.model.stats.totalRailLF.toFixed(1)}</td></tr><tr><td>House connections</td><td>${q.houseEdges.length} wall side(s); ${state.model.stats.ledgerCount} preliminary ledgers (edges ${state.model.stats.ledgerEdges.map(i=>i+1).join(', ')||'none'})</td></tr><tr><td>Decking</td><td>${esc(q.collection)} · ${esc(q.decking)}</td></tr><tr><td>Board direction</td><td>${esc(({horizontal:'Horizontal',vertical:'Vertical','diagonal-left':'Diagonal left','diagonal-right':'Diagonal right'})[state.model.geometry.deckLineResolved]||q.deckLine)}</td></tr><tr><td>Picture frame</td><td>${q.borderCount===2?'Double':q.borderCount===1?'Single':'None'} · ${esc(q.border)}${q.borderCount&&q.frameHouseWalls?' · including house walls':''}</td></tr><tr><td>Stairs</td><td>${q.staircases.length?q.staircases.length+' independent staircases ('+q.staircases.map(s=>fmt(s.width)).join(', ')+')':'None'}</td></tr><tr><td>Railing</td><td>${esc(railSummary(q))}</td></tr></table><p class="note">PRELIMINARY SALES CONCEPT. Visual materials are approximate. Framing, footing layouts, span calculations, hardware, railing anchorage, stair requirements, quantities, code compliance and pricing have not been approved for construction. Structural review and site verification required. No customer pricing is included.</p></div></body></html>`;
+ const html=`<!doctype html><html><head><meta charset="utf-8"><title>AOS Deck Concept</title><style>body{font:14px Arial,sans-serif;color:#24313b;margin:0;padding:35px;background:#f4f4f4}.wrap{max-width:960px;margin:auto;background:white;padding:30px;border-top:8px solid #c32e3c}h1{margin:0}.sub{color:#728090;margin:7px 0 23px}.images{display:grid;grid-template-columns:1fr 1fr;gap:12px}.images img{width:100%;border:1px solid #ddd;border-radius:8px}table{width:100%;margin:18px 0;border-collapse:collapse}td{padding:9px;border-bottom:1px solid #e7e7e7}.note{font-size:12px;color:#71808d;line-height:1.6;border-top:1px solid #ddd;padding-top:14px}@media(max-width:650px){.images{grid-template-columns:1fr}}@media print{body{padding:0;background:white}.wrap{padding:16px}}</style></head><body><div class="wrap"><h1><span style="color:#c32e3c">AOS</span> HOME SOLUTIONS</h1><div class="sub">Deck concept · ${esc(q.project)} · V5.3</div><div class="images">${pic3d?`<img alt="Finished 3D deck" src="${pic3d}">`:''}<img alt="Dimensioned 2D deck" src="${pic2d}"></div><table><tr><td>Shape / overall dimensions</td><td>${esc(q.shape.toUpperCase())} · ${fmt(q.width)} × ${fmt(q.depth)}</td></tr><tr><td>Deck / stairs / total SQ FT</td><td>${state.model.stats.deckArea.toFixed(1)} / ${state.model.stats.stairArea.toFixed(1)} / ${state.model.stats.totalArea.toFixed(1)}</td></tr><tr><td>Deck / stair / total railing LF</td><td>${state.model.stats.deckRailLF.toFixed(1)} / ${state.model.stats.stairRailLF.toFixed(1)} / ${state.model.stats.totalRailLF.toFixed(1)}</td></tr><tr><td>House connections</td><td>${q.houseEdges.length} wall side(s); ${state.model.stats.ledgerCount} preliminary ledgers (edges ${state.model.stats.ledgerEdges.map(i=>i+1).join(', ')||'none'})</td></tr><tr><td>Decking</td><td>${esc(deckMat(q.collection))} · ${esc(deckCol(q.decking))} (concept color; product confirmed by AOS)</td></tr><tr><td>Board direction</td><td>${esc(({horizontal:'Horizontal',vertical:'Vertical','diagonal-left':'Diagonal left','diagonal-right':'Diagonal right'})[state.model.geometry.deckLineResolved]||q.deckLine)}</td></tr><tr><td>Picture frame</td><td>${q.borderCount===2?'Double':q.borderCount===1?'Single':'None'} · ${esc(deckCol(q.border))}${q.borderCount&&q.frameHouseWalls?' · including house walls':''}</td></tr><tr><td>Stairs</td><td>${q.staircases.length?q.staircases.length+' independent staircases ('+q.staircases.map(s=>fmt(s.width)).join(', ')+')':'None'}</td></tr><tr><td>Railing</td><td>${esc(railSummary(q))}</td></tr></table><p class="note">PRELIMINARY SALES CONCEPT. Visual materials are approximate. Framing, footing layouts, span calculations, hardware, railing anchorage, stair requirements, quantities, code compliance and pricing have not been approved for construction. Structural review and site verification required. No customer pricing is included.</p></div></body></html>`;
  offerFile(`${filename()}_AOS_Concept.html`,html,'text/html');
 }
-$('fileInput').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{let dat=JSON.parse(await f.text()),q=dat.design||dat.intent||dat;if(!Number.isFinite(Number(q.width))||!Number.isFinite(Number(q.depth)))throw Error('Invalid deck file');await flushSave();loadDesign(q,{});closeProjects();saveProject(false);toast('File opened as a new project.');}catch(err){toast('Unable to open design: '+err.message);}e.target.value='';});
+$('fileInput').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{let dat=JSON.parse(await f.text()),q=dat.design||dat.intent||dat;if(!Number.isFinite(Number(q.width))||!Number.isFinite(Number(q.depth)))throw Error('Invalid deck file');await flushSave();loadDesign(q,{});checkFramingRecalc(dat,q);renderPanel();closeProjects();saveProject(false);toast('File opened as a new project.');}catch(err){toast('Unable to open design: '+err.message);}e.target.value='';});
 $('stepContent').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
  if(b.dataset.shape){selectShape(b.dataset.shape);return;}
- const act=b.dataset.action;if(act==='apply-edge-length'){const field=$('stepContent').querySelector('input[data-edge-field="length"]');if(field)updateEdgeDimension(field.value);return;}if(act==='done-edge'){selectionClear();renderPanel();planDraw();return;}if(act==='choose-shape'){state.shapePicker=true;showOverlay();return;}
+ const act=b.dataset.action;if(act==='framing-notice-ok'){state.framingNotice=null;renderPanel();return;}if(act==='apply-edge-length'){const field=$('stepContent').querySelector('input[data-edge-field="length"]');if(field)updateEdgeDimension(field.value);return;}if(act==='done-edge'){selectionClear();renderPanel();planDraw();return;}if(act==='choose-shape'){state.shapePicker=true;showOverlay();return;}
  // V5.3 C3: quick adjustments open the existing editor; Return to Review comes back to Step 9 (Customer).
  if(act==='adjust'){const i=Number(b.dataset.adjust);if(STEP_FLOW.includes(i)&&i!==7){state.reviewReturn=true;if(i===0)selectionClear();stepTo(i);}return;} // C3 cleanup: the Shape & Size shortcut closes a left-open edge/corner editor (as Done/Cancel do); geometry is untouched
  if(act==='return-review'){stepTo(7);return;}
- if(act==='pdf-preview'){openPdfPreview();return;} // V5.3 C4
+ if(act==='pdf-preview'){requestCustomerOutput('pdf');return;} // V5.3 C4; C7 release fixes B4: internal check first
  if(act==='pos-side'){state[b.dataset.target==='stair'?'stairRef':'openingRef']=b.dataset.value==='right'?'right':'left';state.posError=null;renderPanel();planDraw();return;} // V5.3 C5
  if(act==='ledger-toggle'){toggleLedger(Number(b.dataset.edge));return;} // V5.3 C5
  if(act==='pos-apply'){const f=$('stepContent').querySelector(`input[data-${b.dataset.target}-field="edge"]`);if(f)f.dispatchEvent(new Event('change',{bubbles:true}));return;}
@@ -5461,7 +5599,7 @@ $('stepContent').addEventListener('click',e=>{const b=e.target.closest('button')
  if(act==='rail-target'){const v=b.dataset.edge;state.railTarget=v==='all'?'all':Number(v);renderPanel();planDraw();return;}
  if(act==='rail-match'){const t=state.railTarget;if(typeof t!=='number')return;const q=structuredClone(state.intent);if(q.railOverrides)delete q.railOverrides[t];setProject(q);toast(`Edge ${t+1} now matches the other edges.`);return;}
  if(act==='rail-everywhere'){const t=state.railTarget;if(typeof t!=='number')return;const q=structuredClone(state.intent),f=core.railFinish(q,t);q.railStyle=f.railStyle;q.railColor=f.railColor;q.railOverrides={};state.railTarget='all';setProject(q);toast(`${f.railColor} railing applied to all edges.`);return;}
- if(act==='download-json'){saveDesign();return;}if(act==='export-concept'){exportConcept();return;}
+ if(act==='download-json'){saveDesign();return;}if(act==='export-concept'){requestCustomerOutput('concept');return;}
  const path=b.dataset.path;if(!path)return;
  if((path==='railColor'||path==='railStyle')&&state.intent){
    const q=structuredClone(state.intent),v=b.dataset.value,t=state.railTarget;q.railOverrides=q.railOverrides||{};
@@ -5626,6 +5764,7 @@ $('unsavedDiscard').onclick=async()=>{const then=pendingUnsaved,target=discardTa
 $('unsavedSave').onclick=async()=>{const then=pendingUnsaved;const ok=await saveProject(true);if(!ok){$('unsavedMessage').textContent='Could not save here: this browser is blocking storage. Use Projects › Download current to keep a copy, or choose Discard or Cancel.';return;}closeUnsaved();then?.();};
 $('unsavedDialog').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();$('unsavedCancel').click();}});
 $('backBtn').onclick=()=>stepTo(previousStep(state.step));
+$('pdfConfirmBack').onclick=pdfConfirmBack;$('pdfConfirmGo').onclick=pdfConfirmGo;$('pdfConfirm').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();pdfConfirmBack();}});
 $('pdfCloseBtn').onclick=closePdfPreview;$('pdfZoomBtn').onclick=()=>{const z=$('pdfPages').classList.toggle('zoomed');$('pdfZoomBtn').setAttribute('aria-pressed',String(z));$('pdfZoomBtn').textContent=z?'Fit to screen':'Zoom in';};$('pdfDownloadBtn').onclick=downloadPdf;$('pdfPreview').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closePdfPreview();}}); // V5.3 C4
 $('stepdots').addEventListener('click',e=>{const b=e.target.closest('[data-step]');if(!b||b.disabled)return;const i=Number(b.dataset.step);if(i!==state.step)stepTo(i);});$('nextBtn').onclick=()=>state.step===LAST_STEP?finishReview():stepTo(nextStep(state.step));
 $('mode2d').onclick=()=>changeView('2d');$('mode3d').onclick=()=>changeView('3d');
@@ -6194,7 +6333,11 @@ addEventListener('beforeunload',e=>{const st=state.saveState?.status;if(st==='pe
 // V5.3 C6 (read-only): the current design, and the colors each finish/railing part kind is drawn with in 2D and 3D.
 const C6_COLOR_KINDS=['concrete-surface','field-board','picture-frame','divider-board','fascia','landing-board','landing-frame','stair-tread','stair-riser','railing-post','post-cap','top-rail','bottom-rail','baluster','stair-rail-post','stair-top-rail','stair-bottom-rail','stair-baluster'];
 function c6Colors(m){const out={};for(const p of m?.parts||[]){if(!C6_COLOR_KINDS.includes(p.kind))continue;const o=out[p.kind]||(out[p.kind]={count:0,colors:[]});o.count++;if(!o.colors.includes(p.color))o.colors.push(p.color);}for(const o of Object.values(out))o.colors.sort();return out;}
-window.AOSDeckStudioTest=Object.freeze({framingStatus:()=>state.framingStatus,intent:()=>JSON.parse(JSON.stringify(state.intent)),planHighlight:()=>({...(state.planHighlight||{frame:0,divider:0})}),houseWalls:()=>JSON.parse(JSON.stringify((state.intent?.houseEdges||[]).map(i=>{const e=state.model.geometry.edges[i];return {edge:i,band:houseBand(e)};}))),framingGeometry:()=>{const box=pts=>{const xs=pts.map(v=>v[0]),zs=pts.map(v=>v[1]);return [Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs)].map(v=>Math.round(v*1000)/1000);};
+window.AOSDeckStudioTest=Object.freeze({framingStatus:()=>state.framingStatus,
+ // C7 release fixes test hooks (read-only): B4 internal check, S1 stair notes, S2 framing notice, S3 refits.
+ releaseFixes:()=>JSON.parse(JSON.stringify({pdfConfirm:{open:pdfConfirmState.open,kind:pdfConfirmState.kind,shown:pdfConfirmState.shown,issues:pdfConfirmState.issues},issues:openDesignIssues(),conceptView:conceptViewNeeded(state.model),
+   lastConceptExport:state.lastConceptExport||null,framingNotice:state.framingNotice||null,framingSignature:state.model?framingSignature(state.model.parts):null,plannerVersion:PLANNER_VERSION,
+   stairNotes:(state.intent?.staircases||[]).map(st=>stairReviewNotes(state.intent,st)),stairRefits:state._stairRefits||0,stairsOnScreen:(renderer3d.model?.geometry?.stairs||[]).map(g=>(g.footprints||[]).flat().every(p=>{const v=renderer3d.project([p[0],0,p[1]]);return Boolean(v&&v[0]>=0&&v[0]<=1&&v[1]>=0&&v[1]<=1);})),productConfirmation:state.intent?productConfirmation(state.intent):[]})),intent:()=>JSON.parse(JSON.stringify(state.intent)),planHighlight:()=>({...(state.planHighlight||{frame:0,divider:0})}),houseWalls:()=>JSON.parse(JSON.stringify((state.intent?.houseEdges||[]).map(i=>{const e=state.model.geometry.edges[i];return {edge:i,band:houseBand(e)};}))),framingGeometry:()=>{const box=pts=>{const xs=pts.map(v=>v[0]),zs=pts.map(v=>v[1]);return [Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs)].map(v=>Math.round(v*1000)/1000);};
    const plan=state.step===6?(state.planFramingGeom||[]).map(g=>({id:g.id,kind:g.kind,red:g.red,color:g.color,box:box(g.pts)})):[];
    // 3D: the xz extent of the vertices the WebGL renderer actually builds for each visible framing member.
    const v3=renderer3d.showStructure?(renderer3d.visibleParts||[]).filter(p=>PLAN_FRAMING_KINDS.includes(p.kind)).map(p=>{const d=window.Deck3D.buildGeometry([p]),pts=[];for(let i=0;i<d.length;i+=12)pts.push([d[i],d[i+2]]);return {id:p.id,kind:p.kind,red:Boolean(p.structuralFault),color:p.color,box:box(pts)};}):[];
@@ -6213,7 +6356,7 @@ window.AOSDeckStudioTest=Object.freeze({framingStatus:()=>state.framingStatus,in
    geometry:{surfaces:state.model?.geometry?.surfaces||[],house:state.model?.geometry?.house||null},
    parts3d:(renderer3d.visibleParts||[]).filter(p=>/^(earth|house-|concrete-surface)/.test(p.kind)).map(({kind,group,connect,x,y,z,w,h,d,yaw,color,mat,siding,surface})=>({kind,group,connect,x,y,z,w,h,d,yaw,color,mat,siding,surface}))})),
  // V5.3 C4 (read-only): the customer PDF document shown in the preview (texts per page, images, plan checks).
- pdf:()=>{const d=pdfState.doc;if(!d)return {open:!$('pdfPreview').hidden,doc:null};return JSON.parse(JSON.stringify({open:!$('pdfPreview').hidden,doc:{project:d.project,date:d.date,checks:d.checks,pages:d.pages.map(pg=>({texts:pg.items.filter(i=>i.t==='text').map(i=>i.text),images:pg.items.filter(i=>i.t==='image').map(i=>({id:i.id,x:i.x,y:i.y,w:i.w,h:i.h})),items:pg.items.length})),images:Object.fromEntries(Object.entries(d.images).map(([k,v])=>[k,{w:v.w,h:v.h,url:v.url,camera:v.camera||null}]))}}));},
+ pdf:()=>{const d=pdfState.doc;if(!d)return {open:!$('pdfPreview').hidden,doc:null};return JSON.parse(JSON.stringify({open:!$('pdfPreview').hidden,doc:{project:d.project,date:d.date,checks:d.checks,pages:d.pages.map(pg=>({texts:pg.items.filter(i=>i.t==='text').map(i=>i.text),images:pg.items.filter(i=>i.t==='image').map(i=>({id:i.id,x:i.x,y:i.y,w:i.w,h:i.h})),items:pg.items.length})),images:Object.fromEntries(Object.entries(d.images).map(([k,v])=>[k,{w:v.w,h:v.h,url:v.url,camera:v.camera||null,...(v.audit?{audit:v.audit}:{})}])),...(d.conceptView?{conceptView:true}:{})}}));},
  // V5.2 B3 corrections (read-only): where a 3D point lands on the 3D canvas (0..1 across/down), for pixel checks.
  project3d:(x,y,z)=>renderer3d.project([x,y,z]),
  // V5.2 B3 (read-only): the 3D camera, and where the deck corners land on screen.

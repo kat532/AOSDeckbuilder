@@ -14,6 +14,10 @@ const { pdfWithoutRail, withoutRailInset } = require('./rail-inset');
 const { savedWithoutC7 } = require('./c7-framing');
 // V5.3 C7 Gate C: the Gate C stair members, counts and alerts are excepted too (tests/c7-gate-c.js).
 const { savedWithoutGateC } = require('./c7-gate-c');
+// V5.3 C7 release fixes (owner, 12 Nov 2026): B4 internal check before the PDF (throughPdfCheck; the C5 build has
+// none); B1/B2 display names: the C5 document is compared after mapping its selection lines to the approved names
+// (pdfWithReleaseLabels). Every other text, image and check must still be identical.
+const { throughPdfCheck, pdfWithReleaseLabels } = require('./c7-release');
 const C7W = require('./engine').loadEngine(), c7decide = (design) => C7W.DeckCore.make(C7W.DeckCore.sanitize(design));
 const railless = (k, v) => k === 'componentModel' ? withoutRailInset({ parts: v }).parts : k === 'counts' ? withoutRailInset({ counts: v }).counts : withoutRailInset({ alerts: v }).alerts;
 const h = H.harness(test);
@@ -25,7 +29,7 @@ async function pdfOf(app, design) {
   const { ctx, page, errors } = await h.newPage(H.VIEWPORTS.desktop);
   if (app) { await page.goto(app); await page.waitForFunction(() => window.DeckCore && window.AOSDeckStudioTest); }
   await openDesign(page, design); await step(page, 7);
-  await page.locator('#stepContent [data-action="pdf-preview"]').click(); await page.waitForFunction(() => !document.getElementById('pdfDownloadBtn').disabled, null, { timeout: 60000 });
+  await page.locator('#stepContent [data-action="pdf-preview"]').click(); await throughPdfCheck(page); await page.waitForFunction(() => !document.getElementById('pdfDownloadBtn').disabled, null, { timeout: 60000 });
   const d = (await page.evaluate(() => window.AOSDeckStudioTest.pdf())).doc, rail = app ? null : H.model(await intent(page)).stats.totalRailLF; assert.deepEqual(errors, []); await ctx.close();
   if (!app) d.railLFModel = rail; // current build: the railing figure is checked against its own model
   return { railLFModel: d.railLFModel, pages: d.pages.map(p => ({ texts: p.texts, images: p.images })), images: Object.fromEntries(Object.entries(d.images).map(([k, v]) => [k, crypto.createHash('sha256').update(v.url).digest('hex')])), checks: d.checks };
@@ -41,7 +45,7 @@ for (const [name, design] of Object.entries(DESIGNS)) {
     const c6 = await pdfOf(null, design), c5 = await pdfOf(C5_APP, design);
     // V5.3 R1 rail inset (owner, 11 Nov 2026): the 3D render and the railing figure are the only allowed
     // differences; every other text, image and check is byte-identical. The figure must match this build's model.
-    const a = pdfWithoutRail({ ...c6, railLFModel: undefined }), b = pdfWithoutRail({ ...c5, railLFModel: undefined });
+    const a = pdfWithoutRail({ ...c6, railLFModel: undefined }), b = pdfWithoutRail(pdfWithReleaseLabels({ ...c5, railLFModel: undefined }));
     assert.deepEqual(a.doc, b.doc);
     assert.equal(a.railLF, c6.railLFModel.toFixed(1), `${name}: PDF railing linear ft = the model's total railing`);
   });
