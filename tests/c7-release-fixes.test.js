@@ -92,17 +92,19 @@ test('B1/B2: release labels helper maps older-build PDF lines exactly and only t
   assert.deepEqual(L.pdfTextsWithReleaseLabels(['Decking', 'TimberTech Terrain · Brown Oak', 'Horizontal boards']), ['Decking', 'Concept composite decking · Warm Brown', L.CONCEPT_SUB, 'Horizontal boards']);
 });
 
-test('B3: the cut-corner proposal attributes every golden difference to an approved build; the golden is untouched', () => {
-  const g = path.join(ROOT, 'tests', 'golden', 'cut-corner.json'), sha = () => crypto.createHash('sha256').update(fs.readFileSync(g)).digest('hex');
-  const before = sha();
+test('B3: the cut-corner golden is the owner-approved re-record (12 Nov 2026) of the verified proposal; structural targets kept', () => {
+  const g = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'golden', 'cut-corner.json'), 'utf8'));
+  const old = JSON.parse(execFileSync('git', ['show', `${C3}:tests/golden/cut-corner.json`], { cwd: ROOT }).toString());
+  assert.deepEqual(g.input, old.input, 'golden input unchanged'); assert.deepEqual(g.intent, old.intent, 'golden intent unchanged');
+  assert.deepEqual(g.model, snapshot(win, fixtures(win)['cut-corner']), 'golden model = current engine output');
+  // The proposal still attributes every difference from the V5.1 golden to an approved build.
   execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'propose-cut-corner-golden.js')], { cwd: ROOT, stdio: 'pipe' });
-  assert.equal(sha(), before, 'proposal script does not write the golden');
-  assert.equal(execFileSync('git', ['diff', '--stat', C3, '--', 'tests/golden'], { cwd: ROOT }).toString(), '', 'no golden changed since Gate C3');
   const p = JSON.parse(fs.readFileSync(path.join(ROOT, 'test-results', 'cut-corner-golden-proposal.json'), 'utf8'));
-  assert.deepEqual(p.problems, []); assert.equal(p.checks.goldenIsAc2e683Output, true); assert.equal(p.checks.thisBuildEqualsApprovedC3, true);
+  assert.deepEqual(p.problems, []); assert.deepEqual(p.proposedModel, g.model, 'golden = the approved proposal exactly');
   for (const [k, v] of Object.entries(p.checks.structuralTargetsKept)) assert.equal(v.same, true, `structural target kept: ${k}`);
-  assert.equal(p.keyValues.unresolvedJoistRuns['C7 release fixes (this build)'], 0, 'every corner joist bears');
+  assert.equal(g.model.stats.unresolvedJoistRuns, 0, 'every corner joist bears'); assert.equal(g.model.counts.beams, 2);
   const approved = new Set(['6d788ec', 'bd8d529', 'd404af5', '01f16df', 'dcff7d0', 'a8dd69f']);
   for (const d of p.differences) assert.ok(approved.has(d.decidedBy), `${d.key} decided by an approved build (${d.decidedBy})`);
-  assert.deepEqual(p.proposedModel, snapshot(win, fixtures(win)['cut-corner']));
+  // Only this golden changed since Gate C3.
+  assert.equal(execFileSync('git', ['diff', '--name-only', C3, '--', 'tests/golden'], { cwd: ROOT }).toString().trim().split('\n').filter(Boolean).join(','), 'tests/golden/cut-corner.json');
 });

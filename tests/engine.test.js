@@ -35,7 +35,10 @@ for (const [name, raw] of Object.entries(FIX)) {
   // V5.3 C7: the corner joists are now supported (tests/framing-c7.test.js), but this golden predates the B2
   // decking and B3 house changes recorded in every other golden, so it still differs outside the framing.
   // It may only be re-recorded after the owner accepts the C7 framing (C7 authorization, decision 19).
-  const KNOWN_FAILING = { 'cut-corner': 'KNOWN FAILURE (V5.2 case 4 golden): framing now supported in C7; golden predates B2 decking/B3 house and awaits owner-approved re-record' };
+  // V5.3 C7 release (owner approval, 12 Nov 2026): re-recorded from the verified proposal
+  // (scripts/propose-cut-corner-golden.js: every difference attributed to an approved build; every corner joist
+  // bears). It is now a normal, fully asserted golden.
+  const KNOWN_FAILING = {};
   test(`model matches V5.0 baseline: ${name}`, KNOWN_FAILING[name] ? { todo: KNOWN_FAILING[name] } : {}, () => {
     const golden = JSON.parse(fs.readFileSync(path.join(GOLDEN, `${name}.json`), 'utf8'));
     // R1 rail inset (owner, 11 Nov 2026): railing posts moved 1½ in. inside the finished edges. Everything

@@ -35,7 +35,8 @@ const WHY = {
 const name = 'cut-corner';
 const cur = loadEngine();
 const raw = fixtures(cur)[name];
-const golden = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'golden', `${name}.json`), 'utf8'));
+// The V5.1 golden as recorded (the file was re-recorded from this proposal after owner approval, 12 Nov 2026).
+const golden = JSON.parse(execFileSync('git', ['show', `a8dd69f:tests/golden/${name}.json`], { cwd: ROOT }).toString());
 const snaps = {};
 for (const [c] of BUILDS) {
   let w = cur;
