@@ -5,6 +5,8 @@ const test = require('node:test');
 const H = require('./c6-helpers');
 const { assert, CORE, ALL, VIEWPORTS, openDesign, step, intent, colors, click, saveFile, reopen, undo, redo, model } = H;
 const h = H.harness(test);
+// V5.3 C7 release fixes B1: accent colors are shown by their concept names (stored value unchanged).
+const { DECK_COLOR_LABEL } = require('./c7-release');
 
 const hl = (page) => page.evaluate(() => window.AOSDeckStudioTest.planHighlight());
 const cardDir = (page) => page.locator('#stepContent [data-current-direction]').getAttribute('data-current-direction');
@@ -42,7 +44,7 @@ test('C6 layout: picture frame None/Single/Double and dividers are summarized; h
     assert.equal(I.borderCount, n);
     const c = page.locator('#stepContent .layout-current');
     assert.equal(await c.getAttribute('data-frame'), String(n));
-    assert.match(await c.innerText(), n ? new RegExp(`${['', 'Single', 'Double'][n]} · ${I.border}`) : /Picture frame\s*Off/i);
+    assert.match(await c.innerText(), n ? new RegExp(`${['', 'Single', 'Double'][n]} · ${DECK_COLOR_LABEL[I.border]}`) : /Picture frame\s*Off/i);
     assert.deepEqual(await hl(page), { frame: count(m, 'picture-frame'), divider: count(m, 'divider-board') }, `frame ${n}: every frame and divider board highlighted`);
     await page.locator('#mode3d').click(); await page.waitForTimeout(400);
     const col = await colors(page);
