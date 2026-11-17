@@ -283,6 +283,13 @@
 .dim-edit input{width:116px;min-height:38px;padding:4px 8px;border:1px solid #9aa8b3;border-radius:7px;font:700 16px/1.2 system-ui;color:#1f2b36}
 .dim-edit button{min-width:38px;min-height:38px;border-radius:7px;border:1px solid #c9d3da;background:#fff;font-weight:900;font-size:15px}.dim-edit .dim-ok{background:#c32e3c;border-color:#c32e3c;color:#fff}
 .dim-edit .dim-err{width:100%;font-size:11.5px;line-height:1.3;color:#a3262f}.dim-edit .dim-err:empty{display:none}
+.beta-dialog .aos-confirm-panel{width:min(440px,100%);max-height:calc(100vh - 24px);overflow:auto}.beta-tag{font-size:11px!important;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#7a4b00!important;margin:0 0 4px!important}
+.beta-field{display:grid;gap:3px;margin:0 0 9px;font-size:12px;font-weight:750;color:#3c4954}.beta-field input,.beta-field textarea{width:100%;box-sizing:border-box;padding:8px 9px;border:1px solid #b9c5cd;border-radius:8px;font:500 15px/1.35 system-ui;color:#1f2b36;background:#fff}.beta-field input[readonly]{background:#f2f5f7;color:#4a5864}
+.beta-rating{border:0;margin:0 0 6px;padding:0}.beta-rating legend{font-size:12px;font-weight:750;color:#3c4954;margin-bottom:4px}.beta-rating div{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.beta-rating label{position:relative}.beta-rating input{position:absolute;opacity:0;inset:0}.beta-rating span{display:flex;align-items:center;justify-content:center;min-height:42px;border:1px solid #b9c5cd;border-radius:9px;font-weight:850;font-size:16px;background:#fff}.beta-rating input:checked+span{background:#c32e3c;border-color:#c32e3c;color:#fff}.beta-rating input:focus-visible+span{outline:3px solid #f4b400}
+.beta-error{min-height:0;margin:0 0 8px!important;font-size:12.5px!important;color:#a3262f!important}.beta-error:empty{display:none}.beta-done{font-weight:750}.beta-note{font-size:13px!important}.aos-confirm-buttons.one{grid-template-columns:1fr}
+.rv-beta{border:1px dashed #d4a64a;background:#fffaf0}.rv-beta .beta-btn{width:100%;min-height:42px;border-radius:9px;border:2px solid #b7791f;background:#fff;color:#7a4b00;font-weight:850;font-size:13.5px}
+.rv-beta-feedback dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:4px 0;font-size:12.5px}.rv-beta-feedback dt{font-weight:750;color:#4a5864}.rv-beta-feedback dd{margin:0;white-space:pre-wrap}
 .pdf-preview{position:fixed;inset:0;z-index:60;background:rgba(14,20,28,.94);display:flex;flex-direction:column}.pdf-preview[hidden]{display:none}
 .pdf-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:#151c26;color:#fff;flex:0 0 auto}
 .pdf-heading{min-width:0}.pdf-heading h2{margin:0;font-size:15px;font-weight:800}.pdf-heading span{display:block;font-size:11px;color:#aab4bd;margin-top:2px}
@@ -391,6 +398,21 @@ body.pdf-open{overflow:hidden}
       <button class="primary" type="button" id="pdfConfirmGo">Continue with preliminary concept PDF</button>
     </div>
   </div>
+</div>
+<div class="aos-confirm beta-dialog" id="betaDialog" role="dialog" aria-modal="true" aria-labelledby="betaTitle" hidden>
+  <form class="aos-confirm-panel" id="betaForm" autocomplete="off" novalidate>
+    <p class="beta-tag">Internal beta · not shown to customers</p>
+    <h2 id="betaTitle">Finish Beta Test</h2>
+    <div id="betaFields">
+      <label class="beta-field">Tester name<input id="betaTester" maxlength="80" required autocomplete="name"></label>
+      <label class="beta-field">Design / project<input id="betaProject" readonly tabindex="-1"></label>
+      <label class="beta-field">Feedback<textarea id="betaText" rows="5" maxlength="6000" placeholder="What worked? What was confusing, missing, or broken?"></textarea></label>
+      <fieldset class="beta-rating"><legend>Ease of use (1 = hard, 5 = easy)</legend><div><label><input type="radio" name="betaRating" value="1"><span>1</span></label><label><input type="radio" name="betaRating" value="2"><span>2</span></label><label><input type="radio" name="betaRating" value="3"><span>3</span></label><label><input type="radio" name="betaRating" value="4"><span>4</span></label><label><input type="radio" name="betaRating" value="5"><span>5</span></label></div></fieldset>
+      <p class="beta-error" id="betaError" role="alert"></p>
+      <div class="aos-confirm-buttons"><button class="cancel" type="button" id="betaCancel">Cancel</button><button class="primary" type="submit" id="betaSave">Save Design &amp; Feedback</button></div>
+    </div>
+    <div id="betaDone" hidden><p class="beta-done" role="status"></p><p class="beta-note">Feedback has <b>not</b> been sent automatically. Please send this file to AOS (for example by email).</p><div class="aos-confirm-buttons one"><button class="primary" type="button" id="betaClose">Done</button></div></div>
+  </form>
 </div>
 <div class="aos-confirm" id="leaveDialog" role="dialog" aria-modal="true" aria-labelledby="leaveTitle" aria-describedby="leaveMessage" hidden>
   <div class="aos-confirm-panel">
@@ -4949,7 +4971,37 @@ function reviewSelections(q,m){const st=m.stats,c=m.counts,rows=[];
  const shown=(q.surfaces||[]).filter(sf=>(m.geometry.surfaces||[]).find(g=>g.id===sf.id)?.status==='ok');
  if(shown.length)rows.push(rvRow('surfaces','Patio & walkway',shown.map(sf=>`${esc(core.SURFACE_TYPES[sf.type].label)} ${fmt(sf.width)} × ${fmt(sf.length)}`).join('<br>')));
  return rows.join('');}
-function reviewDownloads(){return `<section class="rv-section" data-section="downloads"><h3>Downloads</h3><button type="button" class="rv-pdf" data-action="pdf-preview">Preview customer PDF</button><div class="review-buttons"><button type="button" class="primary-small" data-action="export-concept">Download customer concept (.html)</button><button type="button" data-action="download-json">Download design file (.json)</button></div></section>`;}
+
+// ---- Internal beta (owner, 16 Nov 2026): Finish Beta Test ----
+// One JSON file holds the complete design (the same record as "Download design file") plus the tester's feedback.
+// It opens in Deck Studio like any design file, and the feedback is shown again in Review › Internal. Nothing is
+// sent anywhere: the tester downloads the file and sends it to AOS. Feedback never enters a customer output.
+const BETA_KEY='aosDeckStudio.betaTester.v1';
+function designRecord(){return {application:'AOS Deck Studio V5.2',version:APP_VERSION,projectId:state.projectId,schemaVersion:core.SCHEMA_VERSION,date:new Date().toISOString(),design:state.intent,componentModel:state.model.parts,counts:state.model.counts,alerts:state.model.alerts,structuralStatus:'PRELIMINARY CONCEPT – AOS production review required',plannerVersion:PLANNER_VERSION,framingSignature:framingSignature(state.model.parts)};}
+const betaState={open:false,opener:null,lastFile:null,lastRecord:null};
+function openBeta(){if(!state.intent){toast('Choose a shape first.');return;}const d=$('betaDialog');betaState.open=true;betaState.opener=document.activeElement;
+ $('betaFields').hidden=false;$('betaDone').hidden=true;$('betaError').textContent='';$('betaProject').value=state.intent.project||'Untitled deck';
+ let name='';try{name=localStorage.getItem(BETA_KEY)||'';}catch(e){}if(!$('betaTester').value)$('betaTester').value=name;
+ d.hidden=false;($('betaTester').value?$('betaText'):$('betaTester')).focus();}
+function closeBeta(){const d=$('betaDialog');if(d.hidden)return;d.hidden=true;betaState.open=false;const o=betaState.opener;betaState.opener=null;if(o&&document.contains(o))o.focus();}
+async function saveBeta(){const tester=$('betaTester').value.trim(),text=$('betaText').value.trim(),r=document.querySelector('input[name="betaRating"]:checked');
+ if(!tester){$('betaError').textContent='Enter the tester name.';$('betaTester').focus();return;}
+ if(!r){$('betaError').textContent='Choose an ease-of-use rating from 1 to 5.';document.querySelector('input[name="betaRating"]').focus();return;}
+ if(!text){$('betaError').textContent='Add a few words of feedback: what worked, what was confusing, missing or broken.';$('betaText').focus();return;}
+ const now=new Date(),rec={...designRecord(),betaFeedback:{tester,project:state.intent.project||'',feedback:text,easeOfUse:Number(r.value),submittedAt:now.toISOString(),submittedLocal:now.toLocaleString(),appVersion:APP_VERSION,plannerVersion:PLANNER_VERSION,application:'AOS Deck Studio V5.3 C7 internal beta',device:`${innerWidth}×${innerHeight}${matchMedia('(pointer:coarse)').matches?' touch':''}`,userAgent:navigator.userAgent}};
+ const stamp=now.toISOString().slice(0,16).replace(/[-:T]/g,''),name=`${filename()}_AOS_Beta_Feedback_${stamp}.json`;
+ try{localStorage.setItem(BETA_KEY,tester);}catch(e){}
+ const ok=await offerFile(name,JSON.stringify(rec,null,2),'application/json');if(!ok){$('betaError').textContent='The file was not saved. Try again.';return;}
+ betaState.lastFile=name;betaState.lastRecord=rec;
+ $('betaFields').hidden=true;$('betaDone').hidden=false;$('betaDone').querySelector('.beta-done').textContent=`Beta file downloaded: ${name}`;$('betaClose').focus();
+ $('betaText').value='';document.querySelectorAll('input[name="betaRating"]').forEach(x=>x.checked=false);
+ toast('Beta file downloaded — send it to AOS.');}
+$('betaForm').addEventListener('submit',e=>{e.preventDefault();saveBeta();});
+$('betaCancel').onclick=closeBeta;$('betaClose').onclick=closeBeta;
+$('betaDialog').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeBeta();}});
+const reviewBeta=()=>`<section class="rv-section rv-beta" data-section="beta"><h3>Internal beta</h3><button type="button" class="beta-btn" data-action="beta-finish">Finish Beta Test</button><p class="rv-small">Saves this design and your feedback in one file to send to AOS.</p></section>`;
+const reviewBetaFeedback=()=>{const f=state.betaFeedback;if(!f)return '';return `<section class="rv-section rv-beta-feedback" data-section="beta-feedback"><h3>Beta feedback in this file</h3><dl><dt>Tester</dt><dd>${esc(f.tester||'')}</dd><dt>Ease of use</dt><dd>${esc(String(f.easeOfUse??''))} / 5</dd><dt>Date</dt><dd>${esc(f.submittedLocal||f.submittedAt||'')}</dd><dt>App</dt><dd>${esc(f.appVersion||'')} · ${esc(f.plannerVersion||'')}</dd><dt>Feedback</dt><dd>${esc(f.feedback||'')}</dd></dl></section>`;};
+function reviewDownloads(){return `<section class="rv-section" data-section="downloads"><h3>Downloads</h3><button type="button" class="rv-pdf" data-action="pdf-preview">Preview customer PDF</button><div class="review-buttons"><button type="button" class="primary-small" data-action="export-concept">Download customer concept (.html)</button><button type="button" data-action="download-json">Download design file (.json)</button></div></section>${reviewBeta()}`;}
 // Flat 2×6 support and blocking: framing that also has to be ordered, so both Internal tabs list it.
 function reviewBlocking(m){const c=m.counts,st=m.stats,B=m.materials?.supplementalBlocking;
  return rvSection('blocking','Support blocking (flat 2×6)',[
@@ -5023,6 +5075,7 @@ function renderReviewPanel(q){const m=state.model,st=m.stats,mode=state.reviewMo
   html+=`<p class="rv-small rv-internal-note">Internal view for AOS staff. This switch only changes what is shown on screen; it is not a password or permission.</p>`;
   // C7 release: the Materials / Framing tabs come first so they stay in reach on small phones.
   html+=`<div class="rv-tabs">${seg('reviewTab',[['materials','Materials'],['framing','Framing']],tab)}</div>`;
+  html+=reviewBetaFeedback();
   html+=`<section class="rv-section rv-design-check" data-section="design-check"><h3>Design check (internal)</h3>${designCheckHtml(designChecks(),{collapse:true,empty:'<p class="rv-small">Nothing to fix in the design. Production review is still required.</p>'})}</section>`;
   html+=reviewProductConfirm(q);
   html+=tab==='framing'?reviewFraming(q,m):reviewMaterials(q,m);
@@ -5575,7 +5628,7 @@ async function listProjects(){const store=await projectStore.ready();let rows=[]
  return {store,rows:rows.filter(r=>r&&r.id&&r.design).sort((a,b)=>String(b.updated).localeCompare(String(a.updated)))};}
 const whenText=iso=>{const d=new Date(iso);if(isNaN(d))return '';const diff=(Date.now()-d)/60000;
  return diff<1?'just now':diff<60?`${Math.round(diff)} min ago`:diff<1440&&d.getDate()===new Date().getDate()?d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):d.toLocaleDateString([],{month:'short',day:'numeric',year:d.getFullYear()===new Date().getFullYear()?undefined:'numeric'});};
-function resetForProject(){closeDimEdit();state.fixTarget=null;state.cutMode=false;state.framingNotice=null;state._stairFit=null;state.reviewReturn=false;state.posError=null;state.edgeError=null;state.freeDraw=false;state.freePts=[];state.shapePicker=false;state.selectedEdge=null;state.selectedCorner=null;state.railTarget='all';state.stairSelected=0;state.dividerSelected=0;state.featureSelected=null;state._fitted=false;}
+function resetForProject(){closeDimEdit();closeBeta();state.betaFeedback=null;state.fixTarget=null;state.cutMode=false;state.framingNotice=null;state._stairFit=null;state.reviewReturn=false;state.posError=null;state.edgeError=null;state.freeDraw=false;state.freePts=[];state.shapePicker=false;state.selectedEdge=null;state.selectedCorner=null;state.railTarget='all';state.stairSelected=0;state.dividerSelected=0;state.featureSelected=null;state._fitted=false;}
 function loadDesign(design,{id=null,created=null,name}={}){resetForProject();state.pendingPlanName='';state.savedRecord=null;
  const q=core.migrate({design}).intent;if(name)q.project=name;
  state.projectId=id;state.projectCreated=created;setProject(q,false);
@@ -5633,7 +5686,7 @@ async function offerFile(filename,content,mime){let dl=null;try{dl=window.claude
  download(filename,content,mime);toast(`Download started: ${filename}`);return true;}
 function download(name,content,mime){const blob=new Blob([content],{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);}
 const filename=()=>String(state.intent?.project||'AOS_Deck_Studio').replace(/[^a-z0-9_-]+/gi,'_').slice(0,55);
-function saveDesign(){if(!state.intent){toast('Choose a shape first.');return;}offerFile(`${filename()}_AOS_Deck.json`,JSON.stringify({application:'AOS Deck Studio V5.2',version:APP_VERSION,projectId:state.projectId,schemaVersion:core.SCHEMA_VERSION,date:new Date().toISOString(),design:state.intent,componentModel:state.model.parts,counts:state.model.counts,alerts:state.model.alerts,structuralStatus:'PRELIMINARY CONCEPT – AOS production review required',plannerVersion:PLANNER_VERSION,framingSignature:framingSignature(state.model.parts)},null,2),'application/json');}
+function saveDesign(){if(!state.intent){toast('Choose a shape first.');return;}offerFile(`${filename()}_AOS_Deck.json`,JSON.stringify(designRecord(),null,2),'application/json');}
 function exportConcept(){if(!state.intent){toast('Choose a shape first.');return;}
  const wasFrame=renderer3d.showStructure,concept=conceptViewNeeded(state.model);if(wasFrame)renderer3d.setStructureVisible(false);if(concept){renderer3d.conceptOnly=true;renderer3d.setModel(state.model);}renderer3d.draw();planDraw();
  const pic3d=renderer3d.gl?renderer3d.screenshot():null,pic2d=planCanvas.toDataURL('image/png'),q=state.intent,ec=state.model.geometry.edges;
@@ -5643,10 +5696,10 @@ function exportConcept(){if(!state.intent){toast('Choose a shape first.');return
  const html=`<!doctype html><html><head><meta charset="utf-8"><title>AOS Deck Concept</title><style>body{font:14px Arial,sans-serif;color:#24313b;margin:0;padding:35px;background:#f4f4f4}.wrap{max-width:960px;margin:auto;background:white;padding:30px;border-top:8px solid #c32e3c}h1{margin:0}.sub{color:#728090;margin:7px 0 23px}.images{display:grid;grid-template-columns:1fr 1fr;gap:12px}.images img{width:100%;border:1px solid #ddd;border-radius:8px}table{width:100%;margin:18px 0;border-collapse:collapse}td{padding:9px;border-bottom:1px solid #e7e7e7}.note{font-size:12px;color:#71808d;line-height:1.6;border-top:1px solid #ddd;padding-top:14px}@media(max-width:650px){.images{grid-template-columns:1fr}}@media print{body{padding:0;background:white}.wrap{padding:16px}}</style></head><body><div class="wrap"><h1><span style="color:#c32e3c">AOS</span> HOME SOLUTIONS</h1><div class="sub">Deck concept · ${esc(q.project)} · V5.3</div><div class="images">${pic3d?`<img alt="Finished 3D deck" src="${pic3d}">`:''}<img alt="Dimensioned 2D deck" src="${pic2d}"></div><table><tr><td>Shape / overall dimensions</td><td>${esc(q.shape.toUpperCase())} · ${fmt(q.width)} × ${fmt(q.depth)}</td></tr><tr><td>Deck / stairs / total SQ FT</td><td>${state.model.stats.deckArea.toFixed(1)} / ${state.model.stats.stairArea.toFixed(1)} / ${state.model.stats.totalArea.toFixed(1)}</td></tr><tr><td>Deck / stair / total railing LF</td><td>${state.model.stats.deckRailLF.toFixed(1)} / ${state.model.stats.stairRailLF.toFixed(1)} / ${state.model.stats.totalRailLF.toFixed(1)}</td></tr><tr><td>House connections</td><td>${q.houseEdges.length} wall side(s); ${state.model.stats.ledgerCount} preliminary ledgers (edges ${state.model.stats.ledgerEdges.map(i=>i+1).join(', ')||'none'})</td></tr><tr><td>Decking</td><td>${esc(deckMat(q.collection))} · ${esc(deckCol(q.decking))} (concept color; product confirmed by AOS)</td></tr><tr><td>Board direction</td><td>${esc(({horizontal:'Horizontal',vertical:'Vertical','diagonal-left':'Diagonal left','diagonal-right':'Diagonal right'})[state.model.geometry.deckLineResolved]||q.deckLine)}</td></tr><tr><td>Picture frame</td><td>${q.borderCount===2?'Double':q.borderCount===1?'Single':'None'} · ${esc(deckCol(q.border))}${q.borderCount&&q.frameHouseWalls?' · including house walls':''}</td></tr><tr><td>Stairs</td><td>${q.staircases.length?q.staircases.length+' independent staircases ('+q.staircases.map(s=>fmt(s.width)).join(', ')+')':'None'}</td></tr><tr><td>Railing</td><td>${esc(railSummary(q))}</td></tr></table><p class="note">PRELIMINARY SALES CONCEPT. Visual materials are approximate. Framing, footing layouts, span calculations, hardware, railing anchorage, stair requirements, quantities, code compliance and pricing have not been approved for construction. Structural review and site verification required. No customer pricing is included.</p></div></body></html>`;
  offerFile(`${filename()}_AOS_Concept.html`,html,'text/html');
 }
-$('fileInput').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{let dat=JSON.parse(await f.text()),q=dat.design||dat.intent||dat;if(!Number.isFinite(Number(q.width))||!Number.isFinite(Number(q.depth)))throw Error('Invalid deck file');await flushSave();loadDesign(q,{});checkFramingRecalc(dat,q);renderPanel();closeProjects();saveProject(false);toast('File opened as a new project.');}catch(err){toast('Unable to open design: '+err.message);}e.target.value='';});
+$('fileInput').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{let dat=JSON.parse(await f.text()),q=dat.design||dat.intent||dat;if(!Number.isFinite(Number(q.width))||!Number.isFinite(Number(q.depth)))throw Error('Invalid deck file');await flushSave();loadDesign(q,{});checkFramingRecalc(dat,q);state.betaFeedback=dat&&typeof dat.betaFeedback==='object'?dat.betaFeedback:null;renderPanel();closeProjects();saveProject(false);toast(state.betaFeedback?`Beta file opened: feedback from ${String(state.betaFeedback.tester||'tester').slice(0,40)} is in Review › Internal.`:'File opened as a new project.');}catch(err){toast('Unable to open design: '+err.message);}e.target.value='';});
 $('stepContent').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
  if(b.dataset.shape){selectShape(b.dataset.shape);return;}
- const act=b.dataset.action;if(act==='fix-design'){if(!fixInDesign(b.dataset.check))toast('This item is no longer reported.');return;}if(act==='fix-stop'){state.fixTarget=null;renderPanel();planDraw();return;}if(act==='framing-notice-ok'){state.framingNotice=null;renderPanel();return;}if(act==='apply-edge-length'){const field=$('stepContent').querySelector('input[data-edge-field="length"]');if(field)updateEdgeDimension(field.value);return;}if(act==='done-edge'){selectionClear();renderPanel();planDraw();return;}if(act==='choose-shape'){state.shapePicker=true;showOverlay();return;}
+ const act=b.dataset.action;if(act==='beta-finish'){openBeta();return;}if(act==='fix-design'){if(!fixInDesign(b.dataset.check))toast('This item is no longer reported.');return;}if(act==='fix-stop'){state.fixTarget=null;renderPanel();planDraw();return;}if(act==='framing-notice-ok'){state.framingNotice=null;renderPanel();return;}if(act==='apply-edge-length'){const field=$('stepContent').querySelector('input[data-edge-field="length"]');if(field)updateEdgeDimension(field.value);return;}if(act==='done-edge'){selectionClear();renderPanel();planDraw();return;}if(act==='choose-shape'){state.shapePicker=true;showOverlay();return;}
  // V5.3 C3: quick adjustments open the existing editor; Return to Review comes back to Step 9 (Customer).
  if(act==='adjust'){const i=Number(b.dataset.adjust);if(STEP_FLOW.includes(i)&&i!==7){state.reviewReturn=true;if(i===0)selectionClear();stepTo(i);}return;} // C3 cleanup: the Shape & Size shortcut closes a left-open edge/corner editor (as Done/Cancel do); geometry is untouched
  if(act==='return-review'){stepTo(7);return;}
@@ -6589,6 +6642,7 @@ function c6Colors(m){const out={};for(const p of m?.parts||[]){if(!C6_COLOR_KIND
 window.AOSDeckStudioTest=Object.freeze({framingStatus:()=>state.framingStatus,
  // C7 release fixes test hooks (read-only): B4 internal check, S1 stair notes, S2 framing notice, S3 refits.
  // C7 UX corrections hooks (read-only): design checks, fix target, cut mode and the cut preview.
+ beta:()=>JSON.parse(JSON.stringify({open:betaState.open,lastFile:betaState.lastFile,lastRecord:betaState.lastRecord,loaded:state.betaFeedback||null})),
  ux:()=>JSON.parse(JSON.stringify({dimLabels:state.dimensionLabels||[],overallLabels:state.overallLabels||[],dimEdit:{...dimEdit,hidden:$('dimEdit').hidden},step:state.step,checks:designChecks(),fixTarget:state.fixTarget||null,cutMode:Boolean(state.cutMode),cutCandidates:state.intent?cutCandidates():[],cornerSize:state.cornerSize,cornerPreview:state.cornerPreview||null,selectedCorner:state.selectedCorner,
    handles:state.cornerPreview?{a:(()=>{const r=planCanvas.getBoundingClientRect(),p=planXY(state.cornerPreview.a);return [r.left+p[0],r.top+p[1]];})(),b:(()=>{const r=planCanvas.getBoundingClientRect(),p=planXY(state.cornerPreview.b);return [r.left+p[0],r.top+p[1]];})()}:null})),
  releaseFixes:()=>JSON.parse(JSON.stringify({pdfConfirm:{open:pdfConfirmState.open,kind:pdfConfirmState.kind,shown:pdfConfirmState.shown,issues:pdfConfirmState.issues},issues:openDesignIssues(),conceptView:conceptViewNeeded(state.model),
