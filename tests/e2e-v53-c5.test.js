@@ -120,8 +120,11 @@ test('C5 Step 1: edge measurements are tap targets (✎, red when selected); ove
   const box = await page.evaluate(() => { const c = document.getElementById('planCanvas').getBoundingClientRect(); return [c.left, c.top]; });
   const target = await page.evaluate(() => { const p = window.AOSDeckStudioTest.edges()[0]; const a = window.AOSDeckStudioTest.toScreen(p.mid[0], p.mid[1]); return a; });
   let focused = false;
-  for (let dy = 30; dy <= 120 && !focused; dy += 6) { await page.mouse.click(target[0], target[1] - dy); await page.waitForTimeout(80); focused = await page.evaluate(() => document.activeElement?.dataset?.field === 'width'); }
-  assert.ok(focused, 'tapping the overall width label opens and focuses Overall width');
+  // Owner UX (16 Nov 2026): the measurement is edited right on the plan; the sidebar Overall width field stays in step.
+  for (let dy = 30; dy <= 120 && !focused; dy += 6) { await page.mouse.click(target[0], target[1] - dy); await page.waitForTimeout(80); focused = await page.evaluate(() => document.activeElement?.id === 'dimEditInput' && window.AOSDeckStudioTest.ux().dimEdit.field === 'width'); }
+  assert.ok(focused, 'tapping the overall width label opens and focuses the Overall width input on the plan');
+  assert.equal(await page.locator('#dimEditInput').inputValue(), await page.locator('#stepContent input[data-field="width"]').inputValue(), 'sidebar Overall width shows the same value');
+  await page.keyboard.press('Escape');
   assert.match(await page.locator('#stepContent .overall-tip').innerText(), /Overall = the outside size of the whole deck \(dark labels on the plan\)/);
   // Corner selection: same "SELECTED ·" header and highlight.
   const v = await page.evaluate(() => { const e = window.AOSDeckStudioTest.edges()[2]; return window.AOSDeckStudioTest.toScreen(e.a[0], e.a[1]); }); await page.mouse.click(v[0], v[1]); await page.waitForTimeout(200);
