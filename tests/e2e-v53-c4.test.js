@@ -98,10 +98,12 @@ test('C4 preview opens and closes on desktop, tablet and phone; pages fit the sc
 });
 function innerWidthOf(size) { return size.width; }
 
-test('C4 Finish opens the preview; when the PDF cannot be made, Finish explains why (no download)', async () => {
+test('C4 Preview customer PDF opens the preview; when the PDF cannot be made, it explains why (no download); live beta footer Finish opens the beta form', async () => {
   { const { ctx, page, errors } = await newPage(); await openDesign(page, CENSUS_DESIGN); await step(page, 7);
-    assert.equal((await page.locator('#nextBtn').innerText()).replace(/\s+/g, ' ').trim(), 'Finish ✓');
-    await page.locator('#nextBtn').click(); await throughPdfCheck(page); await ready(page);
+    assert.equal((await page.locator('#nextBtn').innerText()).replace(/\s+/g, ' ').trim(), 'Finish Beta Test ✓');
+    // Live beta (9aa2933): footer Finish opens the beta form, not the PDF; the PDF opens from Review.
+    await page.locator('#nextBtn').click(); await page.locator('#betaDialog').waitFor(); assert.equal(await page.locator('#pdfPreview').isVisible(), false); await page.keyboard.press('Escape');
+    await page.locator('#stepContent [data-action="pdf-preview"]').click(); await throughPdfCheck(page); await ready(page);
     const info = await pdfInfo(page); assert.equal(info.open, true); assert.equal(info.doc.pages.length, 2); assert.equal(await page.locator('#pdfDownloadBtn').isEnabled(), true);
     await page.screenshot({ path: path.join(SHOTS, 'c4-desktop-finish-opens-preview.png') });
     assert.deepEqual(errors, []); await ctx.close(); }
@@ -109,7 +111,7 @@ test('C4 Finish opens the preview; when the PDF cannot be made, Finish explains 
   const { ctx, page } = await newPage(undefined, () => { const orig = HTMLCanvasElement.prototype.toDataURL; HTMLCanvasElement.prototype.toDataURL = function (t, q) { if (t === 'image/jpeg' && this.width === 1600) throw new Error('blocked for test'); return orig.call(this, t, q); }; });
   await openDesign(page, CENSUS_DESIGN); await step(page, 7);
   let downloaded = false; page.on('download', () => { downloaded = true; });
-  await page.locator('#nextBtn').click(); await throughPdfCheck(page); await ready(page);
+  await page.locator('#stepContent [data-action="pdf-preview"]').click(); await throughPdfCheck(page); await ready(page);
   assert.equal(await page.locator('#pdfPreviewTitle').innerText(), 'Customer PDF not available');
   assert.match(await page.locator('#pdfPages .pdf-problem').innerText(), /finished 3D view could not be drawn/);
   assert.equal(await page.locator('#pdfDownloadBtn').isDisabled(), true); assert.equal(await page.locator('#pdfPages canvas').count(), 0);
@@ -259,7 +261,9 @@ test('C4 previewing and downloading change nothing: project data, schema 6, undo
   await page.locator('#stepContent [data-path="railColor"][data-value="Bronze"]').click(); await page.waitForTimeout(250); await page.locator('#stepContent [data-action="return-review"]').click(); await page.waitForTimeout(300);
   const d0 = await designFile(page), s0 = await editorState(page), ls0 = await page.evaluate(() => JSON.stringify(Object.keys(localStorage).sort().map(k => [k, k.startsWith('aosDeckStudio.projects') ? null : localStorage.getItem(k)])));
   for (let k = 0; k < 2; k++) { await openPreview(page); await getPdf(page); await page.locator('#pdfZoomBtn').click(); await page.locator('#pdfCloseBtn').click(); await page.waitForTimeout(150); }
-  await page.locator('#nextBtn').click(); await throughPdfCheck(page); await ready(page); await page.locator('#pdfCloseBtn').click();
+  // Live beta (9aa2933): footer Finish opens the beta form; opening and cancelling it must change nothing either.
+  await page.locator('#nextBtn').click(); await page.locator('#betaDialog').waitFor(); await page.locator('#betaCancel').click();
+  await openPreview(page); await page.locator('#pdfCloseBtn').click();
   const d1 = await designFile(page);
   for (const k of ['design', 'componentModel', 'counts', 'alerts', 'schemaVersion', 'structuralStatus', 'projectId']) assert.deepEqual(d1[k], d0[k], `project file unchanged: ${k}`);
   assert.equal(d1.schemaVersion, 6); assert.ok(!('camera' in d1.design) && !('pdf' in d1.design) && !('measure' in d1.design), 'no export-only settings in the project');

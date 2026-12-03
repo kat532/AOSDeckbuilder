@@ -301,10 +301,12 @@ test('C3 existing buttons and exports: customer concept (.html), design file (.j
   assert.match(await page.locator('#toast').innerText(), /saved/i);
   // Finish: stays on Review and starts no download.
   await step(page, 3); await step(page, 7); await clearToast(page);
-  assert.equal((await page.locator('#nextBtn').innerText()).replace(/\s+/g, ' ').trim(), 'Finish ✓');
-  // V5.3 C4 (owner requirement): Finish now opens the customer PDF preview. It still starts no
-  // download by itself and leaves Review underneath; the preview is tested in e2e-v53-c4.test.js.
-  await page.locator('#nextBtn').click(); await throughPdfCheck(page); await page.waitForFunction(() => !document.getElementById('pdfDownloadBtn').disabled || !!document.querySelector('.pdf-problem'), null, { timeout: 60000 });
+  assert.equal((await page.locator('#nextBtn').innerText()).replace(/\s+/g, ' ').trim(), 'Finish Beta Test ✓');
+  // Live beta (owner Beta Visible Finish, 9aa2933): the footer Finish opens the beta feedback form and starts no
+  // download; the customer PDF preview (V5.3 C4) is opened from Review › Preview customer PDF.
+  await page.locator('#nextBtn').click(); await page.locator('#betaDialog').waitFor(); await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#betaDialog').isVisible(), false); assert.equal(downloaded, false);
+  await page.locator('#stepContent [data-action="pdf-preview"]').click(); await throughPdfCheck(page); await page.waitForFunction(() => !document.getElementById('pdfDownloadBtn').disabled || !!document.querySelector('.pdf-problem'), null, { timeout: 60000 });
   assert.equal(await page.locator('#pdfPreview').isVisible(), true); assert.equal(await page.locator('#pdfPreviewTitle').innerText(), 'Customer PDF preview');
   await page.locator('#pdfCloseBtn').click();
   assert.equal(await title(page), 'Review & Present'); assert.equal(downloaded, false, 'Finish and Save project start no download');

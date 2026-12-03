@@ -88,3 +88,15 @@ test('Finish Beta Test form fits phone and tablet; rating and buttons are finger
     await page.keyboard.press('Escape'); assert.deepEqual(errors, []); await ctx.close();
   }
 });
+
+test('Live beta footer: on Review the Finish button reads Finish Beta Test and opens the beta form (no PDF, no download)', async () => {
+  const { ctx, page, errors } = await h.newPage();
+  await openDesign(page, DESIGN); await step(page, 7);
+  let downloads = 0; page.on('download', () => downloads++);
+  assert.equal((await page.locator('#nextBtn').innerText()).replace(/\s+/g, ' ').trim(), 'Finish Beta Test ✓');
+  await page.locator('#nextBtn').click(); await page.locator('#betaDialog').waitFor();
+  assert.equal(await page.locator('#betaProject').inputValue(), 'Beta Smith deck'); assert.equal(await page.locator('#pdfPreview').isVisible(), false);
+  await page.keyboard.press('Escape'); assert.equal(await page.locator('#betaDialog').isVisible(), false); assert.equal(downloads, 0);
+  await step(page, 6); assert.match((await page.locator('#nextBtn').innerText()).replace(/\s+/g, ' '), /^Next /, 'other steps keep Next');
+  assert.deepEqual(errors, []); await ctx.close();
+});

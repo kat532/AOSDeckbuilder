@@ -144,8 +144,9 @@ for (const [name, design, expect] of B4_CASES) {
     assert.equal((await page.evaluate(() => window.AOSDeckStudioTest.pdf())).doc, null, 'no PDF document was built');
     assert.equal(await page.locator('#stepContent [data-section="review-items"]').count(), 1, 'back on Review › Internal › Framing with the open items');
     assert.equal((await model(await intent(page))).alerts.filter(a => a.level === 'warning').length, warn.length, 'warnings unchanged');
-    // Request 2 (Finish button): asked again — acknowledgement is not remembered; Escape also returns.
-    await page.locator('#nextBtn').click(); await page.locator('#pdfConfirm').waitFor(); await page.keyboard.press('Escape'); await page.waitForTimeout(150);
+    // Request 2: asked again — acknowledgement is not remembered; Escape also returns. (Live beta 9aa2933: the
+    // footer Finish opens the beta form, so the second PDF request also comes from Review › Preview customer PDF.)
+    await page.locator('#stepContent [data-action="pdf-preview"]').click(); await page.locator('#pdfConfirm').waitFor(); await page.keyboard.press('Escape'); await page.waitForTimeout(150);
     assert.equal(await page.locator('#pdfConfirm').isVisible(), false); assert.equal(await page.locator('#pdfPreview').isVisible(), false);
     // Request 3: explicit Continue makes the preliminary concept PDF with no internal warning text.
     await page.locator('#stepContent [data-action="pdf-preview"]').click(); await page.locator('#pdfConfirm').waitFor(); await page.locator('#pdfConfirmGo').click();

@@ -78,7 +78,7 @@ for (const [name, vp] of [['desktop 1440×900', { width: 1440, height: 900 }], [
     for (let k = 0; k < 9; k++) {
       const h = await header(page);
       assert.equal(h.title, TITLES[k]); assert.equal(h.counter, `Step ${k + 1} of 9`); assert.equal(h.number, `STEP ${String(k + 1).padStart(2, '0')}`);
-      assert.equal(h.next, k < 8 ? `Next ${TITLES[k + 1]} →` : 'Finish ✓'); assert.equal(h.backDisabled, k === 0);
+      assert.equal(h.next, k < 8 ? `Next ${TITLES[k + 1]} →` : 'Finish Beta Test ✓' /* live beta footer (9aa2933) */); assert.equal(h.backDisabled, k === 0);
       assert.equal(await page.locator(`#stepdots [data-step="${FLOW[k]}"]`).getAttribute('aria-current'), 'step');
       if (vp.width === 390) await page.screenshot({ path: path.join(SHOTS, `c2-phone-step-${k + 1}.png`) });
       if (vp.width === 1440) await page.screenshot({ path: path.join(SHOTS, `c2-desktop-step-${k + 1}.png`) });
