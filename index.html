@@ -4259,7 +4259,7 @@ function updateHeader(){
  $('undoBtn').disabled=state.historyAt===0;$('redoBtn').disabled=state.historyAt>=state.history.length-1;
  if(state.freeDraw){$('undoBtn').disabled=!state.freePts.length;$('redoBtn').disabled=!(state.freeRedo||[]).length;}
  $('backBtn').disabled=flowPosition(state.step)===0;$('nextBtn').disabled=state.step===0&&(!state.intent||state.freeDraw);
- $('nextBtn').innerHTML=state.step===LAST_STEP?'Finish <span class="arrow">✓</span>':`Next <span class="next-name">${titles[nextStep(state.step)]}</span><span class="arrow">→</span>`;
+ $('nextBtn').innerHTML=state.step===LAST_STEP?'Finish Beta Test <span class="arrow">✓</span>':`Next <span class="next-name">${titles[nextStep(state.step)]}</span><span class="arrow">→</span>`;
  for(const v of ['2d','3d']){$('mode'+v).classList.toggle('active',state.view===v);$('mode'+v).setAttribute('aria-pressed',String(state.view===v));}
  $('structureToggle').hidden=state.view!=='3d';$('structureToggle').classList.toggle('active',renderer3d.showStructure);$('structureToggle').textContent=renderer3d.showStructure?'✓ Framing only':'⌗ See framing';
  const showCamera=state.view==='3d';$('cameraTools').hidden=!showCamera;$('measureBtn').hidden=state.view!=='2d'; // R1 final: measurements exist only in 2D (the setting is kept)
@@ -6034,7 +6034,9 @@ $('unsavedDialog').addEventListener('keydown',e=>{if(e.key==='Escape'){e.prevent
 $('backBtn').onclick=()=>stepTo(previousStep(state.step));
 $('pdfConfirmBack').onclick=pdfConfirmBack;$('pdfConfirmGo').onclick=pdfConfirmGo;$('pdfConfirm').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();pdfConfirmBack();}});
 $('pdfCloseBtn').onclick=closePdfPreview;$('pdfZoomBtn').onclick=()=>{const z=$('pdfPages').classList.toggle('zoomed');$('pdfZoomBtn').setAttribute('aria-pressed',String(z));$('pdfZoomBtn').textContent=z?'Fit to screen':'Zoom in';};$('pdfDownloadBtn').onclick=downloadPdf;$('pdfPreview').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closePdfPreview();}}); // V5.3 C4
-$('stepdots').addEventListener('click',e=>{const b=e.target.closest('[data-step]');if(!b||b.disabled)return;const i=Number(b.dataset.step);if(i!==state.step)stepTo(i);});$('nextBtn').onclick=()=>state.step===LAST_STEP?finishReview():stepTo(nextStep(state.step));
+$('stepdots').addEventListener('click',e=>{const b=e.target.closest('[data-step]');if(!b||b.disabled)return;const i=Number(b.dataset.step);if(i!==state.step)stepTo(i);});// Internal beta: the always-visible final-step footer opens feedback, never a PDF-only finish.
+// Customer PDF preview remains available in Review > Downloads.
+$('nextBtn').onclick=()=>state.step===LAST_STEP?openBeta():stepTo(nextStep(state.step));
 $('mode2d').onclick=()=>changeView('2d');$('mode3d').onclick=()=>changeView('3d');
 $('planEditBtn').onclick=()=>{state.plan.moveView=false;updateHeader();};$('planMoveBtn').onclick=()=>{state.plan.moveView=true;updateHeader();};
 $('undoBtn').onclick=()=>undo();$('redoBtn').onclick=()=>undo(true);$('saveBtn').onclick=()=>saveProject(true);$('openBtn').onclick=openProjects;
