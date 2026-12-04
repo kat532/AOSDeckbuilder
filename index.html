@@ -464,8 +464,8 @@ body.pdf-open{overflow:hidden}
 // historical files without the key keep their saved concept colors exactly.
 'use strict';
 function create(cat){
- const deckColor=new Map(),deckLine=new Map(),deckBrand=new Map(),looks=new Map();
- for(const b of cat?.decking||[])for(const l of b.lines){deckLine.set(l.id,l);deckBrand.set(l.id,b);for(const c of l.colors){deckColor.set(c.id,{...c,lineId:l.id,brandId:b.id});looks.set(c.look.hex.toLowerCase(),c.look);}}
+ const deckColor=new Map(),deckLine=new Map(),deckBrand=new Map(),looks=new Map(),lookMaterial=new Map();
+ for(const b of cat?.decking||[])for(const l of b.lines){deckLine.set(l.id,l);deckBrand.set(l.id,b);for(const c of l.colors){deckColor.set(c.id,{...c,lineId:l.id,brandId:b.id});looks.set(c.look.hex.toLowerCase(),c.look);if(!lookMaterial.has(c.look.hex.toLowerCase()))lookMaterial.set(c.look.hex.toLowerCase(),l.material||'');}}
  const finishes=new Map(),systems=new Map(),railBrand=new Map();
  for(const b of cat?.railing||[]){railBrand.set(b.id,b);for(const [id,f] of Object.entries(b.finishes))finishes.set(id,{...f,id,brandId:b.id});for(const s of b.systems)systems.set(s.id,{...s,brandId:b.id});}
  const hexOf=id=>deckColor.get(id)?.look.hex||null;
@@ -494,18 +494,26 @@ function create(cat){
   const s=ref&&ref.stair,own=s&&r.stairs&&r.stairs[s.id];const edge=s?s.edge:ref&&ref.edge;
   return own||(Number.isInteger(edge)&&r.edges&&r.edges[edge])||r;}
  function rail(q,ref){const p=railPick(q,ref);const f=p&&finishes.get(p.finishId);return f?f.look.hex:null;}
- // Subtle deterministic board-to-board variation for decking (3D only). Keyed by board position so
- // it does not flicker; amplitude from the research dataset (low/medium/high variegation).
- const WOOD=/^(field-board|picture-frame|divider-board|landing-board|landing-frame|stair-tread)$/;
+ // Subtle deterministic board-to-board variation for decking (3D only). Owner visual corrections C2 (4 Dec 2026): the
+ // renderer passes one value h in [0,1) per PHYSICAL board (all clipped pieces of a board share it), so a board is one
+ // tone end to end; each color has four variants toward its catalog hi/lo tones, amplitude from the dataset's
+ // variegation (low/medium/high). Without h (older callers) the previous position hash is used.
+ const WOOD=/^(field-board|picture-frame|divider-board|landing-board|landing-frame|stair-tread|stair-riser|fascia|landing-fascia|stair-skirt)$/;
  function hex2(h){return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);}
  function to2(c){return '#'+c.map(v=>Math.round(Math.max(0,Math.min(1,v))*255).toString(16).padStart(2,'0')).join('');}
- function shade(part){const look=part&&looks.get(String(part.color).toLowerCase());if(!look||!WOOD.test(part.kind))return null;
-  let h=Math.abs(Math.round(part.x*37)*73856093^Math.round(part.z*37)*19349663^Math.round(part.y*101)*83492791)%1000/1000;
-  const amp=Math.min(.07,(look.var||0.02)*1.4),t=(h-.5)*2*amp;let c=hex2(look.hex);
-  c=c.map(v=>v*(1+t));
-  if(look.streak&&h>.88){const s=hex2(look.streak);c=c.map((v,i)=>v*.78+s[i]*.22);}
+ const VARIANT=[-1,-1/3,1/3,1];
+ function shade(part,h){const look=part&&looks.get(String(part.color).toLowerCase());if(!look||!WOOD.test(part.kind))return null;
+  if(!(h>=0&&h<1))h=Math.abs(Math.round(part.x*37)*73856093^Math.round(part.z*37)*19349663^Math.round(part.y*101)*83492791)%1000/1000;
+  const amp=Math.min(.18,Math.max(.10,(look.var||.02)*2.6)),t=VARIANT[Math.min(3,Math.floor(h*4))]*amp,base=hex2(look.hex);
+  const toward=hex2(t>0?(look.hi||look.hex):(look.lo||look.hex));let c=base.map((v,i)=>(v+(toward[i]-v)*Math.abs(t))*(1+t*.12));
+  // Variegated colors with a listed streak tone: about one board in eight carries a light streak blend.
+  if(look.streak&&(look.var||0)>=.06&&(h*8)%1>.875){const st=hex2(look.streak);c=c.map((v,i)=>v*.86+st[i]*.14);}
   return to2(c);}
- return {deck,rail,shade,deckPick,deckUnchosen,NEUTRAL,railPick,deckColor:id=>deckColor.get(id)||null,line:id=>deckLine.get(id)||null,brandOfLine:id=>deckBrand.get(id)||null,
+ // Surface character by collection material (approximate; never manufacturer-exact): 1 smooth PVC, 2 composite,
+ // 3 variegated composite, 4 pressure-treated lumber, 5 neutral (no product chosen). null: concept/legacy colors.
+ function style(part){const c=String(part&&part.color||'').toLowerCase();if(c===NEUTRAL)return 5;const look=looks.get(c);if(!look)return null;
+  const m=lookMaterial.get(c)||'';if(/treated/.test(m))return 4;if(/pvc/.test(m))return 1;return (look.var||0)>=.06?3:2;}
+ return {deck,rail,shade,style,deckPick,deckUnchosen,NEUTRAL,railPick,deckColor:id=>deckColor.get(id)||null,line:id=>deckLine.get(id)||null,brandOfLine:id=>deckBrand.get(id)||null,
   finish:id=>finishes.get(id)||null,system:id=>systems.get(id)||null,railBrand:id=>railBrand.get(id)||null};
 }
 global.AOSAppearance={create};
@@ -3244,10 +3252,30 @@ gl_FragColor=vec4(color,u_alphaF);}`;
 const FRAG_BODY={
  main:`if(u_shadowF>0.5){gl_FragColor=vec4(0.10,0.13,0.09,0.24);return;}
 `+FRAG_LIGHT+`if(v_mat<0.5){
- float grain=sin(v_uv.y*18.0 + sin(v_uv.x*1.7)*0.72 + sin(v_uv.x*7.1)*0.23);
- float fiber=sin(v_uv.y*57.0 + sin(v_uv.x*3.4)*1.0);
- float knots=hash(floor(v_uv*vec2(2.2,1.7)))*0.04;
- color *= 0.965+grain*0.026+fiber*0.012+knots;
+ // Owner visual corrections C2 (4 Dec 2026): wood grain in BOARD-LOCAL coordinates. v_uv.x = distance along the board
+ // (ft, plus a per-board offset); v_uv.y = 4*seed + position across the board (0..1). The previous grain used world
+ // x/z, so its stripes (about 4 in. apart) beat against the 5.5 in. boards and ran across boards laid the other way,
+ // and a world-grid "knot" term painted 5x7 in. blocks across several boards: the visible striping and patches.
+ // Fine detail fades with distance (no shimmer); style from the collection (v_mat fraction, 0.08 per step).
+ float st=floor(v_mat*12.5+0.5),seed=floor(v_uv.y/4.0),cn=clamp(v_uv.y-seed*4.0,0.0,1.0),al=v_uv.x;
+ float fine=clamp(1.0-(dist-5.0)/20.0,0.0,1.0),mid=clamp(1.0-(dist-12.0)/45.0,0.0,1.0);
+ float warp=sin(al*0.83+seed)*0.055+sin(al*2.9+seed*1.7)*0.018;
+ float g1=sin((cn+warp)*43.0+seed*2.1)*0.6+sin((cn-warp*0.6)*97.0+seed)*0.4;
+ float g2=sin((cn+warp*1.6)*17.0+sin(al*0.31+seed)*1.4);
+ float k=1.0;
+ if(st<0.5)k=1.0+g1*0.012*fine+g2*0.016*mid;
+ else if(st<1.5)k=1.0+g1*0.005*fine+g2*0.007*mid;
+ else if(st<2.5)k=1.0+g1*0.011*fine+g2*0.015*mid;
+ else if(st<3.5){float tone=sin(al*0.47+cn*2.2+seed*3.1)*0.6+sin(al*1.37+seed)*0.4;k=1.0+g1*0.010*fine+g2*0.012*mid+tone*0.024*mid;}
+ else if(st<4.5){k=1.0+g1*0.018*fine+g2*0.026*mid;
+  float cell=floor(al/2.6),hh=hash(vec2(cell,seed));
+  if(hh>0.55){vec2 d=vec2((al-(cell+0.25+0.5*hash(vec2(seed,cell)))*2.6)/0.085,(cn-0.25-0.5*hh)/0.11);k*=1.0-0.11*exp(-dot(d,d))*mid;}}
+ else k=1.0+g2*0.003*mid;
+ // Board edges: a soft, distance-scaled edge line so each board reads as one board at any zoom (the real 3/16 in.
+ // gap is far below a pixel at overview distances, where it alone flickers in and out as an irregular stripe).
+ float e=min(cn,1.0-cn)*0.45,lw=0.006+dist*0.0010;
+ k*=1.0-0.13*(1.0-smoothstep(0.0,lw,e))*abs(n.y);
+ color*=k;
 }else if(v_mat<1.5){vec3 V=normalize(u_eye-v_pos);spec=0.22*pow(max(dot(n,normalize(L+V)),0.0),36.0);
 }else if(v_mat>8.5){vec3 V=normalize(u_eye-v_pos);
  float fres=pow(1.0-max(dot(n,V),0.0),2.0);
@@ -3328,6 +3356,36 @@ const SHADOW_KINDS=/^(post-6x6|landing-post|railing-post|post-cap|top-rail|botto
 function buildShadowGeometry(model,parts){const poly=model.geometry?.poly||[],H=model.intent?.height||0,out=[];
  if(poly.length>=3&&global.AOSGeometry)for(const tri of global.AOSGeometry.triangulate(poly))for(const v of tri)out.push(v[0],H,v[1],0,1,0,0,0,0,0,0,0);
  const rest=buildGeometry(parts.filter(p=>SHADOW_KINDS.test(p.kind)));const all=new Float32Array(out.length+rest.length);all.set(out,0);all.set(rest,out.length);return all;}
+// Owner visual corrections C2: board-local wood coordinates. Every clipped piece of one physical board (field boards
+// are clipped by the outline's triangles, so a board is usually several pieces) shares the board's axis, its across
+// extent and one deterministic seed: grain is continuous across the pieces and the board is one tone end to end.
+// Presentation only (render-time); parts, geometry and quantities are never changed.
+let WOOD_INFO=new Map(),UNDER_DECK=false;
+// C2: in the finished view the tops of the framing members are covered by the decking; with no cast shadows they were lit
+// as if in full sun, so every joist showed as a bright tick through the 3/16 in. board gaps (a brick-like pattern from
+// above). They are drawn as the shaded surfaces they are. The framing-only view is unchanged.
+const shadedTop=(p,ny,c)=>UNDER_DECK&&p.group==='framing'&&ny>.5?c.map(v=>v*.42):c;
+const WOOD_KINDS=/^(field-board|picture-frame|divider-board|landing-board|landing-frame|stair-tread|stair-riser|fascia|landing-fascia|stair-skirt)$/;
+const seedOf=k=>{let h=2166136261;for(const ch of String(k)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;};
+const unit=v=>{const l=Math.hypot(v[0],v[1])||1;return [v[0]/l,v[1]/l];};
+function longestAxis(f){let best=[1,0],bl=-1;for(let i=0;i<f.length;i++){const a=f[i],b=f[(i+1)%f.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l>bl){bl=l;best=[b[0]-a[0],b[1]-a[1]];}}return unit(best);}
+function woodInfo(model,parts){const info=new Map(),g=model&&model.geometry||{},es=g.edges||[],d=unit(g.boardAxis||[1,0]),groups=new Map();
+ for(const p of parts){if(p.mat!=='wood'||!p.footprint||p.footprint.length<3)continue;let axis,k;
+  if(p.kind==='field-board'&&Number.isInteger(p.courseId)){axis=d;k='f'+p.courseId;}
+  else if(p.kind==='picture-frame'&&es[p.frameEdge]){axis=unit(es[p.frameEdge].t);k='p'+p.frameEdge+':'+p.frameCourse;}
+  else if(p.kind==='divider-board'&&p.dividerRow!==undefined){axis=[-d[1],d[0]];k='d'+p.dividerRow+':'+p.dividerBar;}
+  else{axis=longestAxis(p.footprint);k='x'+p.id;}
+  if(!groups.has(k))groups.set(k,{axis,list:[]});groups.get(k).list.push(p);}
+ for(const [k,{axis,list}] of groups){const perp=[-axis[1],axis[0]];let c0=Infinity,c1=-Infinity;
+  const items=list.map(p=>{let a0=Infinity,a1=-Infinity;for(const v of p.footprint){const a=v[0]*axis[0]+v[1]*axis[1],c=v[0]*perp[0]+v[1]*perp[1];a0=Math.min(a0,a);a1=Math.max(a1,a);c0=Math.min(c0,c);c1=Math.max(c1,c);}return {p,a0,a1};}).sort((x,y)=>x.a0-y.a0);
+  // touching pieces (triangle cuts) form one physical board; a real gap (divider, frame) starts a new board
+  let run=0,end=-Infinity;const runs=[];for(const it of items){if(it.a0>end+.01&&end>-Infinity)run++;end=Math.max(end,it.a1);it.run=run;runs[run]=runs[run]||[Infinity,-Infinity];runs[run][0]=Math.min(runs[run][0],it.a0);runs[run][1]=Math.max(runs[run][1],it.a1);}
+  for(const it of items){const sd=seedOf(k+':'+it.run);info.set(it.p,{axis,perp,c0,cw:Math.max(.01,c1-c0),ra:runs[it.run],multi:items.filter(x=>x.run===it.run).length>1,seed:sd%8,h:(sd>>>3)%1000/1000});}}
+ return info;}
+const boxWood=p=>{if(p.mat!=='wood')return null;const sd=seedOf('b'+p.id);return {seed:sd%8,h:(sd>>>3)%1000/1000};};
+// Wood material value: 0 + 0.08 * surface style (see the fragment shader); concept/legacy and framing lumber: 0.
+const woodMat=p=>{const s=global.DeckAppearance&&global.DeckAppearance.style&&WOOD_KINDS.test(p.kind)?global.DeckAppearance.style(p):null;return s?s*.08:0;};
+const partShade=(p,h)=>(global.DeckAppearance&&global.DeckAppearance.shade&&global.DeckAppearance.shade(p,h))||p.color;
 function buildGeometry(parts){
 const out=[];
 const faces=[
@@ -3341,26 +3399,32 @@ const faces=[
 for(let p of parts){
  if(p.profile2d&&p.profile2d.length>=3){
   const geo=global.AOSGeometry,outline=p.profile2d,base=p.profileBase,tt=p.profileTT,nn=p.profileNN;
-  const half=(p.profileThickness||1.5/12)/2,color=rgb(partColor(p)),mat=0;
+  const half=(p.profileThickness||1.5/12)/2,bw=boxWood(p),color=rgb(partShade(p,bw.h)),mat=woodMat(p);
   function pt(v,y,off){const u=p.profileOffset+off;return [base[0]+nn[0]*v+tt[0]*u,y,base[1]+nn[1]*v+tt[1]*u];}
-  function emit(a,n){out.push(a[0],a[1],a[2],...n,...color,a[0],a[2],mat);}
+  // board-local: along the profile's longest edge (the slope of a skirt or stringer), across normalized
+  const pax=longestAxis(outline),ppx=[-pax[1],pax[0]];let pc0=Infinity,pc1=-Infinity;for(const v of outline){const c=v[0]*ppx[0]+v[1]*ppx[1];pc0=Math.min(pc0,c);pc1=Math.max(pc1,c);}
+  let cur=null;
+  function emit(a,n){const v=cur;out.push(a[0],a[1],a[2],...n,...color,v[0]*pax[0]+v[1]*pax[1]+bw.seed*3.1,bw.seed*4+Math.min(1,Math.max(0,(v[0]*ppx[0]+v[1]*ppx[1]-pc0)/Math.max(.01,pc1-pc0))),mat);}
   for(const tri of geo.triangulate(outline)){
-   for(const v of tri)emit(pt(v[0],v[1],half),[tt[0],0,tt[1]]);
-   for(const v of [...tri].reverse())emit(pt(v[0],v[1],-half),[-tt[0],0,-tt[1]]);
+   for(const v of tri){cur=v;emit(pt(v[0],v[1],half),[tt[0],0,tt[1]]);}
+   for(const v of [...tri].reverse()){cur=v;emit(pt(v[0],v[1],-half),[-tt[0],0,-tt[1]]);}
   }
   const cc=geo.area(outline)<0?[...outline].reverse():outline;
   for(let i=0;i<cc.length;i++){
    const a=cc[i],b=cc[(i+1)%cc.length],dv=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dv,dy)||1;
    const norm=[(nn[0]*dy)/length,-dv/length,(nn[1]*dy)/length];
-   for(const q of [pt(a[0],a[1],-half),pt(b[0],b[1],-half),pt(b[0],b[1],half),pt(a[0],a[1],-half),pt(b[0],b[1],half),pt(a[0],a[1],half)])emit(q,norm);
+   for(const [v,off] of [[a,-half],[b,-half],[b,half],[a,-half],[b,half],[a,half]]){cur=v;emit(pt(v[0],v[1],off),norm);}
   }continue;
  }
  if(p.footprint&&p.footprint.length>=3){
   // True cut-end topology: each board and picture-frame member is an extruded contour.
   let outline=p.footprint.slice(),signed=outline.reduce((a,v,i)=>{const n=outline[(i+1)%outline.length];return a+v[0]*n[1]-n[0]*v[1];},0);
   if(signed<0)outline.reverse();
-  const yy0=p.y-p.h/2,yy1=p.y+p.h/2,color=rgb(partColor(p)),mat=matCode(p);
-  function emit(pt,n){out.push(pt[0],pt[1],pt[2],...n,...color,pt[0],pt[2],mat);}
+  const wi=WOOD_INFO.get(p)||(p.mat==='wood'?woodInfo(null,[p]).get(p):null);
+  const yy0=p.y-p.h/2,yy1=p.y+p.h/2,colorS=rgb(wi?partShade(p,wi.h):partColor(p)),color=colorS,mat=wi?woodMat(p):matCode(p);
+  const topColor=shadedTop(p,1,color);
+  function emit(pt,n){const color=n[1]>.5?topColor:colorS;if(wi)out.push(pt[0],pt[1],pt[2],...n,...color,pt[0]*wi.axis[0]+pt[2]*wi.axis[1]+wi.seed*3.1,wi.seed*4+Math.min(1,Math.max(0,(pt[0]*wi.perp[0]+pt[2]*wi.perp[1]-wi.c0)/wi.cw)),mat);
+   else out.push(pt[0],pt[1],pt[2],...n,...color,pt[0],pt[2],mat);}
   // Convex quadrilaterals from the shape-aware board cutter. Top triangles face +Y.
   const N=outline.length;
   for(let i=1;i<N-1;i++){
@@ -3369,6 +3433,11 @@ for(let p of parts){
   }
   for(let i=0;i<N;i++){
    const a=outline[i],b=outline[(i+1)%N],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz)||1,n=[dz/len,0,-dx/len];
+   // C2: a cut between two pieces of the SAME board (outline triangulation) is not a board edge; its two coincident
+   // side walls only drew a faint diagonal line across the deck. Real edges (long sides, ends, gaps) are kept.
+   if(wi&&wi.multi){const al=v=>v[0]*wi.axis[0]+v[1]*wi.axis[1],ac=v=>v[0]*wi.perp[0]+v[1]*wi.perp[1],e=.004,c1=wi.c0+wi.cw;
+    const side=(Math.abs(ac(a)-wi.c0)<e&&Math.abs(ac(b)-wi.c0)<e)||(Math.abs(ac(a)-c1)<e&&Math.abs(ac(b)-c1)<e);
+    if(!side&&Math.min(al(a),al(b))>wi.ra[0]+e&&Math.max(al(a),al(b))<wi.ra[1]-e)continue;}
    // CCW in plan: outside is right of the edge.
    for(let pt of [[a[0],yy0,a[1]],[a[0],yy1,a[1]],[b[0],yy1,b[1]],[a[0],yy0,a[1]],[b[0],yy1,b[1]],[b[0],yy0,b[1]]])emit(pt,n);
   }
@@ -3379,14 +3448,17 @@ for(let p of parts){
  const cosx=Math.cos(p.rx||0),sinx=Math.sin(p.rx||0),cosy=Math.cos(p.yaw||0),siny=Math.sin(p.yaw||0),cosz=Math.cos(p.rz||0),sinz=Math.sin(p.rz||0);
  function rot(t){const xx=t[0]*cosz-t[1]*sinz,yy0=t[0]*sinz+t[1]*cosz;const yy=yy0*cosx-t[2]*sinx,zz=yy0*sinx+t[2]*cosx;return [xx*cosy+zz*siny,yy,-xx*siny+zz*cosy];}
  const transformed=v.map(t=>{let a=rot(t);return [a[0]+p.x,a[1]+p.y,a[2]+p.z];});
- let color=rgb(partColor(p)),mat=matCode(p);
+ const bw=boxWood(p),color=rgb(bw?partShade(p,bw.h):partColor(p)),mat=bw?woodMat(p):matCode(p),longX=p.w>=p.d;
  for(const face of faces){
   const norm=rot(face.n);
   // Keep all object dimensions in ft; per-part UV creates real variation rather than one painted slab.
   for(const vi of face.ii){
    const pt=transformed[vi],local=v[vi];
    let uv=face.coord==='xz'?[local[0]+p.w/2,local[2]+p.d/2]:face.coord==='xy'?[local[0]+p.w/2,local[1]+p.h/2]:[local[2]+p.d/2,local[1]+p.h/2];
-   out.push(...pt,...norm,...color,...uv,mat);
+   // wood: (along the board's long horizontal axis, 4*seed + across 0..1), as for footprint boards
+   if(bw){const lx=local[0]+p.w/2,ly=local[1]+p.h/2,lz=local[2]+p.d/2;
+    uv=face.coord==='xz'?(longX?[lx,lz/p.d]:[lz,lx/p.w]):face.coord==='xy'?[lx,ly/p.h]:[lz,ly/p.h];uv=[uv[0]+bw.seed*3.1,bw.seed*4+uv[1]];}
+   out.push(...pt,...norm,...shadedTop(p,norm[1],color),...uv,mat);
   }
  }
 }
@@ -3519,6 +3591,7 @@ class Renderer3D{
   // out; nothing is recolored. Set only while a customer image is captured.
   if(this.conceptOnly&&!this.showStructure)this.visibleParts=this.visibleParts.filter(p=>!p.structuralFault&&!['framing','foundation','stair-framing'].includes(p.group));
   this.finishSeams=this.showStructure?[]:buildFinishSeams(this.visibleParts);
+  WOOD_INFO=woodInfo(model,this.visibleParts);UNDER_DECK=!this.showStructure;
   if(!this.gl){this.draw();return;}
   const gl=this.gl,bucket={lawn:[],main:[],ground:[],siding:[]};
   for(const p of this.visibleParts)bucket[p.kind==='earth'?'lawn':p.profile2d?'main':progOf(matCode(p))].push(p);
@@ -3720,7 +3793,7 @@ class Renderer3D{
 }
 global.Deck3D=Renderer3D;
 // C7 test hook: the vertex builder, so tests can read where 3D actually puts each member.
-Renderer3D.buildGeometry=buildGeometry;
+Renderer3D.buildGeometry=buildGeometry;Renderer3D.woodInfo=woodInfo;
 })(window);
 
 </script><script>
