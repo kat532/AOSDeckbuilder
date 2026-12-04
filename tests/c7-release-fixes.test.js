@@ -27,12 +27,16 @@ const tmp = path.join(os.tmpdir(), `aos-rf-c3-${process.pid}.html`);
 fs.writeFileSync(tmp, execFileSync('git', ['show', `${C3}:index.html`], { cwd: ROOT }));
 const c3 = loadEngine(tmp).DeckCore; fs.unlinkSync(tmp);
 const plain = (v) => JSON.parse(JSON.stringify(v));
+// Owner visual corrections (4 Dec 2026): the C3 decking-surface overhang and C4 stair-baluster heights are excepted;
+// tests/visual-corrections-c3/c4.test.js check them and tests/baseline/visual-corrections.json pins them.
+const { withoutVisualCorrections: VC, snapshotWithoutVisualCorrections: snapVC } = require('./visual-corrections');
+
 
 test('release fixes change no engine output: every fixture and baseline design equals the approved Gate C3 build', () => {
   const all = { ...fixtures(win), ...Object.fromEntries(Object.entries(designs(win)).map(([k, v]) => [`design:${k}`, v])) };
   assert.ok(Object.keys(all).length > 30);
   for (const [name, raw] of Object.entries(all)) {
-    const a = plain(core.make(core.sanitize(raw))), b = plain(c3.make(c3.sanitize(raw)));
+    const a = VC(plain(core.make(core.sanitize(raw)))), b = VC(plain(c3.make(c3.sanitize(raw))));
     assert.deepEqual(a.parts, b.parts, `${name}: parts (geometry, colors, labels)`);
     assert.deepEqual(a.counts, b.counts, `${name}: counts`); assert.deepEqual(a.alerts, b.alerts, `${name}: alerts`);
     assert.deepEqual(a.stats, b.stats, `${name}: stats`); assert.deepEqual(a.geometry, b.geometry, `${name}: geometry`);
@@ -96,7 +100,7 @@ test('B3: the cut-corner golden is the owner-approved re-record (12 Nov 2026) of
   const g = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'golden', 'cut-corner.json'), 'utf8'));
   const old = JSON.parse(execFileSync('git', ['show', `${C3}:tests/golden/cut-corner.json`], { cwd: ROOT }).toString());
   assert.deepEqual(g.input, old.input, 'golden input unchanged'); assert.deepEqual(g.intent, old.intent, 'golden intent unchanged');
-  assert.deepEqual(g.model, snapshot(win, fixtures(win)['cut-corner']), 'golden model = current engine output');
+  assert.deepEqual(snapVC(g.model), snapVC(snapshot(win, fixtures(win)['cut-corner'])), 'golden model = current engine output (owner visual corrections excepted)');
   // The proposal still attributes every difference from the V5.1 golden to an approved build.
   execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'propose-cut-corner-golden.js')], { cwd: ROOT, stdio: 'pipe' });
   const p = JSON.parse(fs.readFileSync(path.join(ROOT, 'test-results', 'cut-corner-golden-proposal.json'), 'utf8'));

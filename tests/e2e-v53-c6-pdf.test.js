@@ -19,7 +19,9 @@ const { savedWithoutGateC } = require('./c7-gate-c');
 // (pdfWithReleaseLabels). Every other text, image and check must still be identical.
 const { throughPdfCheck, pdfWithReleaseLabels } = require('./c7-release');
 const C7W = require('./engine').loadEngine(), c7decide = (design) => C7W.DeckCore.make(C7W.DeckCore.sanitize(design));
-const railless = (k, v) => k === 'componentModel' ? withoutRailInset({ parts: v }).parts : k === 'counts' ? withoutRailInset({ counts: v }).counts : withoutRailInset({ alerts: v }).alerts;
+// Owner visual corrections (4 Dec 2026): C3 decking-surface and C4 stair-baluster outputs excepted (tests/visual-corrections.js).
+const { withoutVisualCorrections: VC } = require('./visual-corrections');
+const railless = (k, v) => k === 'componentModel' ? VC({ parts: withoutRailInset({ parts: v }).parts }).parts : k === 'counts' ? VC({ counts: withoutRailInset({ counts: v }).counts }).counts : withoutRailInset({ alerts: v }).alerts;
 const h = H.harness(test);
 const C5_HTML = path.join(os.tmpdir(), `aos-c6-c5-${process.pid}.html`), C5_APP = pathToFileURL(C5_HTML).href;
 test.before(() => fs.writeFileSync(C5_HTML, execFileSync('git', ['show', 'checkpoint/v5.3-c5:index.html'], { cwd: ROOT })));

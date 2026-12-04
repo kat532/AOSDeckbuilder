@@ -30,6 +30,13 @@ const base = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'baseline', 'en
 const noRail = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'baseline', 'engine-d404af5-norail.json'), 'utf8'));
 const railPins = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'baseline', 'rail-inset-r1.json'), 'utf8')).designs;
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
+// Owner visual corrections (4 Dec 2026): the C3 decking surface (1.5 in. overhang) and C4 stair baluster heights are the
+// owner-requested engine changes. The d404af5 record above necessarily covers the old decking surface, so every design is
+// compared with those outputs removed against hashes computed from the d404af5 build itself
+// (scripts/record-visual-corrections.js), and the new outputs are pinned (tests/baseline/visual-corrections.json).
+const { withoutVisualCorrections: VC } = require('./visual-corrections');
+const VCREC = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'baseline', 'visual-corrections.json'), 'utf8'));
+const { vcRecord } = require('../scripts/record-visual-corrections');
 
 test('V5.3 guard: complete engine output of all 35 baseline designs matches the d404af5 record', () => {
   const all = designs(win);
@@ -41,7 +48,8 @@ test('V5.3 guard: complete engine output of all 35 baseline designs matches the 
     // d404af5 test below (its recorded hash necessarily covers the old framing); every other design must
     // still hash identically once the new framing count categories are removed.
     if (m.framing && m.framing.changedFromR1) c7HashExcepted.add(name);
-    else assert.equal(sha(canon(withoutGateC(withoutC7(withoutRailInset(m))))), noRail.designs[name].sha256, `${name}: parts, geometry, framing, materials and alerts unchanged (railing excepted)`);
+    else assert.equal(sha(canon(VC(withoutGateC(withoutC7(withoutRailInset(m)))))), VCREC.d404af5[name], `${name}: parts, geometry, framing, materials and alerts unchanged (railing and owner visual corrections excepted)`);
+    assert.deepEqual(vcRecord(m), VCREC.pins[name], `${name}: owner visual corrections C3/C4 outputs as recorded`);
     const pin = railPins[name];
     // Gate C: the R1 record's railing hash covers the balusters and bottom rails Gate C re-spaced and lowered, so
     // posts, post caps and top rails are compared part by part with the R1 build itself, and the R1 quantities
@@ -61,7 +69,7 @@ test('V5.3 guard: same engine output as the d404af5 build itself (direct compari
   const old = loadEngine(tmp), cur = loadEngine(); fs.unlinkSync(tmp);
   for (const [name, raw] of Object.entries(designs(cur))) {
     const am = cur.DeckCore.make(cur.DeckCore.sanitize(raw)), a = JSON.parse(canon(am)), b = JSON.parse(canon(old.DeckCore.make(old.DeckCore.sanitize(raw))));
-    assert.deepEqual(withoutGateC(withoutC7(withoutRailInset(a), am)), withoutGateC(withoutC7(withoutRailInset(b), am)), name); // R1 rail inset: railing excepted; C7: framing of reframed designs excepted
+    assert.deepEqual(VC(withoutGateC(withoutC7(withoutRailInset(a), am))), VC(withoutGateC(withoutC7(withoutRailInset(b), am))), name); // R1 rail inset: railing excepted; C7: framing of reframed designs excepted
   }
 });
 

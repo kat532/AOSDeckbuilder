@@ -12,6 +12,9 @@ const { snapshotWithoutRail, snapshotRail } = require('./rail-inset');
 const { snapshotWithoutC7 } = require('./c7-framing');
 // V5.3 C7 Gate C (stairs and railings): the Gate C outputs are excepted the same way; tests/stairs-rails-c7c.test.js checks them.
 const { snapshotWithoutGateC, railRecordWithoutGateC } = require('./c7-gate-c');
+// Owner visual corrections (4 Dec 2026): the C3 decking-surface overhang and C4 stair-baluster heights are excepted;
+// tests/visual-corrections-c3/c4.test.js check them and tests/baseline/visual-corrections.json pins them.
+const { withoutVisualCorrections: VC, snapshotWithoutVisualCorrections: snapVC } = require('./visual-corrections');
 const RAIL_PINS = JSON.parse(fs.readFileSync(path.join(__dirname, 'baseline', 'rail-inset-r1.json'), 'utf8')).snapshots;
 
 const win = loadEngine();
@@ -46,7 +49,7 @@ for (const [name, raw] of Object.entries(FIX)) {
     // V5.3 C7 framing (owner, 11 Nov 2026): framing outputs of the designs C7 reframes, and the new framing
     // count categories, are excepted here and checked by tests/framing-c7.test.js; everything else exact.
     const snap = snapshot(win, raw), c7 = win.DeckCore.make(raw);
-    assert.deepEqual(snapshotWithoutGateC(snapshotWithoutC7(snapshotWithoutRail(snap), c7)), snapshotWithoutGateC(snapshotWithoutC7(snapshotWithoutRail(golden.model), c7)));
+    assert.deepEqual(snapVC(snapshotWithoutGateC(snapshotWithoutC7(snapshotWithoutRail(snap), c7))), snapVC(snapshotWithoutGateC(snapshotWithoutC7(snapshotWithoutRail(golden.model), c7))));
     assert.deepEqual(railRecordWithoutGateC(snapshotRail(snap)), railRecordWithoutGateC(RAIL_PINS[name]), `${name}: railing outputs (R1 rail inset record; Gate C balusters excepted)`);
   });
 

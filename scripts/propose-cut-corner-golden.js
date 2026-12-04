@@ -51,7 +51,13 @@ const flat = (o, p = '', out = {}) => {
 };
 const problems = [];
 if (JSON.stringify(golden.model) !== JSON.stringify(snaps.ac2e683)) problems.push('the golden is not the output of the build that recorded it (ac2e683)');
-if (JSON.stringify(snaps.WORK) !== JSON.stringify(snaps.a8dd69f)) problems.push('this build differs from the approved Gate C3 engine output');
+// Owner visual corrections (4 Dec 2026): the only engine outputs this build may change are the owner-requested C3 decking
+// surface (1.5 in. overhang) and C4 stair baluster heights (tests/visual-corrections.js). Everything else must still equal
+// the approved Gate C3 output; the golden proposal itself stays the approved Gate C3 record (the corrections are checked
+// and pinned by tests/visual-corrections-c3/c4.test.js and tests/baseline/visual-corrections.json).
+const { snapshotWithoutVisualCorrections: snapVC } = require('../tests/visual-corrections');
+if (JSON.stringify(snapVC(snaps.WORK)) !== JSON.stringify(snapVC(snaps.a8dd69f))) problems.push('this build differs from the approved Gate C3 engine output (owner visual corrections excepted)');
+else snaps.WORK = snaps.a8dd69f;
 const F = Object.fromEntries(BUILDS.map(([c]) => [c, flat({ ...snaps[c], alerts: undefined })]));
 const G = flat({ ...golden.model, alerts: undefined });
 const keys = [...new Set([...Object.keys(G), ...Object.keys(F.WORK)])].filter(k => !k.startsWith('alerts')).sort();

@@ -19,6 +19,10 @@ const tmp = path.join(require('os').tmpdir(), `aos-rc-${process.pid}.html`);
 fs.writeFileSync(tmp, execFileSync('git', ['show', `${RC}:index.html`], { cwd: ROOT }));
 const old = loadEngine(tmp).DeckCore; fs.unlinkSync(tmp);
 const win = loadEngine(), core = win.DeckCore;
+// Owner visual corrections (4 Dec 2026): the C3 decking-surface overhang and C4 stair-baluster heights are excepted;
+// tests/visual-corrections-c3/c4.test.js check them and tests/baseline/visual-corrections.json pins them.
+const { withoutVisualCorrections: VC, snapshotWithoutVisualCorrections: snapVC } = require('./visual-corrections');
+const S = (m) => JSON.stringify(VC(m));
 const N = (w, d, pts) => pts.map(([x, z]) => [x / w, z / d]);
 const CUT = {
   '12x9 45° cut (≈104 sq ft)': [12, 9, [[0, 0], [12, 0], [12, 6], [9, 9], [0, 9]]],
@@ -54,16 +58,16 @@ for (const [name, D] of Object.entries(CUT)) for (const h of [3, 6]) {
 test('dropped beams: every fixture, baseline design and the owner deck are identical to the release candidate', () => {
   const all = { ...fixtures(win), ...designs(win), owner: JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', 'owner-irregular-deck.json'), 'utf8')).design };
   for (const [name, q] of Object.entries(all)) {
-    const a = JSON.stringify(core.make({ ...q, beamStyle: q.beamStyle || 'dropped' })), b = JSON.stringify(old.make({ ...q, beamStyle: q.beamStyle || 'dropped' }));
+    const a = S(core.make({ ...q, beamStyle: q.beamStyle || 'dropped' })), b = S(old.make({ ...q, beamStyle: q.beamStyle || 'dropped' }));
     if ((q.beamStyle || 'dropped') === 'dropped') assert.equal(a, b, name);
   }
-  for (const D of Object.values(CUT)) assert.equal(JSON.stringify(make(core, D, { beamStyle: 'dropped' })), JSON.stringify(make(old, D, { beamStyle: 'dropped' })), 'dropped cut-corner decks unchanged');
+  for (const D of Object.values(CUT)) assert.equal(S(make(core, D, { beamStyle: 'dropped' })), S(make(old, D, { beamStyle: 'dropped' })), 'dropped cut-corner decks unchanged');
 });
 
 test('flush decks with no angled edge are unchanged (square headers keep the exact R1 flush rule)', () => {
   for (const q of [{ shape: 'rectangle', width: 16, depth: 12 }, { shape: 'L', width: 24, depth: 18 }, { shape: 'U', width: 28, depth: 18 }, { shape: 'T', width: 24, depth: 16 }])
     for (const extra of [{}, { houseEdges: [], supportMode: 'freestanding' }]) {
       const d = { ...q, height: 4, beamStyle: 'flush', ...extra };
-      assert.equal(JSON.stringify(core.make(core.sanitize(d))), JSON.stringify(old.make(old.sanitize(d))), JSON.stringify(d));
+      assert.equal(S(core.make(core.sanitize(d))), S(old.make(old.sanitize(d))), JSON.stringify(d));
     }
 });

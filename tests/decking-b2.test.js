@@ -89,7 +89,9 @@ test('B2-3 picture frames are fitted on 45° and 22.5° corners: boards one boar
     assert.equal(qy.dbl, 0, `${name} bc${bc} ${dl}: overlap`); assert.equal(qy.hole, 0, `${name} bc${bc} ${dl}: hole`);
     // Every frame board fragment lies within its course band measured from its own edge.
     for (const f of frames) { const e = es[f.frameEdge], k = f.frameCourse - 1;
-      for (const v of f.footprint) { const inward = (v[0] - e.a[0]) * -e.n[0] + (v[1] - e.a[1]) * -e.n[1];
+      // Owner visual corrections C3: courses are measured from the finished edge, 1.5 in. past the rim face on exposed edges.
+      const outset = m.intent.houseEdges.includes(e.i) ? 0 : core.FRAME_OVERHANG_IN / 12 - core.RIM_FACE_INSET;
+      for (const v of f.footprint) { const inward = (v[0] - e.a[0]) * -e.n[0] + (v[1] - e.a[1]) * -e.n[1] + outset;
         assert.ok(inward >= k * PITCH - 1e-6 && inward <= k * PITCH + BW + 1e-6, `${name}: course ${k + 1} board within its band (${inward.toFixed(3)})`); } }
   }
 });

@@ -1646,6 +1646,12 @@ root.AOSGeometry={area,triangulate,halfplane,strip,subtractConvex,subtractMany,s
 (function(global){
 'use strict';
 const SCHEMA_VERSION=6,RAIL_PRODUCTS=['Westbury Tuscany','No rail product selected'];const BW=5.36/12,GAP=3/16/12,PITCH=BW+GAP,FT=1/12;
+// Owner visual corrections C3 (4 Dec 2026): the finished decking edge (picture frame, or field boards on an edge with no
+// frame) overhangs the OUTSIDE FACE OF THE STRUCTURAL FRAMING (rim) by FRAME_OVERHANG_IN on every exposed edge; the
+// fascia mounts on that framing face, below the decking, tucked under the overhang. The rim face sits RIM_FACE_INSET
+// inside the drawn outline (unchanged since V4), so the finished edge is FRAME_OVERHANG_IN/12 - RIM_FACE_INSET outside
+// the drawn outline. Footprint, rim, joists, beams, posts and stairs do not move. One constant, ready to be configurable.
+const FRAME_OVERHANG_IN=1.5,RIM_FACE_INSET=.035,FASCIA_T=.09,FASCIA_H=.7;
 const PALETTES={'Brown Oak':'#86674c','Rustic Elm':'#73533f','Sandy Birch':'#bfab8a','Silver Maple':'#aaa9a0','Stone Ash':'#777977'};
 // R1 rail inset (owner, 11 Nov 2026): railing post outside faces 1½ in. inside finished outside edges.
 const RAIL_FACE_INSET=1.5/12,RAIL_POST=.21,RAIL_LINE=RAIL_FACE_INSET+RAIL_POST/2;
@@ -2332,7 +2338,12 @@ function make(raw){if(!raw)return {intent:null,parts:[],counts:{},alerts:[],stat
  // V4.7: exact polygon-strip clipping, including concave/recessed outlines.
  // Inset offset polygons can fold at inside corners. Never use a folded inset
  // as the finished-surface clipping polygon or let a board disappear.
- const triangles=geo.triangulate(poly);
+ // C3: the finished-surface outline: exposed edges pushed out to the 1.5 in. overhang past the rim face; house edges stay.
+ const finishOut=es.map(e=>q.houseEdges.includes(e.i)?0:FRAME_OVERHANG_IN/12-RIM_FACE_INSET);
+ const fpTry=offsetPolygon(poly,finishOut.map(v=>-v));
+ const fp=geo.simple(fpTry)&&geo.triangulate(fpTry).length===fpTry.length-2?fpTry:poly,fpEs=edges(fp);
+ if(fp===poly&&finishOut.some(Boolean))alerts.push({level:'review',message:'Picture-frame overhang could not be applied to this outline; the decking is drawn to the outline. Review the edge detail.'});
+ const triangles=geo.triangulate(fp);
  if(triangles.length!==poly.length-2)alerts.push({level:'warning',message:'Deck footprint cannot be triangulated: correct the custom outline before presentation.'});
  const occupancy=[],dividerOccupancy=[];
  const convex=(p)=>{if(!p||p.length<3)return false;let sign=0;for(let i=0;i<p.length;i++){let a=p[i],b=p[(i+1)%p.length],c=p[(i+2)%p.length],z=(b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]);if(Math.abs(z)<1e-7)continue;if(sign&&z*sign<0)return false;sign=z;}return true;};
@@ -2351,14 +2362,15 @@ function make(raw){if(!raw)return {intent:null,parts:[],counts:{},alerts:[],stat
  // edge relief), and each board is kept whole (its quad) for the field-gap and material takeoff.
  const frameBoards=[];
  for(let layer=0;layer<q.borderCount;layer++){
-  const a=offsetPolygon(poly,es.map(e=>unframed(e.i)?0:layer*PITCH+(layer?0:.008)));
-  const b=offsetPolygon(poly,es.map(e=>unframed(e.i)?0:layer*PITCH+BW));
+  // C3: exposed edges start exactly at the finished (overhang) edge; a framed house wall keeps its small edge relief.
+  const a=offsetPolygon(fp,es.map(e=>unframed(e.i)?0:layer*PITCH+(layer||finishOut[e.i]?0:.008)));
+  const b=offsetPolygon(fp,es.map(e=>unframed(e.i)?0:layer*PITCH+BW));
   for(let e of es){if(unframed(e.i))continue;const j=(e.i+1)%es.length;
    let quad=[a[e.i],a[j],b[j],b[e.i]];
    if(!geo.simple(quad)||!convex(quad)){
     // Fallback at a concave return: a rectangular board-width strip along
     // the actual edge, clipped to the true footprint triangle-by-triangle.
-    const n=e.n;quad=[e.a,e.b,[e.b[0]-n[0]*BW,e.b[1]-n[1]*BW],[e.a[0]-n[0]*BW,e.a[1]-n[1]*BW]];
+    const n=e.n,f=fpEs[e.i];quad=[f.a,f.b,[f.b[0]-n[0]*BW,f.b[1]-n[1]*BW],[f.a[0]-n[0]*BW,f.a[1]-n[1]*BW]];
    }
    const before=parts.length;
    addPhysical('picture-frame',quad,dk('frame'),'individual border board; miter/fastener review',occupancy);
@@ -2405,12 +2417,12 @@ function make(raw){if(!raw)return {intent:null,parts:[],counts:{},alerts:[],stat
  }
  // Use the whole true footprint: border/dividers are removed by boolean
  // polygon subtraction, never by trusting an invalid inward offset.
- const fullUV=poly.map(p=>dot(p,n));
+ const fullUV=fp.map(p=>dot(p,n));
  const boardRows=makeBoardRows(Math.min(...fullUV),Math.max(...fullUV));
  // One manufacturing board can be triangulated into many convex render parts.
  // Count the estimated physical courses/segments separately from mesh pieces.
  let estimatedPhysicalBoards=0;
- for(const row of boardRows)for(const [a,b] of lineIntervals(poly,d,row.v)){
+ for(const row of boardRows)for(const [a,b] of lineIntervals(fp,d,row.v)){
    if(b-a<.15)continue;estimatedPhysicalBoards++;
    estimatedPhysicalBoards+=dividerCuts.filter(u=>u>a+.12&&u<b-.12).length;
  }
@@ -2418,7 +2430,7 @@ function make(raw){if(!raw)return {intent:null,parts:[],counts:{},alerts:[],stat
  // divider board, the same gap as between field courses. Each whole frame board and divider bar
  // is grown outward by the gap and subtracted (previously a small radial relief left field boards
  // almost touching the frame).
- const vSpan=poly.map(p=>dot(p,n)),vLo=Math.min(...vSpan)-1,vHi=Math.max(...vSpan)+1;
+ const vSpan=fp.map(p=>dot(p,n)),vLo=Math.min(...vSpan)-1,vHi=Math.max(...vSpan)+1;
  const gapExclusions=[...frameGrown,
    ...dividerCuts.map(uu=>[fromUV(d,uu-BW/2-GAP,vLo),fromUV(d,uu+BW/2+GAP,vLo),fromUV(d,uu+BW/2+GAP,vHi),fromUV(d,uu-BW/2-GAP,vHi)])];
  let fieldPieces=0;
@@ -2455,7 +2467,7 @@ function make(raw){if(!raw)return {intent:null,parts:[],counts:{},alerts:[],stat
  // Perimeter/rim joists terminate flush under decking, avoiding house-ledger edges.
  for(let e of es){if(ledgerEdges.some(l=>l.i===e.i))continue;
    const v=[e.mid[0]-e.n[0]*.09,e.mid[1]-e.n[1]*.09];
-   const a=[e.a[0]-e.n[0]*.035+e.t[0]*.045,e.a[1]-e.n[1]*.035+e.t[1]*.045],b=[e.b[0]-e.n[0]*.035-e.t[0]*.045,e.b[1]-e.n[1]*.035-e.t[1]*.045],c=[b[0]-e.n[0]*.12,b[1]-e.n[1]*.12],d=[a[0]-e.n[0]*.12,a[1]-e.n[1]*.12];
+   const a=[e.a[0]-e.n[0]*RIM_FACE_INSET+e.t[0]*.045,e.a[1]-e.n[1]*RIM_FACE_INSET+e.t[1]*.045],b=[e.b[0]-e.n[0]*RIM_FACE_INSET-e.t[0]*.045,e.b[1]-e.n[1]*RIM_FACE_INSET-e.t[1]*.045],c=[b[0]-e.n[0]*.12,b[1]-e.n[1]*.12],d=[a[0]-e.n[0]*.12,a[1]-e.n[1]*.12];
    addContour('rim-joist','framing',[a,b,c,d],joistY,joistDepth,'#a78055',{connect:'rim'});
  }
  // Post layout uses the stress-test's independent beam-end cantilever
@@ -2665,8 +2677,22 @@ function make(raw){if(!raw)return {intent:null,parts:[],counts:{},alerts:[],stat
  if(transverseDividerReview)alerts.push({level:'warning',message:'Divider crosses main joists: a full continuous 2x6 plus new parallel joists would collide with the framing. Segmented support is provisional; header/trimmer reframe is required before construction.'});
  if(q.borderCount===2)alerts.push({level:'review',message:'Double picture-frame corners and doubled support joists require manufacturer-specific blocking/fastener review.'});
  // Fascia segments follow the actual exposed polygon edges.
- for(let e of es){if(q.houseEdges.includes(e.i))continue;const v=[e.mid[0]+e.n[0]*.035,e.mid[1]+e.n[1]*.035];
-   add('fascia','finish',v[0],H-.39,v[1],e.len,.7,.09,dk('fascia'),{yaw:-Math.atan2(e.t[1],e.t[0]),connect:`fascia-${e.i}`});}
+ // C3: each fascia board's back is on the outside face of the framing (rim) and its top is just under the decking, so it
+ // is tucked under the 1.5 in. overhang and never projects past the finished edge. Corners are mitered (the inner and
+ // outer faces meet on the corner bisector; at a house wall the fascia ends on the wall line). Where a staircase leaves
+ // the edge, its top riser is the finished face and the fascia stops square at the stair's sides.
+ {const fIn=offsetPolygon(poly,es.map(e=>q.houseEdges.includes(e.i)?0:RIM_FACE_INSET)),fOut=offsetPolygon(poly,es.map(e=>q.houseEdges.includes(e.i)?0:RIM_FACE_INSET-FASCIA_T));
+  const fTop=H-FT-.002;
+  for(let e of es){if(q.houseEdges.includes(e.i))continue;const j=(e.i+1)%es.length;
+   let quad=[fIn[e.i],fIn[j],fOut[j],fOut[e.i]];
+   if(!geo.simple(quad)||!convex(quad))quad=[[e.a[0]-e.n[0]*RIM_FACE_INSET,e.a[1]-e.n[1]*RIM_FACE_INSET],[e.b[0]-e.n[0]*RIM_FACE_INSET,e.b[1]-e.n[1]*RIM_FACE_INSET],[e.b[0]+e.n[0]*(FASCIA_T-RIM_FACE_INSET),e.b[1]+e.n[1]*(FASCIA_T-RIM_FACE_INSET)],[e.a[0]+e.n[0]*(FASCIA_T-RIM_FACE_INSET),e.a[1]+e.n[1]*(FASCIA_T-RIM_FACE_INSET)]];
+   const base=dot(e.t,e.mid),qs=quad.map(pt=>dot(pt,e.t)-base),lo=Math.min(...qs)-1,hi=Math.max(...qs)+1;
+   const cuts=q.staircases.filter(st=>st.edge===e.i).map(st=>[st.offset-st.width/2,st.offset+st.width/2]).sort((x,y)=>x[0]-y[0]);
+   const spans=[];let at=lo;for(const [c0,c1] of cuts){if(c0>at)spans.push([at,c0]);at=Math.max(at,c1);}if(at<hi)spans.push([at,hi]);
+   for(const [s0,s1] of spans){const piece=geo.strip(quad,e.t,base+s0,base+s1);
+    if(piece.length<3||Math.abs(geo.area(piece))<.002)continue;
+    addContour('fascia','finish',piece,fTop-FASCIA_H/2,FASCIA_H,dk('fascia'),{connect:`fascia-${e.i}`,label:'fascia on the rim face, tucked under the 1.5 in. decking overhang'});}
+  }}
  // V5: every staircase builds its own treads, risers, stringers and skirts.
  // V5.2 A3: flight() is the original single-flight builder, parameterized by the flight's top and
  // bottom elevations and where it starts along the stair (v0). A staircase without a landing calls
@@ -3208,7 +3234,7 @@ function make(raw){if(!raw)return {intent:null,parts:[],counts:{},alerts:[],stat
    r1:framingAssessment.r1?{unsupportedJoists:framingAssessment.r1.unsupportedJoists,unsupportedRims:framingAssessment.r1.unsupportedRims,outsideBeams:framingAssessment.r1.outsideBeams,outsidePosts:framingAssessment.r1.outsidePosts,posts:framingAssessment.r1.posts}:null}:null;
  return {intent:q,parts,counts,alerts,stats,materials,framing,geometry:{deckLineResolved,dividerAdjust,openings:openingModels,surfaces:surfaceModels,house:{siding,color:houseColor,colorName:q.houseColor||DEFAULT_HOUSE_COLOR},poly,edges:es,inside,beams,joists:joistSegs,boardAxis:d,dividerRows,dividerFractions,dividerSpanFt:umax-umin,dividerStart:umin,joistAxis:joistD,stair:firstStair,stairs:stairModels}};
 }
-global.DeckCore={openingRange,wallEnds,houseNeighbours,WALL_FRONT,WALL_BACK,SIDING_STYLES,HOUSE_COLORS,DEFAULT_SIDING,DEFAULT_HOUSE_COLOR,SURFACE_TYPES,MAX_SURFACES,SURFACE_TOP,SURFACE_THICK,surfaceCorners,surfaceProblem,quadsOverlap,houseZones,OPENING_TYPES,OPENING_END_CLEAR,OPENING_GAP,OPENING_MAX_TOP,MAX_OPENINGS,openingProblem,openingTop,openingBottom,stairPlan,LANDING_MIN_HEIGHT,LANDING_TURNS,LANDING_DECK_LINES,MAX_TURN_WIDTH,turnSign,stairFootprints,stairHitsDeck,SCHEMA_VERSION,RAIL_PRODUCTS,railFinish,derivePerimeter,migrate,baseIntent,sanitize,make,stairOverlap,resolveDividerFractions,MAX_DIVIDER_ROWS,MAX_FIELD_SECTION_FT,MIN_DIVIDER_SPACING_FT,PALETTES,RAILS,SHAPES,BW,GAP,PITCH,polygon,edges,validPolygon,lineIntervals,offsetPolygon};
+global.DeckCore={FRAME_OVERHANG_IN,RIM_FACE_INSET,FASCIA_T,openingRange,wallEnds,houseNeighbours,WALL_FRONT,WALL_BACK,SIDING_STYLES,HOUSE_COLORS,DEFAULT_SIDING,DEFAULT_HOUSE_COLOR,SURFACE_TYPES,MAX_SURFACES,SURFACE_TOP,SURFACE_THICK,surfaceCorners,surfaceProblem,quadsOverlap,houseZones,OPENING_TYPES,OPENING_END_CLEAR,OPENING_GAP,OPENING_MAX_TOP,MAX_OPENINGS,openingProblem,openingTop,openingBottom,stairPlan,LANDING_MIN_HEIGHT,LANDING_TURNS,LANDING_DECK_LINES,MAX_TURN_WIDTH,turnSign,stairFootprints,stairHitsDeck,SCHEMA_VERSION,RAIL_PRODUCTS,railFinish,derivePerimeter,migrate,baseIntent,sanitize,make,stairOverlap,resolveDividerFractions,MAX_DIVIDER_ROWS,MAX_FIELD_SECTION_FT,MIN_DIVIDER_SPACING_FT,PALETTES,RAILS,SHAPES,BW,GAP,PITCH,polygon,edges,validPolygon,lineIntervals,offsetPolygon};
 })(window);
 
 </script><script>

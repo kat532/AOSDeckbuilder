@@ -20,7 +20,9 @@ const { savedWithoutC7 } = require('./c7-framing');
 // V5.3 C7 Gate C: the Gate C stair members, counts and alerts are excepted too (tests/c7-gate-c.js).
 const { savedWithoutGateC } = require('./c7-gate-c');
 const C7W = require('./engine').loadEngine(), c7decide = (design) => C7W.DeckCore.make(C7W.DeckCore.sanitize(design));
-const railless = (k, v) => k === 'componentModel' ? withoutRailInset({ parts: v }).parts : k === 'counts' ? withoutRailInset({ counts: v }).counts : k === 'alerts' ? withoutRailInset({ alerts: v }).alerts : v;
+// Owner visual corrections (4 Dec 2026): C3 decking-surface and C4 stair-baluster outputs excepted (tests/visual-corrections.js).
+const { withoutVisualCorrections: VC } = require('./visual-corrections');
+const railless = (k, v) => k === 'componentModel' ? VC({ parts: withoutRailInset({ parts: v }).parts }).parts : k === 'counts' ? VC({ counts: withoutRailInset({ counts: v }).counts }).counts : k === 'alerts' ? withoutRailInset({ alerts: v }).alerts : v;
 
 const ROOT = path.join(__dirname, '..');
 const APP = pathToFileURL(path.join(ROOT, 'index.html')).href;

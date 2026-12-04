@@ -14,6 +14,9 @@ const { loadEngine, ROOT } = require('./engine');
 const { fixtures } = require('./fixtures');
 const { designs } = require('./baseline/designs');
 const { RAIL_LINE, isRail, withoutRailInset } = require('./rail-inset');
+// Owner visual corrections (4 Dec 2026): C3 decking-surface and C4 stair-baluster outputs excepted (tests/visual-corrections.js).
+const { withoutVisualCorrections: VC } = require('./visual-corrections');
+
 
 const tmp = path.join(os.tmpdir(), `aos-r1f2-${process.pid}.html`);
 fs.writeFileSync(tmp, execFileSync('git', ['show', 'checkpoint/v5.3-c6-owner-r1-final2:index.html'], { cwd: ROOT }));
@@ -111,7 +114,7 @@ test('R1 rail: 3′ and 4′ stairs — posts 1½ in. inside both stair edges, s
     // Stair width, position, stringers and treads unchanged from R1 final 2.
     const before = build({ ...R, staircases: [S({ width: W, offset, rails })] }, prev.DeckCore);
     assert.deepEqual(m.intent.staircases, before.intent.staircases, `${name}: stored stair unchanged`);
-    assert.deepEqual(withoutRailInset(m).parts, withoutRailInset(before).parts, `${name}: everything but the railing unchanged`);
+    assert.deepEqual(VC(withoutRailInset(m)).parts, VC(withoutRailInset(before)).parts, `${name}: everything but the railing (and the owner visual corrections) unchanged`);
   }
 });
 
