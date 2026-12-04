@@ -100,13 +100,14 @@ test('selections survive moving between steps', async () => {
   const { ctx, page } = await openApp();
   await chooseShape(page, 'rectangle');
   for (let i = 0; i < 5; i++) await page.locator('#nextBtn').click(); // Decking Selection
-  // C7 release fixes B1: the Silver Maple swatch is shown (and named for assistive tech) as the concept color Silver Gray.
-  await page.getByRole('button', { name: 'Silver Gray' }).first().click();
+  // Owner visual corrections C1 (4 Dec 2026): decking is chosen as manufacturer → collection → color (no concept swatches).
+  for (const sel of ['[data-catalog-brand="timbertech"]', '[data-catalog-line="timbertech-terrain"]', '[data-catalog-color="timbertech-terrain--silver-maple"]']) { await page.locator(`#stepContent ${sel}`).click(); await page.waitForTimeout(150); }
   for (let i = 0; i < 5; i++) await page.locator('#backBtn').click();
   for (let i = 0; i < 5; i++) await page.locator('#nextBtn').click();
-  const cls = (v) => page.evaluate((val) => document.querySelector(`[data-value="${val}"]`)?.className || '', v);
-  assert.match(await cls('Silver Maple'), /\bselected\b/);
-  assert.doesNotMatch(await cls('Brown Oak'), /\bselected\b/);
+  const cls = (v) => page.evaluate((val) => document.querySelector(`[data-catalog-color="${val}"]`)?.className || '', v);
+  assert.match(await cls('timbertech-terrain--silver-maple'), /\bselected\b/);
+  assert.doesNotMatch(await cls('timbertech-terrain--brown-oak'), /\bselected\b/);
+  assert.equal((await page.evaluate(() => window.AOSDeckStudioTest.intent())).catalogDecking.colorId, 'timbertech-terrain--silver-maple');
   await ctx.close();
 });
 
