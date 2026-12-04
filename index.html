@@ -3419,6 +3419,24 @@ const boxWood=p=>{if(p.mat!=='wood')return null;const sd=seedOf('b'+p.id);return
 // Wood material value: 0 + 0.08 * surface style (see the fragment shader); concept/legacy and framing lumber: 0.
 const woodMat=p=>{const s=global.DeckAppearance&&global.DeckAppearance.style&&WOOD_KINDS.test(p.kind)?global.DeckAppearance.style(p):null;return s?s*.08:0;};
 const partShade=(p,h)=>(global.DeckAppearance&&global.DeckAppearance.shade&&global.DeckAppearance.shade(p,h))||p.color;
+// Owner visual corrections C5 (4 Dec 2026): concrete pier footings are drawn as ROUND piers (formed-tube look), using the
+// footing's own model size as the diameter and its own top/bottom elevations; posts that bear on a footing get a small
+// galvanized post base in the 0.03 ft between the footing top and the post bottom. Presentation only: the footing and
+// post parts (count, size, depth, position, quantities) are unchanged.
+const FOOTING_KINDS=/^(footing-concept|stair-support-footing|landing-footing)$/,POST_ON_FOOTING=/^(post-6x6|landing-post|stair-support-post)$/;
+const PIER_SEGMENTS=28,POST_BASE_COLOR='#a4a9ac';
+function pierGeometry(p,out){const r=Math.min(p.w,p.d)/2,y0=p.y-p.h/2,y1=p.y+p.h/2,color=rgb(partColor(p)),mat=matCode(p),N=PIER_SEGMENTS;
+ const P=k=>{const a=2*Math.PI*k/N;return [Math.cos(a),Math.sin(a)];};
+ for(let k=0;k<N;k++){const a=P(k),b=P(k+1),am=P(k+.5);
+  // side (smooth normals), uv along the circumference and up
+  for(const [c,y,u,v] of [[a,y0,k,0],[b,y1,k+1,1],[b,y0,k+1,0],[a,y0,k,0],[a,y1,k,1],[b,y1,k+1,1]])out.push(p.x+c[0]*r,y,p.z+c[1]*r,c[0],0,c[1],...color,2.5+u*.01,2.5+v*.01,mat);
+  // top cap (uv kept away from the slab joint lines of the concrete shader)
+  for(const c of [[0,0],b,a])out.push(p.x+c[0]*r,y1,p.z+c[1]*r,0,1,0,...color,2.5+c[0]*.1,2.5+c[1]*.1,mat);
+  for(const c of [[0,0],a,b])out.push(p.x+c[0]*r,y0,p.z+c[1]*r,0,-1,0,...color,2.5,2.5,mat);}}
+function postBaseParts(p){const bot=p.y-p.h/2;if(bot<.05||bot>.2)return [];const w=p.w,t=.012,c=POST_BASE_COLOR,cy=Math.cos(p.yaw||0),sy=Math.sin(p.yaw||0);
+ const at=(dx,dz)=>[p.x+dx*cy+dz*sy,p.z-dx*sy+dz*cy];const o={kind:'post-base',mat:'metal',color:c,yaw:p.yaw||0,rx:0,rz:0};
+ const plate={...o,x:p.x,z:p.z,y:bot-.015,w:w+.05,h:.03,d:w+.05},strap=s=>{const q=at(s*(w/2+t/2),0);return {...o,x:q[0],z:q[1],y:bot+.13,w:t,h:.26,d:w*.82};};
+ return [plate,strap(-1),strap(1)];}
 function buildGeometry(parts){
 const out=[];
 const faces=[
@@ -3430,6 +3448,8 @@ const faces=[
  {n:[-1,0,0],ii:[0,7,3,0,4,7],coord:'zy'}
 ];
 for(let p of parts){
+ if(FOOTING_KINDS.test(p.kind)&&p.mat==='concrete'){pierGeometry(p,out);continue;}
+ if(POST_ON_FOOTING.test(p.kind))for(const v of buildGeometry(postBaseParts(p)))out.push(v);
  if(p.profile2d&&p.profile2d.length>=3){
   const geo=global.AOSGeometry,outline=p.profile2d,base=p.profileBase,tt=p.profileTT,nn=p.profileNN;
   const half=(p.profileThickness||1.5/12)/2,bw=boxWood(p),color=rgb(partShade(p,bw.h)),mat=woodMat(p);
