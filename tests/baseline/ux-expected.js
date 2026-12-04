@@ -8,6 +8,10 @@
 //   4. Product library v1.2 (owner, 4 Dec 2026): the decking brand picker on Decking Selection › Main decking adds one
 //      button per manufacturer category (Deckorators, MoistureShield, TimberTech, green/brown treated, Trex). Collection
 //      and color buttons appear only after a brand is chosen, so the census design shows just these five.
+// Owner-approved REMOVALS (owner visual corrections C1, 4 Dec 2026): the "Concept preview (no product selected)" controls
+// are removed from the sales UI — the two concept materials and five concept colors on Main decking, and the five concept
+// accent colors on Border / stair accent. Each removed control must exist in the R1 inventory (guarded below), so a removal
+// can never hide an unrelated missing control.
 'use strict';
 const { expectedR1 } = require('./r1-expected');
 const BRANDS = ['deckorators', 'moistureshield', 'timbertech', 'treated-wood', 'trex'].map(id => `button data-catalog-brand=${id}`);
@@ -17,14 +21,22 @@ const ADD = {
   '1 Shape & Size': [CUT], '1 Shape & Size · edge selected': [CUT], '1 Shape & Size · corner selected': [CUT], '1 Shape & Size · opened from Review': [CUT],
   '3 Framing & Ledger': [FIX], '4 Stairs · second stair': [FIX], '9 Review & Present': [BETA], '9 Review & Present · Internal · Materials': [FIX, BETA], '9 Review & Present · Internal · Framing': [FIX, BETA],
 };
+const CONCEPT_COLORS = ['Brown Oak', 'Rustic Elm', 'Sandy Birch', 'Silver Maple', 'Stone Ash'];
+const REMOVE = {
+  '6 Decking Selection · Main decking': [...['TimberTech Terrain', 'TimberTech Advanced PVC'].map(v => `button data-path=collection data-value=${v}`), ...CONCEPT_COLORS.map(v => `button data-path=decking data-value=${v}`)],
+  '6 Decking Selection · Border / stair accent': CONCEPT_COLORS.map(v => `button data-path=border data-value=${v}`),
+};
 function expectedUX(base) {
   const r1 = expectedR1(base), states = {};
   for (const [name, list] of Object.entries(r1.states)) {
     const add = ADD[name] || [];
     for (const k of add) if (list.some(c => c.key === k)) throw new Error(`${name} already had ${k}`);
-    states[name] = [...list, ...add.map(key => ({ key, hidden: false }))];
+    const remove = REMOVE[name] || [];
+    for (const k of remove) if (!list.some(c => c.key === k)) throw new Error(`${name} has no ${k} to remove`);
+    states[name] = [...list.filter(c => !remove.includes(c.key)), ...add.map(key => ({ key, hidden: false }))];
   }
+  for (const name of Object.keys(REMOVE)) if (!states[name]) throw new Error(`R1 inventory has no state ${name}`);
   for (const name of Object.keys(ADD)) if (!states[name]) throw new Error(`R1 inventory has no state ${name}`);
   return { chrome: r1.chrome, states };
 }
-module.exports = { expectedUX };
+module.exports = { expectedUX, REMOVE };

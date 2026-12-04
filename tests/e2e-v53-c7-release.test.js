@@ -40,18 +40,16 @@ test('B1/B2: Decking and Railing steps show concept decking and Westbury Tuscany
   const { ctx, page, errors } = await h.newPage();
   await openDesign(page, { ...R, height: 5, staircases: [S({})] });
   await step(page, 4); let t = await panel(page);
-  assert.match(t, /Concept composite decking · Warm Brown/); assert.match(t, /Decking material \(concept\)/i); assert.match(t, /5 concept colors/i);
-  assert.match(t, /AOS confirms the final decking product and color before ordering/);
-  assert.doesNotMatch(await conceptText(page), L.LEGACY_CUSTOMER_TEXT, 'no manufacturer or legacy product name in the concept selection');
-  assert.match(t, /No decking product selected yet/, 'the product picker is offered with nothing preselected');
+  // Owner visual corrections C1 (4 Dec 2026): the concept preview controls are removed. A design saved with a concept color
+  // (this fixture has no catalogDecking) shows that saved color by its approved concept name, marked as from an earlier version.
+  assert.match(t, /Concept composite decking · Warm Brown/); assert.match(t, /saved concept color \(earlier version\)/i);
+  assert.doesNotMatch(t, /Decking material \(concept\)|5 concept colors|Concept preview/i, 'no concept controls');
+  assert.equal(await page.locator('#stepContent [data-path="decking"], #stepContent [data-path="collection"], #stepContent .concept-controls').count(), 0);
+  assert.doesNotMatch(await conceptText(page), L.LEGACY_CUSTOMER_TEXT, 'no manufacturer or legacy product name outside the product picker');
+  assert.match(t, /saved with a concept decking color from an earlier version/, 'the product picker is offered with nothing preselected');
   assert.equal(await page.locator('#stepContent [data-catalog="decking"] [data-catalog-brand]').count(), 5, 'brand names only inside the product picker');
   assert.equal(await page.locator('#stepContent [data-catalog="decking"] .cat-option.selected, #stepContent [data-catalog="decking"] .cat-chip.selected').count(), 0, 'no brand, collection or color preselected');
-  assert.match(t, /Concept preview \(no product selected\)/, 'concept colors are labeled as concept, not product');
-  for (const [stored, shown] of Object.entries(L.DECK_COLOR_LABEL)) assert.equal(await page.locator(`#stepContent [data-path="decking"][data-value="${stored}"]`).getAttribute('aria-label'), shown);
-  await page.locator('#stepContent [data-path="collection"][data-value="TimberTech Advanced PVC"]').click(); await settle(page);
-  await page.locator('#stepContent [data-path="decking"][data-value="Silver Maple"]').click(); await settle(page);
-  t = await panel(page); assert.match(t, /Concept PVC decking · Silver Gray/); assert.doesNotMatch(await conceptText(page), L.LEGACY_CUSTOMER_TEXT);
-  let q = await intent(page); assert.equal(q.collection, 'TimberTech Advanced PVC'); assert.equal(q.decking, 'Silver Maple', 'stored value unchanged');
+  let q = await intent(page); assert.equal(q.collection, 'TimberTech Terrain'); assert.equal(q.decking, 'Brown Oak', 'stored value unchanged'); assert.equal(q.catalogDecking, undefined);
   await page.screenshot({ path: path.join(SHOTS, 'rf-b1-decking-step.png') });
   await step(page, 5); await page.locator('#stepContent [data-path="railTab"][data-value="finish"]').click(); await page.waitForTimeout(150);
   t = await panel(page); assert.match(t, /Westbury Tuscany C10 · Black Fine Texture/); assert.match(t, /Railing finish/i); assert.doesNotMatch(t, /Textured Black|Westbury Tuscany ·/);
@@ -62,7 +60,8 @@ test('B1/B2: Decking and Railing steps show concept decking and Westbury Tuscany
   assert.match(await panel(page), /Westbury Tuscany C10 · Bronze Fine Texture/);
   await page.screenshot({ path: path.join(SHOTS, 'rf-b2-railing-step.png') });
   const { data } = await saveFile(page);
-  for (const [k, v] of [['collection', 'TimberTech Advanced PVC'], ['decking', 'Silver Maple'], ['border', 'Stone Ash'], ['railStyle', 'Westbury Tuscany'], ['railColor', 'Bronze']]) assert.equal(data.design[k], v, `saved ${k}`);
+  for (const [k, v] of [['collection', 'TimberTech Terrain'], ['decking', 'Brown Oak'], ['border', 'Stone Ash'], ['railStyle', 'Westbury Tuscany'], ['railColor', 'Bronze']]) assert.equal(data.design[k], v, `saved ${k}`);
+  assert.equal(data.design.catalogDecking, undefined, 'no decking product written');
   // Railing geometry is the engine's (identical to Gate C3, tests/c7-release-fixes.test.js); the drawn colors follow it.
   const after = await page.evaluate(() => window.AOSDeckStudioTest.colors());
   assert.notDeepEqual(after, before); assert.deepEqual(errors, []); await ctx.close();
@@ -96,6 +95,32 @@ test('B1/B2: customer Review, PDF and concept file use the approved names; Inter
   assert.match(conceptHtml, /Concept PVC decking · Sand \(concept color; product confirmed by AOS\)/); assert.match(conceptHtml, /Westbury Tuscany C10 · /);
   assert.doesNotMatch(conceptHtml, L.LEGACY_CUSTOMER_TEXT, 'concept file: no manufacturer or legacy names');
   assert.deepEqual(errors, []); await ctx.close();
+});
+
+test('C1 owner correction: a new plan starts with no decking product — neutral surface and the "no product selected" message; nothing preselected', async () => {
+  for (const vp of [undefined, H.VIEWPORTS.phone]) {
+    const { ctx, page, errors } = await h.newPage(vp);
+    await page.locator('#newPlanName').fill('C1 new plan'); await page.locator('[data-shape="rectangle"]').first().click(); await settle(page);
+    let q = await intent(page); assert.deepEqual(q.catalogDecking, {}, 'no product chosen');
+    assert.equal(await page.locator('#deckNote').isHidden(), false, 'viewport message present');
+    assert.match(await page.locator('#deckNote').textContent(), /No decking product selected — choose a manufacturer, collection, and color\./);
+    const c = await page.evaluate(() => window.AOSDeckStudioTest.colors());
+    for (const k of ['field-board', 'picture-frame', 'fascia']) if (c.plan[k]) assert.deepEqual(c.plan[k].colors, ['#b5b0a7'], `${k}: neutral surface`);
+    await step(page, 4); const t = await panel(page);
+    assert.match(t, /No decking product selected — choose a manufacturer, collection, and color\./);
+    assert.equal(await page.locator('#stepContent .concept-controls, #stepContent [data-path="decking"]').count(), 0, 'no concept controls');
+    assert.equal(await page.locator('#stepContent [data-catalog="decking"] .selected').count(), 0, 'nothing preselected');
+    assert.doesNotMatch(await conceptText(page), L.LEGACY_CUSTOMER_TEXT);
+    await step(page, 7); const rv = await panel(page); assert.match(rv, /No decking product selected/); assert.doesNotMatch(rv, /Concept (composite|PVC) decking/);
+    await page.locator('#stepContent [data-path="reviewMode"][data-value="internal"]').click(); await page.waitForTimeout(150);
+    assert.match(await page.locator('#stepContent [data-section="product-confirmation"]').innerText(), /No decking product selected — choose a manufacturer, collection, and color\./);
+    if (!vp) { // save/reopen through the desktop project menu
+      const { data, file } = await saveFile(page); assert.deepEqual(data.design.catalogDecking, {}, 'saved as not selected');
+      const r = await H.reopen(h, file); assert.deepEqual((await intent(r.page)).catalogDecking, {}, 'reopens as not selected');
+      assert.deepEqual(r.errors, []); await r.ctx.close();
+    }
+    assert.deepEqual(errors, []); await ctx.close();
+  }
 });
 
 test('B1/B2: a V5.0-era file with legacy names reopens with identical selections, shown with the approved names', async () => {

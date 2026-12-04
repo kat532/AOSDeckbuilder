@@ -380,7 +380,7 @@ body.pdf-open{overflow:hidden}
           <div class="shape-grid"><button data-shape="rectangle"><svg viewBox="0 0 60 34"><rect x="5" y="8" width="50" height="20" fill="#d9bc9d" stroke="#8b6c52" stroke-width="2"/></svg>Rectangle</button><button data-shape="square"><svg viewBox="0 0 60 34"><rect x="17" y="3" width="26" height="26" fill="#d9bc9d" stroke="#8b6c52" stroke-width="2"/></svg>Square</button><button data-shape="L"><svg viewBox="0 0 60 34"><path d="M5 5H55V29H27V17H5Z" fill="#d9bc9d" stroke="#8b6c52" stroke-width="2"/></svg>L-Shape</button><button data-shape="T"><svg viewBox="0 0 60 34"><path d="M5 4H55V16H39V30H21V16H5Z" fill="#d9bc9d" stroke="#8b6c52" stroke-width="2"/></svg>T-Shape</button><button data-shape="U"><svg viewBox="0 0 60 34"><path d="M5 4H55V30H40V17H20V30H5Z" fill="#d9bc9d" stroke="#8b6c52" stroke-width="2"/></svg>U-Shape</button><button data-shape="free"><svg viewBox="0 0 60 34"><path d="M7 29L17 6L38 17L53 4" fill="none" stroke="#b52b3c" stroke-width="2.5" stroke-dasharray="4 3"/><circle cx="7" cy="29" r="3" fill="#b52b3c"/></svg>Free Draw</button></div>
         </div></div>
       <div id="freeDrawOverlay" class="free-overlay hidden"><strong>FREE DRAW</strong><span>Tap corners · Tap the green starting dot to close</span></div>
-      <div class="viewport-note"><span class="indicator"></span><span id="viewTip">Select a shape to begin</span><span id="productNote" class="product-note" hidden> · Approximate product colors</span></div>
+      <div class="viewport-note"><span class="indicator"></span><span id="viewTip">Select a shape to begin</span><span id="productNote" class="product-note" hidden> · Approximate product colors</span><span id="deckNote" class="product-note deck-note" hidden> · No decking product selected — choose a manufacturer, collection, and color.</span></div>
       <div class="toast" id="toast" aria-live="polite"></div>
     </div>
     <div class="canvas-footnote"><span>DESIGN PREVIEW · NOT ENGINEERED PLANS</span><span id="modelDetail">Individual components generated automatically</span></div>
@@ -459,6 +459,9 @@ body.pdf-open{overflow:hidden}
 // AOSAppearance: maps saved catalog product IDs to approximate presentation colors.
 // Presentation only: it never changes geometry, counts or saved data. With no catalog product
 // selected every function returns null, so the engine keeps its concept palette colors.
+// Owner visual corrections (4 Dec 2026): a NEW plan saves catalogDecking:{} (no product chosen yet). Such a design
+// is drawn in one neutral, unbranded surface color until James chooses a manufacturer, collection and color;
+// historical files without the key keep their saved concept colors exactly.
 'use strict';
 function create(cat){
  const deckColor=new Map(),deckLine=new Map(),deckBrand=new Map(),looks=new Map();
@@ -469,9 +472,13 @@ function create(cat){
  // A decking selection is complete only when brand, collection and color agree with the catalog.
  function deckPick(q){const p=q&&q.catalogDecking;if(!p||typeof p!=='object')return null;const c=deckColor.get(p.colorId);
   if(!c||c.lineId!==p.lineId||c.brandId!==p.brandId)return null;return p;}
+ // An empty selection object: nothing chosen yet (no IDs at all). Saved IDs the catalog no longer has are NOT empty.
+ const NEUTRAL='#b5b0a7';
+ function deckUnchosen(q){const p=q&&q.catalogDecking;return Boolean(p&&typeof p==='object'&&!Array.isArray(p)&&!p.brandId&&!p.lineId&&!p.colorId);}
+ const DECK_ROLES=/^(field|frame|landing-frame|divider|fascia|landing-fascia|skirt|landing|tread|riser)$/;
  // Same-collection color, else the main color (compatible contrast only within the selected collection).
  function roleColor(p,id){const c=id&&deckColor.get(id);return c&&c.lineId===p.lineId?c.look.hex:hexOf(p.colorId);}
- function deck(q,role,stair){const p=deckPick(q);if(!p)return null;
+ function deck(q,role,stair){if(deckUnchosen(q))return DECK_ROLES.test(role)?NEUTRAL:null;const p=deckPick(q);if(!p)return null;
   const frame=roleColor(p,p.frameColorId),main=hexOf(p.colorId),st=stair&&p.stairs&&p.stairs[stair.id]||{};
   switch(role){
    case 'field':return main;
@@ -498,7 +505,7 @@ function create(cat){
   c=c.map(v=>v*(1+t));
   if(look.streak&&h>.88){const s=hex2(look.streak);c=c.map((v,i)=>v*.78+s[i]*.22);}
   return to2(c);}
- return {deck,rail,shade,deckPick,railPick,deckColor:id=>deckColor.get(id)||null,line:id=>deckLine.get(id)||null,brandOfLine:id=>deckBrand.get(id)||null,
+ return {deck,rail,shade,deckPick,deckUnchosen,NEUTRAL,railPick,deckColor:id=>deckColor.get(id)||null,line:id=>deckLine.get(id)||null,brandOfLine:id=>deckBrand.get(id)||null,
   finish:id=>finishes.get(id)||null,system:id=>systems.get(id)||null,railBrand:id=>railBrand.get(id)||null};
 }
 global.AOSAppearance={create};
@@ -4287,7 +4294,7 @@ function selectShape(shape){
      shape==='free'?'Start Drawing':'Replace Shape',()=>{state._shapeConfirmed=true;try{selectShape(shape);}finally{state._shapeConfirmed=false;}},'Keep Current Shape');
    return;}
  state.shapePicker=false;state.freeDraw=false;state.selectedEdge=null;state.selectedCorner=null;state.previewPoly=null;state.cornerPreview=null;state.cornerKey=null;state.featureSelected=null;if(shape==='free'){state.freeDraw=true;state.freePts=[];state.step=0;state.view='2d';state.plan.panX=state.plan.panY=0;state.plan.scale=clamp(Math.min((planCanvas.clientWidth-90)/24,(planCanvas.clientHeight-90)/18),7,23);state.plan.targetZ=6;state.drawMode='auto';showOverlay();renderPanel();planDraw();toast('Tap each corner. Edges snap to square, 45° and 22.5° on their own.');return;}
- const q=state.intent?structuredClone(state.intent):core.baseIntent();q.shape=shape;q.startShape=shape;q.points=null;q.flipL=false;q.features=[];q.bevels=[];q.originX=0;q.originZ=0;if(shape==='square'){q.width=12;q.depth=12;}else if(!state.intent){q.width=16;q.depth=12;}
+ const q=state.intent?structuredClone(state.intent):newPlanIntent();q.shape=shape;q.startShape=shape;q.points=null;q.flipL=false;q.features=[];q.bevels=[];q.originX=0;q.originZ=0;if(shape==='square'){q.width=12;q.depth=12;}else if(!state.intent){q.width=16;q.depth=12;}
  // Edge identities change when the footprint changes. Do not keep old attachments in invalid positions.
  // V5.2 A1 (D4): house walls (and their ledgers) move to the edge on the SAME SIDE of the new
  // shape, so a house wall on the right stays on the right; only the main wall was kept before.
@@ -4308,7 +4315,7 @@ function finishFreeDraw(){if(state.freePts.length<3){toast('Tap at least three c
  const adjust=closing.how==='slide'?`The last corner moves ${fmtInches(closing.moved)} along its edge so the closing edge lines up. `:closing.how==='corner'?'One corner is added so every edge keeps an allowed angle. ':'';
  const complete=()=>{
    const xmin=Math.min(...xs),xmax=Math.max(...xs),zmin=Math.min(...zs),zmax=Math.max(...zs),W=xmax-xmin,D=zmax-zmin;
-   const q=state.intent?structuredClone(state.intent):core.baseIntent();q.shape='free';q.startShape='free';q.flipL=false;q.features=[];q.bevels=[];q.railOverrides={};state.railTarget='all';q.width=W;q.depth=D;q.originX=(xmin+xmax)/2;q.originZ=zmin;
+   const q=state.intent?structuredClone(state.intent):newPlanIntent();q.shape='free';q.startShape='free';q.flipL=false;q.features=[];q.bevels=[];q.railOverrides={};state.railTarget='all';q.width=W;q.depth=D;q.originX=(xmin+xmax)/2;q.originZ=zmin;
    q.points=pp.map(p=>[(p[0]-xmin)/W,(p[1]-zmin)/D]);q.houseEdges=[];q.ledgerEdges=[];
    if(Array.isArray(q.openings))q.openings=q.openings.map(o=>({...o,edge:-1})); // kept, to be placed on a new house wall
    q.railEdges=Array.from({length:pp.length},(_,i)=>i);q.staircases=[];
@@ -4366,12 +4373,22 @@ function deckSel(q){const p=appearance.deckPick(q);if(!p)return null;
 const roleCol=(sel,id)=>{const c=id&&appearance.deckColor(id);return c&&c.lineId===sel.line.id?c:sel.color;};
 // Saved catalog IDs that the current catalog no longer has (a product removed in a later library) are kept unchanged
 // in the design and shown as a previous selection for AOS to confirm; they are never presented as a concept color.
-const deckRetired=q=>Boolean(q&&q.catalogDecking&&typeof q.catalogDecking==='object'&&!deckSel(q));
-const deckProductLabel=q=>{const s=deckSel(q);return s?`${s.brand.name} · ${s.line.name} · ${s.color.name}`:deckRetired(q)?'Previously selected decking product (to be confirmed by AOS)':`${deckMat(q.collection)} · ${deckCol(q.decking)}`;};
+const deckRetired=q=>Boolean(q&&q.catalogDecking&&typeof q.catalogDecking==='object'&&!appearance.deckUnchosen(q)&&!deckSel(q));
+// Owner visual corrections C1 (4 Dec 2026): a new plan starts with NO decking product (catalogDecking:{}); it is drawn in a
+// neutral surface until James picks manufacturer, collection and color. Historical files without the key keep their
+// saved concept colors and names unchanged (never silently converted).
+const deckUnchosen=q=>appearance.deckUnchosen(q);
+const NO_DECK_PRODUCT='No decking product selected';
+const NO_DECK_MSG='No decking product selected — choose a manufacturer, collection, and color.';
+const newPlanIntent=()=>({...core.baseIntent(),catalogDecking:{}});
+const deckProductLabel=q=>{const s=deckSel(q);return s?`${s.brand.name} · ${s.line.name} · ${s.color.name}`:deckUnchosen(q)?NO_DECK_PRODUCT:deckRetired(q)?'Previously selected decking product (to be confirmed by AOS)':`${deckMat(q.collection)} · ${deckCol(q.decking)}`;};
 // A saved product that is held or discontinued stays on old projects, marked as not available for new sales.
 const deckNotForSale=s=>Boolean(s&&(!s.line.selectable||!s.color.selectable));
-const frameLabel=q=>{const s=deckSel(q);return s?roleCol(s,s.p.frameColorId).name:deckCol(q.border);};
-const dividerLabel=q=>{const s=deckSel(q);return s?roleCol(s,s.p.dividerColorId).name:deckCol(q.border);};
+const frameLabel=q=>{const s=deckSel(q);return s?roleCol(s,s.p.frameColorId).name:deckUnchosen(q)?'color not selected':deckCol(q.border);};
+const dividerLabel=q=>{const s=deckSel(q);return s?roleCol(s,s.p.dividerColorId).name:deckUnchosen(q)?'color not selected':deckCol(q.border);};
+// Layout-step chips: the neutral surface and "not selected" for a plan with no product; otherwise unchanged.
+const layoutHex=(q,key)=>deckUnchosen(q)?appearance.NEUTRAL:core.PALETTES[q[key]];
+const layoutName=(q,key)=>deckUnchosen(q)?'color not selected':deckCol(q[key]);
 const colorTierNote=c=>c.look.tier==='C'?'Color sample pending: this preview color is provisional.':'Approximate color: confirm with a physical sample.';
 const lineNotice=l=>l.listing==='listed-with-notice'?(l.reason||'Confirm local availability before quoting.'):l.listing==='coming-soon'?'Coming soon: browse only, not for quotes.':l.listing==='hold'?(l.reason||'Not available for new sales.'):'';
 const PRODUCT_APPROX_NOTE='<div class="approx-note" data-note="product-approx">Product colors are approximate previews made by AOS from manufacturer descriptions, not manufacturer images or measured samples. Confirm every color with a physical sample.</div>';
@@ -4379,14 +4396,14 @@ const catOpt=(attr,value,label,selected,disabled=false,extra='')=>`<button type=
 const catChip=(attr,value,name,hex,selected,disabled=false,extra='')=>`<button type="button" ${attr}="${esc(value)}" class="cat-chip${selected?' selected':''}" aria-pressed="${selected}" ${disabled?'disabled':''}><span class="cat-sw" style="background-color:${hex}"></span><span class="cat-name">${esc(name)}${extra?`<small>${esc(extra)}</small>`:''}</span></button>`;
 function deckCatalogPanel(q){const sel=deckSel(q),draft=state.catalogDraft||{brandId:sel?.brand.id||null,lineId:sel?.line.id||null};
  const brand=deckBrandById(draft.brandId),line=brand?.lines.find(x=>x.id===draft.lineId);
- let out=`<section class="cat-picker" data-catalog="decking"><p class="group-title">Decking product</p><p class="cat-status">${sel?`Selected: <b>${esc(deckProductLabel(q))}</b>${deckNotForSale(sel)?'<br>Not available for new sales; kept for this saved design.':''}`:deckRetired(q)?'This design was saved with a decking product that is not in the current catalog. It is kept unchanged; AOS confirms it, or choose a current product.':'No decking product selected yet. Choose the brand, collection and color with your customer.'}</p>`;
+ let out=`<section class="cat-picker" data-catalog="decking"><p class="group-title">Decking product</p><p class="cat-status">${sel?`Selected: <b>${esc(deckProductLabel(q))}</b>${deckNotForSale(sel)?'<br>Not available for new sales; kept for this saved design.':''}`:deckRetired(q)?'This design was saved with a decking product that is not in the current catalog. It is kept unchanged; AOS confirms it, or choose a current product.':deckUnchosen(q)?`<span data-deck-status="unselected">${NO_DECK_MSG}</span>`:'This design was saved with a concept decking color from an earlier version. It is kept unchanged until you choose a manufacturer, collection, and color.'}</p>`;
  out+=`<p class="cat-label">1. Brand</p><div class="cat-grid brands">${DECK_CAT.map(b=>catOpt('data-catalog-brand',b.id,b.name,b.id===draft.brandId)).join('')}</div>`;
  if(brand){out+=`<p class="cat-label">2. Collection</p><div class="cat-grid lines">${brand.lines.map(l=>catOpt('data-catalog-line',l.id,l.name,l.id===draft.lineId,!l.selectable,[l.material,l.listing==='coming-soon'?'Coming soon':l.listing==='hold'?'Not for new sales':l.listing==='listed-with-notice'?'Check supply':''].filter(Boolean).join(' · '))).join('')}</div>`;}
  if(line){out+=`<p class="cat-label">3. Color</p><div class="cat-chips">${line.colors.map(c=>catChip('data-catalog-color',c.id,c.name,c.look.hex,sel?.color.id===c.id,!c.selectable,!c.selectable?'Not available':c.look.tier==='C'?'sample pending':'')).join('')}</div>`;
   const n=lineNotice(line);if(n)out+=`<p class="cat-note">${esc(n)}</p>`;}
  if(sel&&(!line||sel.line.id===line.id))out+=`<p class="cat-note"><b>${esc(sel.color.name)}</b>: ${esc(colorTierNote(sel.color))}</p>`;
  out+=`<p class="cat-note">Choosing a product changes colors only. Deck shape, stairs, railings, picture frames, dividers, board direction and framing stay as they are; board sizes and quantities are unchanged in this release.</p>`;
- if(sel)out+=`<div class="action-row"><button type="button" data-action="catalog-clear">Use concept preview instead</button></div>`;
+ if(sel)out+=`<div class="action-row"><button type="button" data-action="catalog-clear">Clear decking product</button></div>`;
  return out+PRODUCT_APPROX_NOTE+'</section>';
 }
 function deckRolesPanel(q){const s=deckSel(q),colors=s.line.colors.filter(c=>c.selectable);
@@ -5127,7 +5144,7 @@ function renderStairPanel(q){
    <p class="group-title landing-sub">Lower flight</p><div class="seg turns" data-stair-turns>${[['straight','Straight'],['left','↰ Turn left'],['right','Turn right ↱']].map(([v,t])=>`<button type="button" data-action="stair-turn" data-value="${v}" class="${(L.turn||'straight')===v?'selected':''}" aria-pressed="${(L.turn||'straight')===v}" ${v!=='straight'&&stair.width>core.MAX_TURN_WIDTH?'disabled':''}>${t}</button>`).join('')}</div>
    ${L.turn?`<div class="editor-tip">The lower flight turns 90° to your ${L.turn} as you walk down and leaves from the side of the landing. The landing must be at least as deep as the stair is wide (${fmt(stair.width)}).</div>`:stair.width>core.MAX_TURN_WIDTH?`<div class="editor-tip">Turning stairs can be up to ${fmt(core.MAX_TURN_WIDTH)} wide.</div>`:''}
    <p class="group-title landing-sub">Landing decking direction</p><div class="seg wrap" data-landing-decklines>${[['match','Match main deck'],['horizontal','↔ Horizontal'],['vertical','↕ Vertical'],['diagonal-left','⟍ Diagonal left'],['diagonal-right','⟋ Diagonal right']].map(([v,t])=>`<button type="button" data-action="landing-deckline" data-value="${v}" class="${(L.deckLine||'match')===v?'selected':''}" aria-pressed="${(L.deckLine||'match')===v}">${t}</button>`).join('')}</div>
-   <div class="editor-tip">Uses the main deck's ${esc(deckCol(q.decking))} boards${q.borderCount?` with a ${q.borderCount===2?'double':'single'} ${esc(deckCol(q.border))} picture frame`:''}. ${(L.deckLine||'match')==='match'?`Follows the main deck's board direction (now ${({horizontal:'horizontal',vertical:'vertical','diagonal-left':'diagonal left','diagonal-right':'diagonal right'})[state.model.geometry.deckLineResolved]||q.deckLine}).`:'Horizontal runs parallel to the deck edge, like the treads; vertical runs down the stairs; diagonals lean 45° to your left or right as you walk down.'}${gl?.decking?` ${gl.decking.fieldBoards} field + ${gl.decking.frameBoards} frame boards.`:''}</div>
+   <div class="editor-tip">Uses the main deck's ${esc(deckUnchosen(q)?'decking':deckCol(q.decking))} boards${q.borderCount?` with a ${q.borderCount===2?'double':'single'} ${deckUnchosen(q)?'':esc(deckCol(q.border))+' '}picture frame`:''}. ${(L.deckLine||'match')==='match'?`Follows the main deck's board direction (now ${({horizontal:'horizontal',vertical:'vertical','diagonal-left':'diagonal left','diagonal-right':'diagonal right'})[state.model.geometry.deckLineResolved]||q.deckLine}).`:'Horizontal runs parallel to the deck edge, like the treads; vertical runs down the stairs; diagonals lean 45° to your left or right as you walk down.'}${gl?.decking?` ${gl.decking.fieldBoards} field + ${gl.decking.frameBoards} frame boards.`:''}</div>
    <div class="editor-tip">${gl?`Upper flight: ${gl.upperRisers} risers down to the landing. Lower flight: ${gl.lowerRisers} risers to grade. Every riser ${inchText(g.rise)}; the landing height is set to a whole number of risers. `:''}Landing posts, footings and framing are drawn as a concept for AOS production review, not an approved structure.</div>`:''}
    ${!canLand&&!L?`<div class="editor-tip">A landing needs at least four risers: a deck about ${fmt(core.LANDING_MIN_HEIGHT)} high or more.</div>`:''}<div class="editor-actions"><button data-action="stair-rail" data-side="left" class="${stair.rails.left?'selected':''}${fixHere(stair,'left')?' fix-focus':''}">Left rail ${stair.rails.left?'✓':'+'}</button><button data-action="stair-rail" data-side="right" class="${stair.rails.right?'selected':''}${fixHere(stair,'right')?' fix-focus':''}">Right rail ${stair.rails.right?'✓':'+'}</button><span class="rail-side-note">Rail left/right: as you walk down the stairs.</span><button data-action="stair-remove" class="danger">Remove selected</button></div><div class="editor-tip">Drag this staircase in 2D to slide it along its edge. Tap another exposed edge to relocate it.</div></div>`;
  }
@@ -5163,7 +5180,7 @@ function reviewRailing(q){const stairRails=q.staircases.some(s=>s.rails?.left||s
  return `${esc(railSty(q.railStyle))} · ${esc(railCol(q.railColor))}${own.map(t=>`<small>${t}</small>`).join('')}<small>On ${where}</small>`;}
 function reviewSelections(q,m){const st=m.stats,c=m.counts,rows=[];
  rows.push(rvRow('deck','Deck',`${esc(SHAPE_NAMES[q.shape]||q.shape)} · ${fmt(q.width)} × ${fmt(q.depth)}<small>${fmt(q.height)} above grade</small>`));
- rows.push(rvRow('decking','Decking',`${esc(deckProductLabel(q))}<small>${deckSel(q)?'Approximate color shown · confirm with a physical sample':'Concept color · product confirmed by AOS'}</small><small>${esc(BOARD_DIRECTIONS[m.geometry.deckLineResolved]||q.deckLine)} boards</small>`));
+ rows.push(rvRow('decking','Decking',`${esc(deckProductLabel(q))}<small>${deckSel(q)?'Approximate color shown · confirm with a physical sample':deckUnchosen(q)?'Choose a manufacturer, collection, and color':'Concept color · product confirmed by AOS'}</small><small>${esc(BOARD_DIRECTIONS[m.geometry.deckLineResolved]||q.deckLine)} boards</small>`));
  rows.push(rvRow('frame','Picture frame',q.borderCount?`${q.borderCount===2?'Double':'Single'} · ${esc(frameLabel(q))}${q.frameHouseWalls?'<small>including house walls</small>':''}`:'None'));
  if(st.dividerRowCount)rows.push(rvRow('dividers','Divider boards',`${plural(st.dividerRowCount,'row')} · ${esc(dividerLabel(q))}`));
  rows.push(rvRow('railing','Railing',reviewRailing(q)));
@@ -5259,8 +5276,9 @@ function productConfirmation(q){const items=[],accent=q.borderCount||(state.mode
  if(dsel&&deckNotForSale(dsel))items.push({key:'decking-not-for-sale',text:`Decking: ${deckProductLabel(q)} is not available for new sales (${dsel.line.reason||dsel.line.listing}); kept for this saved design.`});
  if(dsel){const l=dsel.line;items.push({key:'decking',text:`Decking: ${deckProductLabel(q)} (library v1.2 IDs saved). ${l.listing==='listed-with-notice'?(l.reason||'Confirm local availability before quoting.')+' ':''}Color shown is approximate (${dsel.color.look.tier==='C'?'name only; sample pending':'from the manufacturer description'}); board profiles, fasteners and quantities are not yet product-specific.`});
   if(!l.fascia)items.push({key:'fascia',text:`Fascia: no matching fascia is listed for ${dsel.brand.name} ${l.name}; choose a compatible fascia (technical review).`});}
+ else if(deckUnchosen(q))items.push({key:'decking-unselected',text:`Decking: ${NO_DECK_MSG} The deck is shown in a neutral color; no product or color is saved.`});
  else items.push({key:'decking',text:`Decking: shown as “${deckMat(q.collection)} · ${deckCol(q.decking)}”. Saved selection “${q.collection} · ${q.decking}” is a legacy name, not a verified product/color; requires product confirmation.`});
- if(accent&&!dsel)items.push({key:'accent',text:`Accent (frame, dividers, fascia, stairs): shown as “${deckCol(q.border)}”. Saved selection “${q.border}” is a legacy name; requires product confirmation.`});
+ if(accent&&!dsel&&!deckUnchosen(q))items.push({key:'accent',text:`Accent (frame, dividers, fascia, stairs): shown as “${deckCol(q.border)}”. Saved selection “${q.border}” is a legacy name; requires product confirmation.`});
  const railed=q.railEdges.length||q.staircases.some(s=>s.rails?.left||s.rails?.right);
  if(railed&&railCatalog(q)){const r=railCatalog(q),{edges,stairs}=railTargets(q),seen=new Set();
   for(const [sel,wh] of [[pickRail(r),''],...edges.filter(e=>r.edges?.[e.i]).map(e=>[pickRail(r.edges[e.i]),` (edge ${e.i+1})`]),...stairs.filter(x=>r.stairs?.[x.s.id]).map(x=>[pickRail(r.stairs[x.s.id]),` (stair ${x.i+1})`])]){
@@ -5351,7 +5369,7 @@ function pdfTitle(pg,project,sub){const lines=pdfWrap(project,'B',18,PDF_PAGE.w-
 // Customer selections (the same facts as Review's Customer panel).
 function pdfSelections(q,m){const st=m.stats,c=m.counts,rows=[];
  rows.push(['Deck',[`${SHAPE_NAMES[q.shape]||q.shape} · ${pdfFt(q.width)} × ${pdfFt(q.depth)}`],[`${pdfFt(q.height)} above grade`]]);
- rows.push(['Decking',[deckProductLabel(q)],[deckSel(q)?'Approximate color shown · confirm with a physical sample':'Concept color · product confirmed by AOS',`${BOARD_DIRECTIONS[m.geometry.deckLineResolved]||q.deckLine} boards`]]);
+ rows.push(['Decking',[deckProductLabel(q)],[deckSel(q)?'Approximate color shown · confirm with a physical sample':deckUnchosen(q)?'Choose a manufacturer, collection, and color':'Concept color · product confirmed by AOS',`${BOARD_DIRECTIONS[m.geometry.deckLineResolved]||q.deckLine} boards`]]);
  rows.push(['Picture frame',[q.borderCount?`${q.borderCount===2?'Double':'Single'} · ${frameLabel(q)}`:'None'],q.borderCount&&q.frameHouseWalls?['Including house walls']:[]]);
  if(st.dividerRowCount)rows.push(['Divider boards',[`${plural(st.dividerRowCount,'row')} · ${dividerLabel(q)}`],[]]);
  const stairRails=q.staircases.some(s=>s.rails?.left||s.rails?.right);
@@ -5687,7 +5705,7 @@ function finishReview(){requestCustomerOutput('pdf');}
 // step, tab or editing mode starts at the top.
 let panelScrollKey=null;
 function panelKeyNow(){return [state.step,state.houseTab,state.layoutTab,state.finishTab,state.railTab,state.framingDetails?1:0,state.selectedEdge!==null?1:0,state.selectedCorner!==null?1:0,state.freeDraw?1:0,state.intent?1:0,state.reviewMode,state.reviewTab,state.reviewReturn?1:0].join('|');}
-function renderPanelNow(){const s=state.step,q=state.intent;{const pn=$('productNote');if(pn)pn.hidden=!(q&&(appearance.deckPick(q)||appearance.rail(q,{})));}const inspector=document.querySelector('.inspector');inspector.classList.toggle('divider-editing',s===3&&state.layoutTab==='border');
+function renderPanelNow(){const s=state.step,q=state.intent;{const pn=$('productNote');if(pn)pn.hidden=!(q&&(appearance.deckPick(q)||appearance.rail(q,{})));}{const dn=$('deckNote');if(dn)dn.hidden=!(q&&deckUnchosen(q));}const inspector=document.querySelector('.inspector');inspector.classList.toggle('divider-editing',s===3&&state.layoutTab==='border');
  inspector.classList.toggle('shape-edit',s===0);inspector.classList.toggle('corner-active',s===0&&state.selectedCorner!==null);inspector.classList.toggle('stair-edit',s===2||s===1);
  // V5.1: clickable steps. Jumping never changes the design; it only opens another panel.
  state.visited=state.visited||new Set([0]);state.visited.add(s);
@@ -5716,7 +5734,7 @@ function renderPanelNow(){const s=state.step,q=state.intent;{const pn=$('product
      const selected=state.dividerSelected,position=count?dm.positions[selected]:.5;
      const bounds=count?dividerBounds(dm.positions,selected,dm.span):{min:.02,max:.98};
      const same=q.border===q.decking,frameTxt=['None','Single','Double'][q.borderCount]||String(q.borderCount);
-     html+=`<div class="finish-current layout-current" role="status" data-frame="${q.borderCount}" data-dividers="${count}"><div class="finish-row"><span class="finish-chip" style="background-color:${core.PALETTES[q.border]}"></span><span class="finish-text"><small>Picture frame</small><b>${q.borderCount?`${frameTxt} · ${esc(deckCol(q.border))}`:'Off'}</b></span></div><div class="finish-row"><span class="finish-chip" style="background-color:${core.PALETTES[q.border]}"></span><span class="finish-text"><small>Divider boards</small><b>${count?`${count} · ${esc(deckCol(q.border))}`:'None'}</b></span></div><div class="finish-row"><span class="finish-chip" style="background-color:${core.PALETTES[q.decking]}"></span><span class="finish-text"><small>Field decking</small><b>${esc(deckCol(q.decking))}</b></span></div></div><div class="approx-note layout-highlight-note"><span class="hl-key"></span>${q.borderCount||count?`Frame and divider boards are highlighted on the plan while this tab is open.${same?' They share the field color, so their edges are outlined.':''} Highlight is for viewing only; board sizes are unchanged.`:'No frame or divider boards to highlight.'} Colors are chosen in Decking Selection.</div>`;
+     html+=`<div class="finish-current layout-current" role="status" data-frame="${q.borderCount}" data-dividers="${count}"><div class="finish-row"><span class="finish-chip" style="background-color:${layoutHex(q,'border')}"></span><span class="finish-text"><small>Picture frame</small><b>${q.borderCount?`${frameTxt} · ${esc(layoutName(q,'border'))}`:'Off'}</b></span></div><div class="finish-row"><span class="finish-chip" style="background-color:${layoutHex(q,'border')}"></span><span class="finish-text"><small>Divider boards</small><b>${count?`${count} · ${esc(layoutName(q,'border'))}`:'None'}</b></span></div><div class="finish-row"><span class="finish-chip" style="background-color:${layoutHex(q,'decking')}"></span><span class="finish-text"><small>Field decking</small><b>${esc(layoutName(q,'decking'))}</b></span></div></div><div class="approx-note layout-highlight-note"><span class="hl-key"></span>${q.borderCount||count?`Frame and divider boards are highlighted on the plan while this tab is open.${same?' They share the field color, so their edges are outlined.':''} Highlight is for viewing only; board sizes are unchanged.`:'No frame or divider boards to highlight.'} Colors are chosen in Decking Selection.</div>`;
      html+=`<p class="group-title">Picture-frame boards</p>${seg('borderCount',[[0,'None'],[1,'Single'],[2,'Double']],q.borderCount)}${q.borderCount&&q.houseEdges.length?`<p class="group-title">Along house walls</p>${seg('frameHouseWalls',[['false','No frame (usual)'],['true','Frame house walls too']],String(Boolean(q.frameHouseWalls)))}`:''}<p class="group-title">Breaker / divider boards</p>${seg('dividerMode',[['auto','Automatic'],['single','Single'],['double','Double']],q.dividerMode)}<div class="divider-manager"><button data-action="divider-prev" ${selected<=0?'disabled':''} title="Previous divider">‹</button><strong>${count?`Divider ${selected+1} of ${count}`:'No dividers'}</strong><button data-action="divider-next" ${selected>=count-1?'disabled':''} title="Next divider">›</button><button data-action="divider-remove" ${!count?'disabled':''}>− Remove</button><button class="add" data-action="divider-add" ${count>=core.MAX_DIVIDER_ROWS?'disabled':''}>+ Add</button></div><div class="position-row divider-position"><span>Position</span><input aria-label="Selected divider position" type="range" data-divider-slider min="${bounds.min}" max="${bounds.max}" step="0.005" value="${position}" ${!count?'disabled':''}><output data-divider-readout>${count?fmt(position*dm.span):'—'}</output></div><div class="divider-utilities"><button data-action="divider-remove-all" ${!count?'disabled':''}>Remove All</button><button data-action="divider-reset">↶ Reset to Default</button></div><div class="divider-help ${!count||longDividerSection(dm.positions,dm.span)>core.MAX_FIELD_SECTION_FT+.01?'seams-warning':''}">${!count?'⚠ No divider boards: field decking may need butt seams/joints.':longDividerSection(dm.positions,dm.span)>core.MAX_FIELD_SECTION_FT+.01?'⚠ A section exceeds 20 ft: plan for field seams/joints.':'Drag numbered handles in 2D · 20-ft planning sections'} · ${q.dividerMode==='auto'&&!Array.isArray(q.dividerPositions)?'Default spacing':'Custom layout'}</div><div class="divider-help">Longest field-board run without a divider: ${fmt(longestRun())}. Boards are 20 ft at most, so any longer run needs a divider (or butt joints).${state.model.geometry.dividerAdjust&&(state.model.geometry.dividerAdjust.moved||state.model.geometry.dividerAdjust.setAside)?` <b>Adjusted for this size/direction: ${[state.model.geometry.dividerAdjust.moved?`${state.model.geometry.dividerAdjust.moved} moved in from an end`:'',state.model.geometry.dividerAdjust.setAside?`${state.model.geometry.dividerAdjust.setAside} set aside (kept in the project)`:''].filter(Boolean).join(', ')}.</b>`:''}</div>`;
    }
  }
@@ -5726,11 +5744,15 @@ function renderPanelNow(){const s=state.step,q=state.intent;{const pn=$('product
    // C7 release fixes B1: concept material and color names; no manufacturer is named (stored values unchanged).
    // Product library v1.2: with a catalog product the cards show its approximate colors; otherwise the C7 concept controls are unchanged.
    const sel=deckSel(q),hk=role=>appearance.deck(q,role);
+   // Owner visual corrections C1 (4 Dec 2026): the concept preview controls are removed from the sales UI. A product is
+   // chosen only as manufacturer → collection → color; a historical concept design shows its saved color (unchanged) with
+   // no controls to change it, and a new plan shows the neutral surface and the "no product selected" message.
    if(sel)html+=finishCard(state.finishTab==='field'?[['Main decking',hk('field'),esc(deckProductLabel(q)),esc(colorTierNote(sel.color))],['Picture frame',hk('frame'),esc(frameLabel(q)),'dividers, fascia and stairs: see Border / stair accent']]:[['Picture frame',hk('frame'),esc(frameLabel(q)),''],['Main decking',hk('field'),esc(deckProductLabel(q)),'']]);
-   else html+=finishCard(state.finishTab==='field'?[['Main decking',core.PALETTES[q.decking],`${esc(mat)} · ${esc(deckCol(q.decking))}`,'concept color · product to be confirmed'],['Accent',core.PALETTES[q.border],esc(deckCol(q.border)),'border · dividers · fascia · stairs']]:[['Accent',core.PALETTES[q.border],esc(deckCol(q.border)),'border · dividers · fascia · stairs'],['Main decking',core.PALETTES[q.decking],`${esc(mat)} · ${esc(deckCol(q.decking))}`,'']]);
-   if(state.finishTab==='field'){html+=deckCatalogPanel(q);
-     if(!sel)html+=`<details class="cat-preview concept-controls" open><summary>Concept preview (no product selected)</summary><div class="control-group"><p class="group-title">Decking material (concept)</p>${seg('collection',[['TimberTech Terrain',DECK_MATERIAL_SHORT['TimberTech Terrain']],['TimberTech Advanced PVC',DECK_MATERIAL_SHORT['TimberTech Advanced PVC']]],q.collection)}</div><p class="group-title">${nColors} concept colors · field color</p>${swatches('decking',core.PALETTES,q.decking,false,true,deckCol)}${CONCEPT_NOTE}${APPROX_NOTE}</details>`;}
-   else html+=sel?deckRolesPanel(q):`<p class="group-title">Picture frame · dividers · fascia · all stair finishes</p>${swatches('border',core.PALETTES,q.border,false,true,deckCol)}<div class="compact-status">Accent color is shared by all these components.</div>${CONCEPT_NOTE}${APPROX_NOTE}`;
+   else if(deckUnchosen(q))html+=finishCard([['Main decking',appearance.NEUTRAL,NO_DECK_PRODUCT,'choose a manufacturer, collection, and color']]);
+   else if(deckRetired(q))html+=finishCard([['Main decking',core.PALETTES[q.decking],esc(deckProductLabel(q)),'kept unchanged · AOS confirms']]);
+   else html+=finishCard([['Main decking',core.PALETTES[q.decking],`${esc(mat)} · ${esc(deckCol(q.decking))}`,'saved concept color (earlier version) · choose a product'],['Accent',core.PALETTES[q.border],esc(deckCol(q.border)),'saved concept accent · border · dividers · fascia · stairs']]);
+   if(state.finishTab==='field')html+=deckCatalogPanel(q);
+   else html+=sel?deckRolesPanel(q):`<p class="cat-note" data-note="choose-decking-first">Choose a decking product on the Main decking tab first. Picture frame, divider, fascia and stair colors are then chosen from the same collection.</p>`;
  }
  if(s===5&&q){html=`${seg('railTab',[['locations','Railing locations'],['finish','Railing finish']],state.railTab)}`;
    if(state.railTab==='locations')html+=`<div class="compact-intro">Tap deck edges to add or remove railings. Tap either stair side to toggle its railing.</div><div class="rail-summary">${q.railEdges.length} deck edges selected</div><div class="action-row"><button data-action="rails-all">Rail exposed edges</button><button data-action="rails-none">Remove deck rails</button></div>${q.staircases.length?`<div class="stair-picker"><button data-action="stair-prev" ${state.stairSelected<1?'disabled':''}>‹</button><strong>Stair ${state.stairSelected+1} of ${q.staircases.length}</strong><button data-action="stair-next" ${state.stairSelected>=q.staircases.length-1?'disabled':''}>›</button></div><div class="stair-rails"><button data-action="stair-rail" data-side="left" class="${currentStair()?.rails.left?'selected':''}">Left stair rail ${currentStair()?.rails.left?'✓':'+'}</button><button data-action="stair-rail" data-side="right" class="${currentStair()?.rails.right?'selected':''}">Right stair rail ${currentStair()?.rails.right?'✓':'+'}</button></div><div class="rail-side-note">Left/right as you walk down the stairs. Tap ✓ / + beside the stair on the plan to toggle a side.</div>`:''}`;
@@ -5964,7 +5986,7 @@ $('stepContent').addEventListener('click',e=>{const b=e.target.closest('button')
   if(b.hasAttribute('data-rail-finish')){const sel=pickRail({...base,finishId:b.dataset.railFinish});applyRail(t,sel,`${railLabelOf(sel)} selected.`);return;}
   if(b.hasAttribute('data-rail-mount')){if(base.brandId!=='aos-wood-railing')return;const sel=pickRail({...base,mounting:b.dataset.railMount});applyRail(t,sel,b.dataset.railMount==='in-deck'?'In-deck 4×4 posts (inside the rim).':'Face-mounted posts (outside the rim).');return;}
  }
- if(b.dataset.action==='catalog-clear'){askDividerConfirmation('Use the concept preview?','The selected decking product is removed from this design and the concept colors are shown again. Deck layout, stairs and railings do not change.','Use Concept Preview',()=>{const q=structuredClone(state.intent);delete q.catalogDecking;state.catalogDraft=null;setProject(q);},'Keep Product');return;}
+ if(b.dataset.action==='catalog-clear'){askDividerConfirmation('Clear the decking product?','The selected decking product is removed from this design and the deck is shown in a neutral color until another product is chosen. Deck layout, stairs and railings do not change.','Clear Product',()=>{const q=structuredClone(state.intent);q.catalogDecking={};state.catalogDraft=null;setProject(q);},'Keep Product');return;}
  if(b.dataset.shape){selectShape(b.dataset.shape);return;}
  const act=b.dataset.action;if(act==='beta-finish'){openBeta();return;}if(act==='fix-design'){if(!fixInDesign(b.dataset.check))toast('This item is no longer reported.');return;}if(act==='fix-stop'){state.fixTarget=null;renderPanel();planDraw();return;}if(act==='framing-notice-ok'){state.framingNotice=null;renderPanel();return;}if(act==='apply-edge-length'){const field=$('stepContent').querySelector('input[data-edge-field="length"]');if(field)updateEdgeDimension(field.value);return;}if(act==='done-edge'){selectionClear();renderPanel();planDraw();return;}if(act==='choose-shape'){state.shapePicker=true;showOverlay();return;}
  // V5.3 C3: quick adjustments open the existing editor; Return to Review comes back to Step 9 (Customer).

@@ -16,7 +16,9 @@ test('Stage C: nothing is preselected; brand → collection → color picks a re
   await openDesign(page, d);
   await step(page, DECK_STEP);
   assert.equal((await intent(page)).catalogDecking, undefined, 'no product preselected');
-  assert.match(await panelText(page), /No decking product selected yet/);
+  // Owner visual corrections C1: a design saved before product selection keeps its concept color; nothing is preselected.
+  assert.match(await panelText(page), /saved with a concept decking color from an earlier version/);
+  assert.equal(await page.locator('[data-catalog="decking"] .selected').count(), 0, 'no brand, collection or color preselected');
   const before = model(await intent(page));
   // Held and coming-soon collections cannot be picked.
   await pick(page, '[data-catalog-brand="trex"]');
@@ -99,18 +101,25 @@ test('Stage C: stair treads and risers choose main or frame color per staircase;
   assert.deepEqual(errors, []);
 });
 
-test('Stage C: legacy and concept projects open unchanged; the concept controls remain; clearing a product restores them', async () => {
+test('Stage C (owner visual corrections C1): legacy and concept projects open unchanged with no concept controls; clearing a product leaves no product selected', async () => {
   const { page, errors } = await h.newPage();
   const d = ALL['rails-custom-finish'];
   await openDesign(page, d);
   const c0 = await colors(page), q0 = await intent(page);
+  assert.equal(q0.catalogDecking, undefined, 'historical concept design: no product invented');
   await step(page, DECK_STEP);
-  assert.ok(await page.locator('.concept-controls [data-path="decking"]').count() > 0, 'concept swatches still offered');
+  assert.equal(await page.locator('.concept-controls, #stepContent [data-path="decking"]').count(), 0, 'concept swatches are no longer offered (owner, 4 Dec 2026)');
   assert.equal(await page.locator('#productNote').isHidden(), true);
+  assert.equal(await page.locator('#deckNote').isHidden(), true, 'a saved concept color is not "no product"');
+  assert.deepEqual(await intent(page), q0, 'opening the step changes nothing'); assert.deepEqual(await colors(page), c0);
   await pick(page, '[data-catalog-brand="treated-wood"]'); await pick(page, '[data-catalog-line="aos-treated-brown"]'); await pick(page, '[data-catalog-color="aos-treated-brown--brown-treated"]');
   await page.locator('[data-action="catalog-clear"]').click(); await page.locator('#dividerConfirmAccept').click(); await settle(page);
-  assert.deepEqual(await intent(page), q0, 'back to the identical concept design');
-  assert.deepEqual(await colors(page), c0);
+  const q1 = await intent(page);
+  assert.deepEqual(q1.catalogDecking, {}, 'cleared: no decking product selected (not a concept color)');
+  const { catalogDecking: _a, ...r1 } = q1, { catalogDecking: _b, ...r0 } = q0; assert.deepEqual(r1, r0, 'nothing else changed');
+  assert.match(await panelText(page), /No decking product selected — choose a manufacturer, collection, and color\./);
+  assert.equal(await page.locator('#deckNote').isVisible(), true, 'viewport message');
+  assert.deepEqual((await colors(page)).plan['field-board'].colors, ['#b5b0a7'], 'neutral surface');
   assert.deepEqual(errors, []);
 });
 

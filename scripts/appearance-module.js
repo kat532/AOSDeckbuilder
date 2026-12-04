@@ -2,6 +2,9 @@
 // AOSAppearance: maps saved catalog product IDs to approximate presentation colors.
 // Presentation only: it never changes geometry, counts or saved data. With no catalog product
 // selected every function returns null, so the engine keeps its concept palette colors.
+// Owner visual corrections (4 Dec 2026): a NEW plan saves catalogDecking:{} (no product chosen yet). Such a design
+// is drawn in one neutral, unbranded surface color until James chooses a manufacturer, collection and color;
+// historical files without the key keep their saved concept colors exactly.
 'use strict';
 function create(cat){
  const deckColor=new Map(),deckLine=new Map(),deckBrand=new Map(),looks=new Map();
@@ -12,9 +15,13 @@ function create(cat){
  // A decking selection is complete only when brand, collection and color agree with the catalog.
  function deckPick(q){const p=q&&q.catalogDecking;if(!p||typeof p!=='object')return null;const c=deckColor.get(p.colorId);
   if(!c||c.lineId!==p.lineId||c.brandId!==p.brandId)return null;return p;}
+ // An empty selection object: nothing chosen yet (no IDs at all). Saved IDs the catalog no longer has are NOT empty.
+ const NEUTRAL='#b5b0a7';
+ function deckUnchosen(q){const p=q&&q.catalogDecking;return Boolean(p&&typeof p==='object'&&!Array.isArray(p)&&!p.brandId&&!p.lineId&&!p.colorId);}
+ const DECK_ROLES=/^(field|frame|landing-frame|divider|fascia|landing-fascia|skirt|landing|tread|riser)$/;
  // Same-collection color, else the main color (compatible contrast only within the selected collection).
  function roleColor(p,id){const c=id&&deckColor.get(id);return c&&c.lineId===p.lineId?c.look.hex:hexOf(p.colorId);}
- function deck(q,role,stair){const p=deckPick(q);if(!p)return null;
+ function deck(q,role,stair){if(deckUnchosen(q))return DECK_ROLES.test(role)?NEUTRAL:null;const p=deckPick(q);if(!p)return null;
   const frame=roleColor(p,p.frameColorId),main=hexOf(p.colorId),st=stair&&p.stairs&&p.stairs[stair.id]||{};
   switch(role){
    case 'field':return main;
@@ -41,7 +48,7 @@ function create(cat){
   c=c.map(v=>v*(1+t));
   if(look.streak&&h>.88){const s=hex2(look.streak);c=c.map((v,i)=>v*.78+s[i]*.22);}
   return to2(c);}
- return {deck,rail,shade,deckPick,railPick,deckColor:id=>deckColor.get(id)||null,line:id=>deckLine.get(id)||null,brandOfLine:id=>deckBrand.get(id)||null,
+ return {deck,rail,shade,deckPick,deckUnchosen,NEUTRAL,railPick,deckColor:id=>deckColor.get(id)||null,line:id=>deckLine.get(id)||null,brandOfLine:id=>deckBrand.get(id)||null,
   finish:id=>finishes.get(id)||null,system:id=>systems.get(id)||null,railBrand:id=>railBrand.get(id)||null};
 }
 global.AOSAppearance={create};
