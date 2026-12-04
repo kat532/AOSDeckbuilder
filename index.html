@@ -4364,7 +4364,12 @@ function deckSel(q){const p=appearance.deckPick(q);if(!p)return null;
  return {p,brand:appearance.brandOfLine(p.lineId),line:appearance.line(p.lineId),color:appearance.deckColor(p.colorId)};}
 // Role colors come only from the selected collection (compatible contrast); otherwise they follow the main color.
 const roleCol=(sel,id)=>{const c=id&&appearance.deckColor(id);return c&&c.lineId===sel.line.id?c:sel.color;};
-const deckProductLabel=q=>{const s=deckSel(q);return s?`${s.brand.name} · ${s.line.name} · ${s.color.name}`:`${deckMat(q.collection)} · ${deckCol(q.decking)}`;};
+// Saved catalog IDs that the current catalog no longer has (a product removed in a later library) are kept unchanged
+// in the design and shown as a previous selection for AOS to confirm; they are never presented as a concept color.
+const deckRetired=q=>Boolean(q&&q.catalogDecking&&typeof q.catalogDecking==='object'&&!deckSel(q));
+const deckProductLabel=q=>{const s=deckSel(q);return s?`${s.brand.name} · ${s.line.name} · ${s.color.name}`:deckRetired(q)?'Previously selected decking product (to be confirmed by AOS)':`${deckMat(q.collection)} · ${deckCol(q.decking)}`;};
+// A saved product that is held or discontinued stays on old projects, marked as not available for new sales.
+const deckNotForSale=s=>Boolean(s&&(!s.line.selectable||!s.color.selectable));
 const frameLabel=q=>{const s=deckSel(q);return s?roleCol(s,s.p.frameColorId).name:deckCol(q.border);};
 const dividerLabel=q=>{const s=deckSel(q);return s?roleCol(s,s.p.dividerColorId).name:deckCol(q.border);};
 const colorTierNote=c=>c.look.tier==='C'?'Color sample pending: this preview color is provisional.':'Approximate color: confirm with a physical sample.';
@@ -4374,7 +4379,7 @@ const catOpt=(attr,value,label,selected,disabled=false,extra='')=>`<button type=
 const catChip=(attr,value,name,hex,selected,disabled=false,extra='')=>`<button type="button" ${attr}="${esc(value)}" class="cat-chip${selected?' selected':''}" aria-pressed="${selected}" ${disabled?'disabled':''}><span class="cat-sw" style="background-color:${hex}"></span><span class="cat-name">${esc(name)}${extra?`<small>${esc(extra)}</small>`:''}</span></button>`;
 function deckCatalogPanel(q){const sel=deckSel(q),draft=state.catalogDraft||{brandId:sel?.brand.id||null,lineId:sel?.line.id||null};
  const brand=deckBrandById(draft.brandId),line=brand?.lines.find(x=>x.id===draft.lineId);
- let out=`<section class="cat-picker" data-catalog="decking"><p class="group-title">Decking product</p><p class="cat-status">${sel?`Selected: <b>${esc(deckProductLabel(q))}</b>`:'No decking product selected yet. Choose the brand, collection and color with your customer.'}</p>`;
+ let out=`<section class="cat-picker" data-catalog="decking"><p class="group-title">Decking product</p><p class="cat-status">${sel?`Selected: <b>${esc(deckProductLabel(q))}</b>${deckNotForSale(sel)?'<br>Not available for new sales; kept for this saved design.':''}`:deckRetired(q)?'This design was saved with a decking product that is not in the current catalog. It is kept unchanged; AOS confirms it, or choose a current product.':'No decking product selected yet. Choose the brand, collection and color with your customer.'}</p>`;
  out+=`<p class="cat-label">1. Brand</p><div class="cat-grid brands">${DECK_CAT.map(b=>catOpt('data-catalog-brand',b.id,b.name,b.id===draft.brandId)).join('')}</div>`;
  if(brand){out+=`<p class="cat-label">2. Collection</p><div class="cat-grid lines">${brand.lines.map(l=>catOpt('data-catalog-line',l.id,l.name,l.id===draft.lineId,!l.selectable,[l.material,l.listing==='coming-soon'?'Coming soon':l.listing==='hold'?'Not for new sales':l.listing==='listed-with-notice'?'Check supply':''].filter(Boolean).join(' · '))).join('')}</div>`;}
  if(line){out+=`<p class="cat-label">3. Color</p><div class="cat-chips">${line.colors.map(c=>catChip('data-catalog-color',c.id,c.name,c.look.hex,sel?.color.id===c.id,!c.selectable,!c.selectable?'Not available':c.look.tier==='C'?'sample pending':'')).join('')}</div>`;
@@ -4413,7 +4418,7 @@ function railSel(q,t){const r=railCatalog(q),sid=typeof t==='string'&&t.startsWi
  if(r){if(st)return pickRail(r.stairs?.[sid]||r.edges?.[st.edge]||r);if(Number.isInteger(t))return pickRail(r.edges?.[t]||r);return pickRail(r);}
  const f=st?core.railFinish(q,st.edge):Number.isInteger(t)?core.railFinish(q,t):{railStyle:q.railStyle,railColor:q.railColor};return legacyRailSel(f.railStyle,f.railColor);}
 function railInfo(sel){const b=railBrandById(sel?.brandId),s=b?.systems.find(x=>x.id===sel.systemId),m=s?.models.find(x=>x.id===sel.modelId)||null,f=b?.finishes[sel.finishId]||null;return s?{b,s,m,f}:null;}
-const railLabelOf=sel=>{const i=railInfo(sel);if(!i)return 'No rail product selected';const sys=i.s.name.toLowerCase().startsWith(i.b.short.toLowerCase())?i.s.name:`${i.b.short} ${i.s.name}`,code=i.m?.code&&/^[A-Z]/.test(i.m.code)?i.m.code:'';
+const railLabelOf=sel=>{const i=railInfo(sel);if(!i)return sel?.systemId?'Previously selected railing product (to be confirmed by AOS)':'No rail product selected';const sys=i.s.name.toLowerCase().startsWith(i.b.short.toLowerCase())?i.s.name:`${i.b.short} ${i.s.name}`,code=i.m?.code&&/^[A-Z]/.test(i.m.code)?i.m.code:'';
  return `${sys}${code?' '+code:i.m?' · '+i.m.name:''} · ${i.f?i.f.name:'finish to choose'}`;};
 const railRenderNote=sel=>{const i=railInfo(sel);if(!i)return '';const r=i.m?.render||i.s.render;
  if(r==='placeholder')return `Not drawn accurately yet: the 2D/3D view shows a generic picket railing in this finish, not ${i.s.id==='aos-wood-railing'?'the AOS wood railing (4×4 posts, 2×6 cap)':'the '+(i.m?.name||i.s.name).toLowerCase()+' infill'}.`;
@@ -5250,6 +5255,8 @@ function reviewFraming(q,m){const c=m.counts,st=m.stats,alerts=m.alerts||[],warn
 // product confirmation. Internal mode only; never in the customer Review, PDF or concept file.
 function productConfirmation(q){const items=[],accent=q.borderCount||(state.model?.stats?.dividerRowCount)||q.staircases.length;
  const dsel=deckSel(q);
+ if(deckRetired(q)){const p=q.catalogDecking;items.push({key:'decking-retired',text:`Decking: saved product IDs (${[p.brandId,p.lineId,p.colorId].filter(Boolean).join(' / ')}${p.libraryVersion?', library '+p.libraryVersion:''}) are not in the current catalog (${productCatalog.libraryVersion}). Kept unchanged; confirm the product or choose a current one.`});}
+ if(dsel&&deckNotForSale(dsel))items.push({key:'decking-not-for-sale',text:`Decking: ${deckProductLabel(q)} is not available for new sales (${dsel.line.reason||dsel.line.listing}); kept for this saved design.`});
  if(dsel){const l=dsel.line;items.push({key:'decking',text:`Decking: ${deckProductLabel(q)} (library v1.2 IDs saved). ${l.listing==='listed-with-notice'?(l.reason||'Confirm local availability before quoting.')+' ':''}Color shown is approximate (${dsel.color.look.tier==='C'?'name only; sample pending':'from the manufacturer description'}); board profiles, fasteners and quantities are not yet product-specific.`});
   if(!l.fascia)items.push({key:'fascia',text:`Fascia: no matching fascia is listed for ${dsel.brand.name} ${l.name}; choose a compatible fascia (technical review).`});}
  else items.push({key:'decking',text:`Decking: shown as “${deckMat(q.collection)} · ${deckCol(q.decking)}”. Saved selection “${q.collection} · ${q.decking}” is a legacy name, not a verified product/color; requires product confirmation.`});
@@ -5258,7 +5265,8 @@ function productConfirmation(q){const items=[],accent=q.borderCount||(state.mode
  if(railed&&railCatalog(q)){const r=railCatalog(q),{edges,stairs}=railTargets(q),seen=new Set();
   for(const [sel,wh] of [[pickRail(r),''],...edges.filter(e=>r.edges?.[e.i]).map(e=>[pickRail(r.edges[e.i]),` (edge ${e.i+1})`]),...stairs.filter(x=>r.stairs?.[x.s.id]).map(x=>[pickRail(r.stairs[x.s.id]),` (stair ${x.i+1})`])]){
    const k=JSON.stringify(sel)+wh;if(seen.has(k))continue;seen.add(k);const i=railInfo(sel);
-   if(!i){items.push({key:'rail-none',text:`Railing${wh}: no product selected; AOS to choose before quoting.`});continue;}
+   if(!i){items.push(sel.systemId?{key:'rail-retired',text:`Railing${wh}: saved product IDs (${[sel.systemId,sel.modelId,sel.finishId].filter(Boolean).join(' / ')}) are not in the current catalog (${productCatalog.libraryVersion}). Kept unchanged; confirm the product or choose a current one.`}:{key:'rail-none',text:`Railing${wh}: no product selected; AOS to choose before quoting.`});continue;}
+   if(!i.s.selectable)items.push({key:'rail-not-for-sale',text:`Railing${wh}: ${i.s.name} is not available for new sales (${i.s.reason||i.s.listing}); kept for this saved design.`});
    if(!i.f)items.push({key:'rail-finish',text:`Railing${wh}: ${railLabelOf(sel)}: choose a finish before quoting.`});
    if(i.s.listing==='listed-with-notice')items.push({key:'rail-notice',text:`Railing${wh}: ${i.s.name}: ${i.s.reason}`});
    const rn=railRenderNote(sel);if(rn)items.push({key:'rail-render',text:`Railing${wh}: ${rn}`});

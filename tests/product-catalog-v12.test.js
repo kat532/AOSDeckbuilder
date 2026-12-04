@@ -100,3 +100,18 @@ test('Stage B: a catalog selection changes colors only; geometry, counts, stats 
   }
   assert.ok(changed > 5);
 });
+
+test('Catalog maintenance: every product ID ever published (catalog/id-registry.json) still resolves, so saved designs keep working', () => {
+  const reg = JSON.parse(fs.readFileSync(path.join(ROOT, 'catalog', 'id-registry.json'), 'utf8')).ids;
+  const have = { decking: new Set(), railing: new Set(), privacy: new Set() };
+  for (const b of CAT.decking) { have.decking.add(b.id); for (const l of b.lines) { have.decking.add(l.id); for (const c of l.colors) have.decking.add(c.id); } }
+  for (const b of CAT.railing) { have.railing.add(b.id); for (const f of Object.keys(b.finishes)) have.railing.add(f); for (const s of b.systems) { have.railing.add(s.id); for (const m of s.models) have.railing.add(m.id); } }
+  for (const id of [CAT.privacy.privacyRail.id, CAT.privacy.freestyle.id, ...Object.keys(CAT.privacy.finishes), ...CAT.privacy.freestyle.panels.map((p) => p.id)]) have.privacy.add(id);
+  for (const k of Object.keys(reg)) {
+    const missing = reg[k].filter((id) => !have[k].has(id));
+    assert.deepEqual(missing, [], `${k}: retire products by listing (hold / coming-soon / legacy), never by deleting their IDs`);
+  }
+  // Every held or coming-soon product is still resolvable for old designs (appearance hook knows it), just not selectable.
+  const app = W.AOSAppearance.create(CAT);
+  for (const l of CAT.decking.flatMap((b) => b.lines).filter((x) => !x.selectable)) for (const c of l.colors) assert.ok(app.deckColor(c.id), c.id);
+});

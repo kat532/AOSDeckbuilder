@@ -113,3 +113,34 @@ test('Stage C: legacy and concept projects open unchanged; the concept controls 
   assert.deepEqual(await colors(page), c0);
   assert.deepEqual(errors, []);
 });
+
+test('Catalog maintenance: held products stay on old projects (not for new sales); IDs no longer in the catalog are kept and never shown as concept products', async () => {
+  const { page, errors } = await h.newPage();
+  // 1. A saved design using a product that is now held (Trex Refuge): colors and name kept, marked not for new sales.
+  const held = { ...ALL['multi-stair'], catalogDecking: { libraryVersion: '2026-11-11.1', brandId: 'trex', lineId: 'trex-refuge', colorId: 'trex-refuge--point-reyes' } };
+  await openDesign(page, held);
+  assert.deepEqual((await intent(page)).catalogDecking, held.catalogDecking, 'saved IDs unchanged');
+  assert.deepEqual((await colors(page)).plan['field-board'].colors, ['#999995'], 'held product still drawn in its color');
+  await step(page, DECK_STEP);
+  assert.match(await panelText(page), /Trex · Refuge · Point Reyes/); assert.match(await panelText(page), /Not available for new sales; kept for this saved design/);
+  // 2. A saved design whose product IDs a later library removed: kept unchanged, shown as a previous selection.
+  const gone = { ...ALL['multi-stair'], catalogDecking: { libraryVersion: '2027-01-01.1', brandId: 'trex', lineId: 'trex-future', colorId: 'trex-future--retired-gray' },
+    catalogRailing: { libraryVersion: '2027-01-01.1', brandId: 'westbury', systemId: 'westbury-retired', modelId: 'westbury-retired--x', finishId: 'westbury--retired', edges: {}, stairs: {} } };
+  await openDesign(page, gone);
+  const q = await intent(page);
+  assert.deepEqual(q.catalogDecking, gone.catalogDecking); assert.deepEqual(q.catalogRailing, gone.catalogRailing);
+  await step(page, DECK_STEP);
+  const t = await panelText(page);
+  assert.match(t, /saved with a decking product that is not in the current catalog/); assert.doesNotMatch(t, /Selected: /);
+  await step(page, 7);
+  const rv = await panelText(page);
+  assert.match(rv, /Previously selected decking product \(to be confirmed by AOS\)/); assert.match(rv, /Previously selected railing product \(to be confirmed by AOS\)/);
+  assert.doesNotMatch(rv, /Concept composite decking|Concept PVC decking/, 'never shown as a concept color');
+  await page.locator('#stepContent [data-path="reviewMode"][data-value="internal"]').click(); await page.waitForTimeout(150);
+  const internal = await panelText(page);
+  assert.match(internal, /trex-future--retired-gray/); assert.match(internal, /westbury-retired/);
+  // 3. Saving keeps the retired IDs exactly.
+  const saved = await saveFile(page);
+  assert.deepEqual(saved.data.design.catalogDecking, gone.catalogDecking); assert.deepEqual(saved.data.design.catalogRailing, gone.catalogRailing);
+  assert.deepEqual(errors, []);
+});
