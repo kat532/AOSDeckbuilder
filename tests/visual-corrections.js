@@ -6,13 +6,15 @@
 //       decking materials takeoff, the board/frame/divider counts and the board-course statistics). The finished edge now
 //       sits 1.5 in. past the rim face, so these boards are longer/shifted and courses can be added; everything under
 //       them (rim, joists, blocking, beams, posts, footings), the stairs and the railings must stay identical.
+//   C4 stair balusters (tests/visual-corrections-c4.test.js): the y/h of sloped-flight balusters (connect 'stair-guard');
+//     their positions, count and every rail and post stay identical.
 //   C1, C2 and C5 do not change the engine model (presentation only).
 'use strict';
 const C3_KINDS = new Set(['field-board', 'picture-frame', 'divider-board', 'fascia']);
 const C3_COUNTS = ['fieldBoards', 'borderBoards', 'dividers'];
 const C3_STATS = ['boardCourseWidthsFt', 'boardCourseCount', 'boardCoverageFt', 'boardCourses', 'estimatedPhysicalFieldBoards', 'fieldBoardFragments', 'partCount'];
 const drop = (o, keys) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => !keys.includes(k)));
-const c4 = (p) => p;
+const c4 = (p) => (p.kind === 'stair-baluster' && p.connect === 'stair-guard' ? { ...p, y: 0, h: 0 } : p);
 // Full model (plain JSON).
 function withoutVisualCorrections(m) {
   const o = JSON.parse(JSON.stringify(m));

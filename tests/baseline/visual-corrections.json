@@ -170,7 +170,7 @@
     "fieldBoardFragments": 186
    },
    "fascia": 4,
-   "stairBalusters": "5d77688d3ca6e643c9d0eef81f7121e7848441042e49b6e7134a7ef552b200fb"
+   "stairBalusters": "7476e156ce46568b1101540fe9427859b833aa7b5798da7fb625a70d5f5eda8f"
   },
   "square-14": {
    "decking": "ee5f994665320aa2b9537c4cd718077037345bb4ba98e17614771c7e74341c9c",
@@ -534,7 +534,7 @@
     "fieldBoardFragments": 690
    },
    "fascia": 8,
-   "stairBalusters": "de8825253578f58e184622c989a6b77159cc291946ae9f916f62ba99136358a9"
+   "stairBalusters": "27a2521b56934121a8fa6d399b87d89d59df6e180e2c8266ba4113e3d5c735df"
   },
   "free-hexagon": {
    "decking": "3a8f1a63963eaa74a8d703c3cf0ad74161f6a63d8df8733b3e96d83c965ce34c",
@@ -1017,7 +1017,7 @@
     "fieldBoardFragments": 241
    },
    "fascia": 6,
-   "stairBalusters": "e272e986618eac16bb050982c80e058d351273c1943e922080ca7bf5f76a69de"
+   "stairBalusters": "c0066c1428d24d2499fc87b3ba7551a2898d90bb41d56e18da00388cab9bba18"
   },
   "mixed-rail-edges": {
    "decking": "875ec2b21995c0387e1acb257f54131e7eed57af3f5d5650a3ccf899b863ebca",
@@ -1261,7 +1261,7 @@
     "fieldBoardFragments": 160
    },
    "fascia": 4,
-   "stairBalusters": "16a7f86ba9cf9385bf60aba5e2515e71cac06b315f5f675a9e8a75c8a37516d4"
+   "stairBalusters": "339d2fc81f60bfafe0478c5dbf06f740eb5651ef7669be14e24e0675232c072b"
   },
   "legacy-minimal-attached-false": {
    "decking": "82dd8f20c8bc3143f1bf24b751707d1f24e06d4058f2532f99bf5867fca7bdd9",
@@ -1351,7 +1351,7 @@
     "fieldBoardFragments": 186
    },
    "fascia": 4,
-   "stairBalusters": "b1107be71a41d7c2f5823ea83f99d0834b82dab3485a8fdf7cd2445bd3d90d88"
+   "stairBalusters": "f9f9d3215fba62622a3e7f70da8f6e8d95b62bcfd051f0c455078b23f27a5139"
   },
   "b2-diagonal-double-frame-dividers": {
    "decking": "9aa3539ce19bded41c2e6a1b0ae981e416d57ed7c2a6647cddd43098e4857b7e",
@@ -1423,7 +1423,7 @@
     "fieldBoardFragments": 635
    },
    "fascia": 6,
-   "stairBalusters": "0deb037222db9c0c68584548f4bab70062ee82e2a8a052bfd5b6eb3e1f191347"
+   "stairBalusters": "511885e0eb2fbbb3e03088dac07e5f267a5336785a261fd8fa81e080f227db5f"
   },
   "b2-vertical-u": {
    "decking": "9dc3b3b6e4a7bfda16ba18f2485907efa91745f4fef216824f39e4164d2199f1",
@@ -1511,7 +1511,7 @@
     "fieldBoardFragments": 591
    },
    "fascia": 9,
-   "stairBalusters": "2bf014832836641bdbc2c73c42df04d7dbde743ab065b02a9f088e05c01c89d2"
+   "stairBalusters": "16093847ce094deaf8976e03696ec896d744f75d3679da655f763e789b621164"
   },
   "cp3-turn-right-wide": {
    "decking": "24a5f1fac45bdb3f56ce620281443db2e6c096abaec26c2d09850d61a9009ad6",
@@ -1564,7 +1564,7 @@
     "fieldBoardFragments": 241
    },
    "fascia": 4,
-   "stairBalusters": "944165b1199996b9cd05a6cb1bb744ff2f978dcf1e0ec2f6f7abdd14a29949fe"
+   "stairBalusters": "7ad67e770b57d102f41ae0a4475173fe3859b012aa0b66d2dc73e6cf77101df8"
   },
   "b3c-inside-corner-door": {
    "decking": "9b846de698e9ef4e035d0254b811d9025746b1262ec9f8a6566260330886e25e",
@@ -1881,7 +1881,7 @@
     "fieldBoardFragments": 161
    },
    "fascia": 4,
-   "stairBalusters": "0d0cd6977f86884e48d8fbfce15a272d21b22e1b35c184d23fb4f58f1bec6d73"
+   "stairBalusters": "fdebc02c57385c1792c5e7fc65f3438cbb8a132f2725462d33d50ae6011ccc91"
   },
   "freestanding-flush": {
    "decking": "203eb77e62fa6dc7b6280490cfe126bd5e3af8287e603073f3459e2439a7bb62",

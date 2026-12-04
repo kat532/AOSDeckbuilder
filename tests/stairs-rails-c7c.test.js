@@ -22,6 +22,10 @@ const win = loadEngine(), core = win.DeckCore;
 const tmp = path.join(os.tmpdir(), `aos-r1c-${process.pid}.html`);
 fs.writeFileSync(tmp, execFileSync('git', ['show', '01f16df:index.html'], { cwd: ROOT }));
 const r1 = loadEngine(tmp).DeckCore; fs.unlinkSync(tmp);
+// Gate C3 build (a8dd69f), the source of the Gate C railing record (owner visual corrections C4 compare against it).
+const tmpGC = path.join(os.tmpdir(), `aos-c7c-gc-${process.pid}.html`);
+fs.writeFileSync(tmpGC, execFileSync('git', ['show', 'a8dd69f:index.html'], { cwd: ROOT, maxBuffer: 1 << 26 }));
+const gateC = loadEngine(tmpGC).DeckCore; fs.unlinkSync(tmpGC);
 const build = (raw, C = core) => JSON.parse(JSON.stringify(C.make(C.sanitize(raw))));
 const codes = (m, c) => m.alerts.filter(a => a.code === c);
 
@@ -165,7 +169,14 @@ test('C7 Gate C: railing changes pinned (balusters and bottom rails), recorded f
   assert.deepEqual(Object.keys(pin).sort(), Object.keys(des).sort());
   for (const [name, raw] of Object.entries(des)) {
     const m = build(raw), parts = m.parts.filter(p => GATE_C_RAIL_KINDS.has(p.kind)).map(({ id, ...p }) => p);
-    assert.equal(crypto.createHash('sha256').update(JSON.stringify(parts)).digest('hex'), pin[name].sha256, `${name}: Gate C railing parts`);
+    // Owner visual corrections C4 (4 Dec 2026): sloped-flight balusters now end on the two rail centerlines (their heights
+    // only). The pin is recorded from the Gate C build, so those heights are compared as the Gate C build drew them; the
+    // new heights are checked by tests/visual-corrections-c4.test.js and pinned in tests/baseline/visual-corrections.json.
+    const gc = build(raw, gateC).parts.filter(p => GATE_C_RAIL_KINDS.has(p.kind)).map(({ id, ...p }) => p);
+    assert.equal(gc.length, parts.length, `${name}: same Gate C railing parts`);
+    const asGateC = parts.map((p, i) => (p.kind === 'stair-baluster' && p.connect === 'stair-guard' ? { ...p, y: gc[i].y, h: gc[i].h } : p));
+    assert.deepEqual(parts.map(p => (p.kind === 'stair-baluster' && p.connect === 'stair-guard' ? { ...p, y: 0, h: 0 } : p)), gc.map(p => (p.kind === 'stair-baluster' && p.connect === 'stair-guard' ? { ...p, y: 0, h: 0 } : p)), `${name}: only stair baluster heights differ from Gate C`);
+    assert.equal(crypto.createHash('sha256').update(JSON.stringify(asGateC)).digest('hex'), pin[name].sha256, `${name}: Gate C railing parts`);
     assert.equal(m.counts.balusters, pin[name].balusters, `${name}: baluster count`);
   }
 });
