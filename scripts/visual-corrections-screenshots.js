@@ -79,9 +79,21 @@ const withP = (base, d, r) => ({ ...structuredClone(base), ...(d ? { catalogDeck
   // 1. Decking selection panel: a new plan (nothing chosen) and a project with a product.
   for (const [vp, label] of [[desk, 'desktop'], [phone, 'mobile']]) {
     const { ctx, page, errors } = await open(browser, null, vp);
-    await page.locator('#stepdots [data-step="4"]').click().catch(() => {}); await page.waitForTimeout(500);
+    await page.locator('#newPlanName').fill('Visual corrections review'); await page.locator('[data-shape="rectangle"]').first().click(); await page.waitForTimeout(600);
+    await page.locator('#stepdots [data-step="4"]').click().catch(() => {}); await page.waitForTimeout(600);
+    await page.evaluate(() => document.getElementById('toast')?.classList.remove('show'));
     await page.screenshot({ path: path.join(out, `${tag}-01-decking-panel-new-plan-${label}.png`) });
+    if (label === 'desktop') { await page.locator('#mode3d').click(); await page.waitForTimeout(700); await page.screenshot({ path: path.join(out, `${tag}-01b-new-plan-3d-${label}.png`) }); }
     notes.push(...errors); await ctx.close();
+  }
+  for (const [vp, label] of [[desk, 'desktop'], [phone, 'mobile']]) {
+    const { ctx, page, errors } = await open(browser, withP(ALL['multi-stair'], P.trex, R.westburyBlack), vp);
+    await page.locator('#stepdots [data-step="4"]').click().catch(() => {}); await page.waitForTimeout(600);
+    await page.screenshot({ path: path.join(out, `${tag}-01c-decking-panel-product-${label}.png`) });
+    const hist = await open(browser, ALL['multi-stair'], vp);
+    await hist.page.locator('#stepdots [data-step="4"]').click().catch(() => {}); await hist.page.waitForTimeout(600);
+    await hist.page.screenshot({ path: path.join(out, `${tag}-01d-decking-panel-saved-concept-project-${label}.png`) });
+    notes.push(...errors, ...hist.errors); await ctx.close(); await hist.ctx.close();
   }
   // 2. Deck from above and at an angle, three manufacturers + treated.
   for (const [k, d, r] of [['trex', P.trex, R.westburyBlack], ['timbertech', P.tt, R.westburyBronze], ['moistureshield', P.ms, R.westburyBlack], ['deckorators', P.dk, R.rdiBlack], ['treated', P.treated, null]]) {
@@ -98,11 +110,11 @@ const withP = (base, d, r) => ({ ...structuredClone(base), ...(d ? { catalogDeck
     const corner = poly.findIndex((p) => p[0] > 14 && p[1] > 15);
     await cam(page, { corner, el: -.22, r: 3.2 }); await shot(page, '04-frame-fascia-corner-below');
     await cam(page, { corner, el: .05, r: 2.6, daz: .5 }); await shot(page, '05-frame-fascia-corner-outside');
-    await cam(page, { t: [15.1, 5.4, 8], az: Math.PI / 2 + .55, el: .02, r: 4.2 }); await shot(page, '06-stair-opening-fascia');
-    await cam(page, { t: [6, 5.4, 16.1], az: .5, el: -.05, r: 4.2 }); await shot(page, '07-stair-opening-front');
+    await cam(page, { t: [15.1, 5.45, 10.4], az: Math.PI / 2 + .6, el: -.06, r: 3.4 }); await shot(page, '06-stair-opening-fascia-side');
+    await cam(page, { t: [8.3, 5.45, 16.1], az: .5, el: -.06, r: 3.0 }); await shot(page, '07-stair-opening-fascia-front');
     // 4. Stair railing close-up (sloped top rail, balusters), both a Westbury and an RDI rail.
-    await cam(page, { t: [7.8, 5.2, 18.2], az: Math.PI / 2 - .1, el: .12, r: 3.6 }); await shot(page, '08-stair-rail-westbury');
-    await cam(page, { t: [7.8, 6.2, 17.4], az: Math.PI / 2 + .3, el: .35, r: 1.9 }); await shot(page, '09-stair-rail-westbury-closeup');
+    await cam(page, { t: [7.8, 4.6, 19.6], az: Math.PI / 2, el: .12, r: 4.2 }); await shot(page, '08-stair-rail-westbury');
+    await cam(page, { t: [7.8, 6.0, 18.2], az: Math.PI / 2 + .35, el: .3, r: 1.5 }); await shot(page, '09-stair-rail-westbury-closeup');
     // 5. Footings.
     await cam(page, { t: [-14, .5, 14], az: .35, el: .22, r: 4.5 }); await shot(page, '10-footing');
     await cam(page, { t: [-6, 1.4, 12], az: .2, el: .12, r: 13 }); await shot(page, '11-footings-row');
@@ -110,7 +122,7 @@ const withP = (base, d, r) => ({ ...structuredClone(base), ...(d ? { catalogDeck
   }
   {
     const { ctx, page, errors } = await open(browser, withP(MS, P.dk, R.rdiBlack), desk); await to3d(page);
-    await cam(page, { t: [7.8, 6.2, 17.4], az: Math.PI / 2 + .3, el: .35, r: 1.9 }); await shot(page, '12-stair-rail-rdi-closeup');
+    await cam(page, { t: [7.8, 6.0, 18.2], az: Math.PI / 2 + .35, el: .3, r: 1.5 }); await shot(page, '12-stair-rail-rdi-closeup');
     notes.push(...errors); await ctx.close();
   }
   // L / U shapes: inside and outside corners, with a picture frame.
@@ -120,7 +132,7 @@ const withP = (base, d, r) => ({ ...structuredClone(base), ...(d ? { catalogDeck
     const poly = await page.evaluate(() => window.__r3.model.geometry.poly);
     const n = poly.length, area = poly.reduce((s, q, k) => s + q[0] * poly[(k + 1) % n][1] - poly[(k + 1) % n][0] * q[1], 0);
     const concave = poly.findIndex((p, i) => { const a = poly[(i + n - 1) % n], b = poly[(i + 1) % n]; const z = (p[0] - a[0]) * (b[1] - p[1]) - (p[1] - a[1]) * (b[0] - p[0]); return z * area < 0; });
-    if (concave >= 0) { await cam(page, { corner: concave, el: -.12, r: 3.4, daz: Math.PI }); await shot(page, `13-${name}-inside-corner`); }
+    if (concave >= 0) { await cam(page, { corner: concave, el: -.1, r: 3.6 }); await shot(page, `13-${name}-inside-corner`); }
     await cam(page, { t: [0, 4, 9], az: .6, el: .5, r: 30 }); await shot(page, `14-${name}-overview`);
     notes.push(...errors); await ctx.close();
   }

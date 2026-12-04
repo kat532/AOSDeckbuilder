@@ -53,11 +53,12 @@ test('C5: posts on footings are centered on them and get a post base between pie
     for (const post of b.parts.filter(p => /^(post-6x6|landing-post|stair-support-post)$/.test(p.kind))) {
       const f = feet.find(x => Math.hypot(x.x - post.x, x.z - post.z) < 1e-6);
       if (!f) continue;
-      const geo = pts(R.buildGeometry([post])), postOnly = 36, extra = geo.length - postOnly;
-      assert.ok(extra > 0, `${name}: post base drawn`);
-      const baseYs = geo.slice(0, extra).map(q => q[1]); // the post base is emitted before the post itself
-      assert.ok(Math.abs(Math.min(...baseYs) - (f.y + f.h / 2)) < 1e-6, `${name}: post base sits on the pier top`);
-      assert.ok(Math.max(...geo.slice(0, extra).map(q => Math.hypot(q[0] - post.x, q[2] - post.z))) < f.w / 2, `${name}: post base within the pier`);
+      const base = R.postBaseParts(post);
+      assert.equal(base.length, 3, `${name}: post base drawn (plate and two straps)`);
+      const geo = pts(R.buildGeometry(base));
+      assert.ok(Math.abs(Math.min(...geo.map(q => q[1])) - (f.y + f.h / 2)) < 1e-6, `${name}: post base sits on the pier top`);
+      assert.ok(Math.max(...geo.map(q => Math.hypot(q[0] - post.x, q[2] - post.z))) < f.w / 2, `${name}: post base within the pier`);
+      assert.equal(pts(R.buildGeometry([post])).length, 36, `${name}: the post member itself is unchanged`);
     }
   }
 });

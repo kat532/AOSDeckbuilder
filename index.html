@@ -3449,7 +3449,6 @@ const faces=[
 ];
 for(let p of parts){
  if(FOOTING_KINDS.test(p.kind)&&p.mat==='concrete'){pierGeometry(p,out);continue;}
- if(POST_ON_FOOTING.test(p.kind))for(const v of buildGeometry(postBaseParts(p)))out.push(v);
  if(p.profile2d&&p.profile2d.length>=3){
   const geo=global.AOSGeometry,outline=p.profile2d,base=p.profileBase,tt=p.profileTT,nn=p.profileNN;
   const half=(p.profileThickness||1.5/12)/2,bw=boxWood(p),color=rgb(partShade(p,bw.h)),mat=woodMat(p);
@@ -3648,6 +3647,8 @@ class Renderer3D{
   if(!this.gl){this.draw();return;}
   const gl=this.gl,bucket={lawn:[],main:[],ground:[],siding:[]};
   for(const p of this.visibleParts)bucket[p.kind==='earth'?'lawn':p.profile2d?'main':progOf(matCode(p))].push(p);
+  // C5: post bases are drawn with the scene (presentation only; never part of the model or of a member's own geometry).
+  for(const p of this.visibleParts)if(POST_ON_FOOTING.test(p.kind))bucket.main.push(...postBaseParts(p));
   this.vertices=0;for(const k of Object.keys(bucket)){const data=buildGeometry(bucket[k]);this.counts[k]=data.length/12;this.vertices+=this.counts[k];
    gl.bindBuffer(gl.ARRAY_BUFFER,this.buffers[k]);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);}
   this.seamData=buildSeamGeometry(this.finishSeams);this.seamVertices=this.seamData.length/12;
@@ -3846,7 +3847,7 @@ class Renderer3D{
 }
 global.Deck3D=Renderer3D;
 // C7 test hook: the vertex builder, so tests can read where 3D actually puts each member.
-Renderer3D.buildGeometry=buildGeometry;Renderer3D.woodInfo=woodInfo;
+Renderer3D.buildGeometry=buildGeometry;Renderer3D.woodInfo=woodInfo;Renderer3D.postBaseParts=postBaseParts;
 })(window);
 
 </script><script>
