@@ -178,6 +178,24 @@
       "kind": "manufacturer",
       "accessed": "2026-12-05",
       "tier": "primary"
+    },
+    {
+      "id": "wb-drink-rail-instructions",
+      "title": "Westbury Drink Rail Adapter Kit Installation Instructions (DSI)",
+      "url": "https://www.thedeckstoreonline.com/media/wysiwyg/PDF/Westbury_Drink_Rail_Instructions.pdf",
+      "revision": "08/29/2017",
+      "kind": "manufacturer",
+      "accessed": "2026-12-05",
+      "tier": "primary"
+    },
+    {
+      "id": "wb-drink-rail-distributor",
+      "title": "Westbury Drink Rail Adapter 98 in. (Amerhart distributor listing)",
+      "url": "https://www.amerhart.com/catalog/decking-and-railing/railing/rails/westbury-drink-rail-adapter-98in",
+      "revision": "web page",
+      "kind": "distributor",
+      "accessed": "2026-12-05",
+      "tier": "secondary"
     }
   ],
   "finishes": [
@@ -588,6 +606,30 @@
         ],
         "status": "verified",
         "note": "Instructions give no maximum post spacing; the longest sold section (8 ft, with rail support) is the practical limit. Code-report spacing not read."
+      },
+      "drinkRail": {
+        "kind": "adapter",
+        "name": "Westbury Drink Rail Adapter",
+        "widthIn": 3.25,
+        "heightIn": 0.5,
+        "lengthsIn": [
+          74,
+          98
+        ],
+        "finishIdsVerified": [
+          "westbury--black-fine-texture"
+        ],
+        "cap": "deck board (not included), centered on the adapter",
+        "install": "Over the Westbury top rail between posts, or continuous over crossover posts (DSI Drink Rail Adapter Kit instructions).",
+        "fasteners": "#10 x 5/8 in. pan-head self-tapping screws (adapter to top rail) and #10 x 3/4 in. flat-head screws (board), included",
+        "levelOnly": true,
+        "basis": "manufacturer",
+        "src": [
+          "wb-drink-rail-instructions",
+          "wb-drink-rail-distributor"
+        ],
+        "status": "verified",
+        "note": "DSI Tuscany page lists the Deck Drink Rail Adapter; distributor listing: compatible with Tuscany, Riviera and cable railing. Adapter colors other than Black Fine Texture: supplier confirmation."
       }
     },
     {
@@ -665,7 +707,12 @@
       "basis": "manufacturer",
       "salesListing": "hold",
       "salesPriority": null,
-      "salesListingReason": "Owner decision W04: held until DSI's 'not tested for any building codes' caveat is cleared. Records kept for review."
+      "salesListingReason": "Owner decision W04: held until DSI's 'not tested for any building codes' caveat is cleared. Records kept for review.",
+      "drinkRail": {
+        "kind": "none",
+        "note": "No drink-rail adapter documented for this family.",
+        "basis": "manufacturer"
+      }
     },
     {
       "id": "westbury-riviera",
@@ -860,7 +907,31 @@
       ],
       "basis": "manufacturer",
       "salesListing": "listed",
-      "salesPriority": null
+      "salesPriority": null,
+      "drinkRail": {
+        "kind": "adapter",
+        "name": "Westbury Drink Rail Adapter",
+        "widthIn": 3.25,
+        "heightIn": 0.5,
+        "lengthsIn": [
+          74,
+          98
+        ],
+        "finishIdsVerified": [
+          "westbury--black-fine-texture"
+        ],
+        "cap": "deck board (not included), centered on the adapter",
+        "install": "Over the Westbury top rail between posts, or continuous over crossover posts (DSI Drink Rail Adapter Kit instructions).",
+        "fasteners": "#10 x 5/8 in. pan-head self-tapping screws (adapter to top rail) and #10 x 3/4 in. flat-head screws (board), included",
+        "levelOnly": true,
+        "basis": "manufacturer",
+        "src": [
+          "wb-drink-rail-instructions",
+          "wb-drink-rail-distributor"
+        ],
+        "status": "distributor-listed",
+        "note": "Distributor listing: compatible with Tuscany, Riviera and cable railing. Confirm with the supplier. Adapter colors other than Black Fine Texture: supplier confirmation."
+      }
     },
     {
       "id": "westbury-verticable",
@@ -955,7 +1026,31 @@
       },
       "basis": "manufacturer",
       "salesListing": "listed",
-      "salesPriority": null
+      "salesPriority": null,
+      "drinkRail": {
+        "kind": "adapter",
+        "name": "Westbury Drink Rail Adapter",
+        "widthIn": 3.25,
+        "heightIn": 0.5,
+        "lengthsIn": [
+          74,
+          98
+        ],
+        "finishIdsVerified": [
+          "westbury--black-fine-texture"
+        ],
+        "cap": "deck board (not included), centered on the adapter",
+        "install": "Over the Westbury top rail between posts, or continuous over crossover posts (DSI Drink Rail Adapter Kit instructions).",
+        "fasteners": "#10 x 5/8 in. pan-head self-tapping screws (adapter to top rail) and #10 x 3/4 in. flat-head screws (board), included",
+        "levelOnly": true,
+        "basis": "manufacturer",
+        "src": [
+          "wb-drink-rail-instructions",
+          "wb-drink-rail-distributor"
+        ],
+        "status": "distributor-listed",
+        "note": "Distributor listing names Tuscany C10 and VertiCable C80. Confirm with the supplier. Adapter colors other than Black Fine Texture: supplier confirmation."
+      }
     },
     {
       "id": "westbury-bella-cavo",
@@ -1042,7 +1137,31 @@
       "basis": "manufacturer",
       "salesListing": "listed-with-notice",
       "salesPriority": null,
-      "salesListingReason": "Cable sold separately; requires tension posts."
+      "salesListingReason": "Cable sold separately; requires tension posts.",
+      "drinkRail": {
+        "kind": "adapter",
+        "name": "Westbury Drink Rail Adapter",
+        "widthIn": 3.25,
+        "heightIn": 0.5,
+        "lengthsIn": [
+          74,
+          98
+        ],
+        "finishIdsVerified": [
+          "westbury--black-fine-texture"
+        ],
+        "cap": "deck board (not included), centered on the adapter",
+        "install": "Over the Westbury top rail between posts, or continuous over crossover posts (DSI Drink Rail Adapter Kit instructions).",
+        "fasteners": "#10 x 5/8 in. pan-head self-tapping screws (adapter to top rail) and #10 x 3/4 in. flat-head screws (board), included",
+        "levelOnly": true,
+        "basis": "manufacturer",
+        "src": [
+          "wb-drink-rail-instructions",
+          "wb-drink-rail-distributor"
+        ],
+        "status": "supplier-confirm",
+        "note": "Listed for \"cable railing\" without naming Bella Cavo (horizontal cable, one- or two-rail). Supplier confirmation required. Adapter colors other than Black Fine Texture: supplier confirmation."
+      }
     },
     {
       "id": "westbury-veranda",
@@ -1104,7 +1223,12 @@
       "basis": "manufacturer",
       "salesListing": "listed-with-notice",
       "salesPriority": null,
-      "salesListingReason": "Glass ordered separately; stair sections special order."
+      "salesListingReason": "Glass ordered separately; stair sections special order.",
+      "drinkRail": {
+        "kind": "none",
+        "note": "No drink-rail adapter documented for this family.",
+        "basis": "manufacturer"
+      }
     },
     {
       "id": "westbury-sorrento",
@@ -1186,7 +1310,12 @@
       "basis": "manufacturer",
       "salesListing": "listed-with-notice",
       "salesPriority": null,
-      "salesListingReason": "No Sorrento stair sections. Deck Studio suggests Tuscany for stairs and asks James to confirm (W11)."
+      "salesListingReason": "No Sorrento stair sections. Deck Studio suggests Tuscany for stairs and asks James to confirm (W11).",
+      "drinkRail": {
+        "kind": "none",
+        "note": "No drink-rail adapter documented for this family.",
+        "basis": "manufacturer"
+      }
     }
   ],
   "accessories": [

@@ -27,7 +27,9 @@ const RAIL_NEW = ['button data-action=rail-target-menu'].concat(
   ['white-fine-texture', 'bronze-fine-texture', 'black-fine-texture'].map(v => `button data-rail-finish=westbury--${v}`),
   ['button data-action=rail-more', 'button data-action=rail-all-colors', 'button data-action=rail-two-tone'],
   // CCRR-0530 heavy top rail option for Tuscany C10 (owner, 5 Dec 2026)
-  ['button data-rail-opt=topRail|standard', 'button data-rail-opt=topRail|heavy']);
+  ['button data-rail-opt=topRail|standard', 'button data-rail-opt=topRail|heavy'],
+  // Drink rail (owner, 5 Dec 2026): Standard rail / Drink rail cards first
+  ['button data-rail-type=standard', 'button data-rail-type=drink']);
 const RAIL_TARGET_CHIPS = ['1', '2', '3', 'all'].map(v => `button data-action=rail-target data-edge=${v}`);
 const RAIL_OLD = ['button data-path=railStyle data-value=Westbury Tuscany', 'button data-path=railStyle data-value=No rail product selected',
   ...['Textured Black', 'Bronze', 'White'].map(v => `button data-path=railColor data-value=${v}`)];

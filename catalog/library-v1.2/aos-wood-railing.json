@@ -868,6 +868,22 @@
         "src": [
           "aos-owner-closure-2026-11-11"
         ]
+      },
+      "drinkRail": {
+        "kind": "wood-cap",
+        "name": "AOS wood T-top: the 2x6 flat cap is the drink rail",
+        "requiresStyle": "t-top",
+        "capOptions": [
+          "2x6 lumber cap (owner D4)",
+          "deck board in place of the 2x6 cap"
+        ],
+        "levelOnly": true,
+        "status": "aos",
+        "note": "No extra board is added: a deck-board cap replaces the T-top's 2x6 cap one-for-one (owner, 5 Dec 2026). Standard (2x4 cap) is not offered as a drink rail.",
+        "basis": "aos-design",
+        "src": [
+          "aos-d4-spec-2026-11-11"
+        ]
       }
     }
   ],

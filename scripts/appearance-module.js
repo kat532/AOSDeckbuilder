@@ -130,6 +130,15 @@ function create(cat){
     basis:hit&&mc>6?`${hit.report} (rev. ${hit.revision}): Tuscany ${code} heavy top rail, ${hit.guardHeightIn} in., ${hit.occupancy}, ${hit.post||'posts per report'}, ${hit.mounting} — rail lengths up to ${hit.maxRailLengthIn} in. (${hit.status})`:'Westbury: 6 ft between posts (CCRR-0163 covers 4-6 ft sections; no longer span verified for this configuration)'};}
   const isStair=Boolean(ref&&ref.stair!=null&&!ref.level),L=isStair?st:lv;
   return {maxClear:Math.max(...lv),maxClearStair:Math.max(...st),postW,sections:lv,stairSections:st,support:SPAN_SUPPORT[p.systemId]||null,basis:`RDI ${s.name}: longest kit ${Math.max(...lv)} ft level / ${Math.max(...st)} ft stair (RDI states no maximum post spacing)`};}
+ // Drink rail (owner, 5 Dec 2026): a selection's drinkRail = the cap choice ('field' | 'frame' | a decking color ID | 'lumber'
+ // for the AOS wood 2x6 cap). Offered only where the library records a manufacturer drink-rail route (system.drinkRail), and
+ // drawn on level railings only. Returns the engine spec or null.
+ const CAP_BOARD={w:5.5,t:1};
+ function railDrink(q,ref){const p=railPick(q,ref);if(!p||!p.drinkRail)return null;const s=systems.get(p.systemId),D=s&&s.drinkRail;if(!D||D.kind==='none')return null;
+  if(D.kind==='wood-cap'&&!/--ttop-/.test(p.modelId||''))return null;
+  const cap=p.drinkRail,capHex=cap==='field'||cap==='frame'||cap==='lumber'?null:hexOf(cap);
+  return {kind:D.kind,name:D.name,status:D.status,note:D.note||'',adapterW:D.widthIn||3.25,adapterH:D.kind==='adapter'?(D.heightIn||.5):0,lengthsIn:D.lengthsIn||[],piecesPerKit:D.piecesPerKit||1,
+   capW:CAP_BOARD.w,capT:CAP_BOARD.t,cap,capRole:cap==='field'||cap==='frame'?cap:null,capHex,capName:capHex?deckColor.get(cap)?.name:cap==='frame'?'border color':cap==='lumber'?'2x6 lumber':'decking color'};}
  function railProfile(q,ref){const p=railPick(q,ref);if(!p||!p.systemId)return null;const base=PROFILE[p.systemId];if(!base)return null;
   const s=systems.get(p.systemId),m=base.models&&base.models[p.modelId]||{},f=finishes.get(p.finishId),hex=f?f.look.hex:null;if(!hex)return null;
   const out={...base,...m,systemId:p.systemId,modelId:p.modelId||null,finishId:p.finishId,models:undefined};
@@ -138,6 +147,7 @@ function create(cat){
   const pf=p.postFinishId&&base.separatePostFinish&&finishes.get(p.postFinishId),inf=p.infillFinishId&&base.separateInfillFinish&&finishes.get(p.infillFinishId);
   out.colors={rail:hex,post:pf?pf.look.hex:hex,infill:out.infillHex||(inf?inf.look.hex:hex),cap:hex,handrail:base.handrail?base.handrail.hex:hex};
   if(p.systemId==='rdi-avalon')out.topRail=p.topRail==='pellinore'?'Pellinore':'Tristan';
+  const dk=railDrink(q,ref);if(dk){out.drink=dk;if(p.systemId==='rdi-avalon')out.topRail='Oberon';}
   if(p.systemId==='westbury-tuscany'&&p.topRail==='heavy'&&/--c10$/.test(p.modelId||'')){out.topRail='Heavy';out.dims+=' Heavy top rail (CCRR-0530 Style C10 Hvy): drawn with the standard top-rail profile (heavy-rail section dimensions not published here).';}
   if(out.archetype==='wood'){out.mount=out.mountIn||(p.balusterMount==='between'?'between':'face');out.postTop=['flat','pyramid'].includes(p.postTop)?p.postTop:'continuous';out.capStyle=out.postTop==='continuous'?'none':out.postTop;}
   return out;}
@@ -164,7 +174,7 @@ function create(cat){
  // width and thickness) for the engine's fascia geometry; null (engine default: nominal 1x12 lumber) when no product is
  // selected or the collection lists no fascia. Geometry of the deck itself never depends on this.
  function fascia(q){const p=deckPick(q);if(!p)return null;const l=deckLine.get(p.lineId);return l&&l.fasciaProfile?{...l.fasciaProfile,lineId:l.id}:null;}
- return {deck,rail,railProfile,railSpan,PROFILE,designs,designOf,shade,style,fascia,deckPick,deckUnchosen,NEUTRAL,railPick,deckColor:id=>deckColor.get(id)||null,line:id=>deckLine.get(id)||null,brandOfLine:id=>deckBrand.get(id)||null,
+ return {deck,rail,railProfile,railSpan,railDrink,PROFILE,designs,designOf,shade,style,fascia,deckPick,deckUnchosen,NEUTRAL,railPick,deckColor:id=>deckColor.get(id)||null,line:id=>deckLine.get(id)||null,brandOfLine:id=>deckBrand.get(id)||null,
   finish:id=>finishes.get(id)||null,system:id=>systems.get(id)||null,railBrand:id=>railBrand.get(id)||null};
 }
 global.AOSAppearance={create};

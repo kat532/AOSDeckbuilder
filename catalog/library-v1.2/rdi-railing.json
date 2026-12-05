@@ -134,6 +134,33 @@
       "kind": "owner-spec",
       "accessed": "2026-11-11",
       "tier": "primary"
+    },
+    {
+      "id": "rdi-cocktail-rail",
+      "title": "RDI: Who's Ready for a Cocktail Rail? (deck board adapter profiles)",
+      "url": "https://rdirail.com/outdoor-design/ready-cocktail-drink-rail/",
+      "revision": "web page",
+      "kind": "manufacturer",
+      "accessed": "2026-12-05",
+      "tier": "primary"
+    },
+    {
+      "id": "rdi-bella-adapter-instructions",
+      "title": "RDI Bella Premier Deck Board Adapter Instructions 34111355",
+      "url": "https://rdirail.com/wp-content/uploads/sites/3/34111355_RDI-Bella-Premier-Deck-Board-Adapter-Instructions_WEB_RDI25-D-562347.pdf",
+      "revision": "REV 02.26",
+      "kind": "manufacturer",
+      "accessed": "2026-12-05",
+      "tier": "primary"
+    },
+    {
+      "id": "rdi-elevation-adapter-instructions",
+      "title": "RDI Elevation Deck Board Adapter Instructions EPN-53557",
+      "url": "https://rdirail.com/wp-content/uploads/sites/3/EPN-53557_RDI_Elevation-Deck-Board-Adapter-Instructions_WEB_RDI25-D-562422.pdf",
+      "revision": "REV 02.26",
+      "kind": "manufacturer",
+      "accessed": "2026-12-05",
+      "tier": "primary"
     }
   ],
   "finishes": [
@@ -268,7 +295,12 @@
       "basis": "manufacturer",
       "salesListing": "listed",
       "salesPriority": null,
-      "materialGroup": "composite"
+      "materialGroup": "composite",
+      "drinkRail": {
+        "kind": "none",
+        "note": "Not listed among RDI cocktail-rail profiles.",
+        "basis": "manufacturer"
+      }
     },
     {
       "id": "rdi-transform",
@@ -345,7 +377,12 @@
       "salesListing": "listed-with-notice",
       "salesPriority": null,
       "salesListingReason": "Cable rail requires 4x4 wood posts; Not all lengths in all styles/colors/heights",
-      "materialGroup": "composite"
+      "materialGroup": "composite",
+      "drinkRail": {
+        "kind": "none",
+        "note": "Not listed among RDI cocktail-rail profiles.",
+        "basis": "manufacturer"
+      }
     },
     {
       "id": "rdi-overlook",
@@ -415,7 +452,12 @@
         ],
         "status": "verified"
       },
-      "materialGroup": "composite"
+      "materialGroup": "composite",
+      "drinkRail": {
+        "kind": "none",
+        "note": "Not listed among RDI cocktail-rail profiles.",
+        "basis": "manufacturer"
+      }
     },
     {
       "id": "rdi-bella-premier",
@@ -481,7 +523,28 @@
       "salesListing": "listed-with-notice",
       "salesPriority": null,
       "salesListingReason": "42 in kits White only; 10 ft level only",
-      "materialGroup": "composite"
+      "materialGroup": "composite",
+      "drinkRail": {
+        "kind": "adapter",
+        "name": "Bella Premier Deck Board Adapter",
+        "lengthsIn": [
+          90
+        ],
+        "piecesPerKit": 2,
+        "kitIncludes": "two 90 in. deck board adapters, four bracket adapters, #10 x 3/4 in. truss-head screws",
+        "heightIn": 0.5,
+        "widthIn": 3.5,
+        "cap": "deck board (not included)",
+        "install": "Between the mounting brackets; posts cut to 36-1/2 in. above the deck when the board runs over the posts (RDI instructions).",
+        "levelOnly": true,
+        "status": "verified",
+        "note": "Adapter profile height/width not published: drawn approximately.",
+        "basis": "manufacturer",
+        "src": [
+          "rdi-bella-adapter-instructions",
+          "rdi-cocktail-rail"
+        ]
+      }
     },
     {
       "id": "rdi-endurance",
@@ -554,7 +617,12 @@
       "basis": "manufacturer",
       "salesListing": "listed",
       "salesPriority": null,
-      "materialGroup": "vinyl"
+      "materialGroup": "vinyl",
+      "drinkRail": {
+        "kind": "none",
+        "note": "Not listed among RDI cocktail-rail profiles.",
+        "basis": "manufacturer"
+      }
     },
     {
       "id": "rdi-finyl-line",
@@ -650,7 +718,20 @@
       "basis": "manufacturer",
       "salesListing": "listed",
       "salesPriority": null,
-      "materialGroup": "vinyl"
+      "materialGroup": "vinyl",
+      "drinkRail": {
+        "kind": "top-rail",
+        "name": "Finyl Line Deck Top rail",
+        "cap": "deck board on the Deck Top rail",
+        "levelOnly": true,
+        "status": "supplier-confirm",
+        "note": "RDI lists Finyl Line among its cocktail-rail profiles (Deck Top top rail); part numbers and profile not recorded here. Supplier confirmation required.",
+        "basis": "manufacturer",
+        "src": [
+          "rdi-2026",
+          "rdi-cocktail-rail"
+        ]
+      }
     },
     {
       "id": "rdi-elevation",
@@ -706,7 +787,31 @@
       "salesListing": "listed-with-notice",
       "salesPriority": null,
       "salesListingReason": "8 ft level 36 in only",
-      "materialGroup": "aluminum"
+      "materialGroup": "aluminum",
+      "drinkRail": {
+        "kind": "adapter",
+        "name": "Elevation Deck Board Adapter (6 ft, 2-pack)",
+        "lengthsIn": [
+          72
+        ],
+        "piecesPerKit": 2,
+        "sku": "73056785",
+        "finishIds": [
+          "rdi--matte-black"
+        ],
+        "heightIn": 0.5,
+        "widthIn": 3,
+        "cap": "deck board (not included)",
+        "install": "On the top rail (added to the Top Rail Beam Kit), cut to the length between post caps (RDI instructions).",
+        "levelOnly": true,
+        "status": "verified",
+        "note": "Adapter profile dimensions not published: drawn approximately.",
+        "basis": "manufacturer",
+        "src": [
+          "rdi-elevation-adapter-instructions",
+          "rdi-cocktail-rail"
+        ]
+      }
     },
     {
       "id": "rdi-avalon",
@@ -936,6 +1041,26 @@
           "rdi-avalon-page"
         ],
         "note": "RDI: 'a top rail (3 styles available) is required and sold separately.' No top rail is named standard; the catalog does not pair top rails with infills. RDI 2026 catalog re-read 11 Nov 2026 for D-03/D-04."
+      },
+      "drinkRail": {
+        "kind": "top-rail",
+        "name": "Avalon Oberon top rail (drink / cocktail rail)",
+        "finishIds": [
+          "rdi--matte-black"
+        ],
+        "skus": {
+          "6ft": "73032042",
+          "8ft": "73032050"
+        },
+        "cap": "deck board installed on top (required)",
+        "levelOnly": true,
+        "status": "verified",
+        "note": "RDI: Oberon is level only and Matte Black only; a deck board must be installed on top. It replaces the standard top rail.",
+        "basis": "manufacturer",
+        "src": [
+          "rdi-2026",
+          "rdi-cocktail-rail"
+        ]
       }
     },
     {
@@ -994,7 +1119,12 @@
       "basis": "manufacturer",
       "salesListing": "listed",
       "salesPriority": null,
-      "materialGroup": "steel"
+      "materialGroup": "steel",
+      "drinkRail": {
+        "kind": "none",
+        "note": "Not listed among RDI cocktail-rail profiles.",
+        "basis": "manufacturer"
+      }
     }
   ],
   "accessories": [

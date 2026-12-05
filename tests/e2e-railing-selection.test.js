@@ -155,3 +155,40 @@ test('railing selection: Tuscany C10 Heavy top rail (CCRR-0530) changes the post
   assert.deepEqual(await posts(), before, 'back to the 6 ft layout');
   assert.deepEqual(errors, []);
 });
+
+test('drink rail: Standard / Drink rail cards first; Drink shows only compatible collections, cap chips, the 3D board and the takeoff; never on stairs; per-section', async () => {
+  const { page, errors } = await h.newPage();
+  await openDesign(page, ALL['multi-stair']);
+  await styleTab(page);
+  assert.deepEqual(await page.locator('[data-rail-type]').evaluateAll((l) => l.map((b) => b.dataset.railType)), ['standard', 'drink']);
+  assert.equal(await page.locator('[data-rail-type="standard"].selected').count(), 1, 'Standard rail by default');
+  await pick(page, '[data-rail-type="drink"]');
+  let r = (await intent(page)).catalogRailing; assert.equal(r.drinkRail, 'field', 'cap matches the decking by default'); assert.equal(r.systemId, 'westbury-tuscany');
+  assert.ok((await kinds(page))['drink-rail-cap'] > 5, '3D drink rail board');
+  await pick(page, '[data-action="rail-more"]');
+  assert.deepEqual(await page.locator('[data-rail-system]').evaluateAll((l) => l.map((b) => b.dataset.railSystem).sort()), ['westbury-bella-cavo', 'westbury-riviera', 'westbury-tuscany', 'westbury-verticable'], 'only Westbury collections with a drink-rail adapter');
+  assert.match(await page.locator('#stepContent').innerText(), /without a manufacturer drink-rail option/);
+  await pick(page, '[data-rail-system="westbury-bella-cavo"]');
+  assert.match(await page.locator('#stepContent').innerText(), /Supplier confirmation required/);
+  await pick(page, '[data-rail-opt="drinkRail|frame"]'); assert.equal((await intent(page)).catalogRailing.drinkRail, 'frame');
+  await pick(page, '[data-rail-brand="rdi-railing"]');
+  r = (await intent(page)).catalogRailing; assert.deepEqual([r.systemId, r.finishId, r.drinkRail], ['rdi-avalon', 'rdi--matte-black', 'frame'], 'Avalon Oberon, Matte Black');
+  assert.deepEqual(await page.locator('[data-rail-finish]').evaluateAll((l) => l.map((b) => b.dataset.railFinish)), ['rdi--matte-black'], 'Oberon finish only');
+  await pick(page, '[data-rail-brand="aos-wood-railing"]');
+  assert.equal(await page.locator('[data-rail-opt="woodTop|std"]').count(), 0, 'wood drink rail: T-top only');
+  assert.equal(await page.locator('[data-rail-opt="drinkRail|lumber"]').count(), 1, '2x6 lumber cap option');
+  // stairs: drink rail is not offered
+  const st = (await intent(page)).staircases[0].id;
+  await railTarget(page, `stair:${st}`);
+  assert.equal(await page.locator('[data-rail-type="drink"]').isDisabled(), true, 'Drink rail disabled on a staircase');
+  await pick(page, '[data-action="rail-target-all"]');
+  await pick(page, '[data-rail-type="standard"]'); assert.equal((await intent(page)).catalogRailing.drinkRail, undefined);
+  // per-section: one edge only
+  const e = (await intent(page)).railEdges[0];
+  await railTarget(page, String(e)); await pick(page, '[data-rail-type="drink"]');
+  r = (await intent(page)).catalogRailing; assert.equal(r.drinkRail, undefined, 'whole deck stays standard'); assert.ok(r.edges[e].drinkRail, 'that edge is a drink rail');
+  // review takeoff
+  await step(page, 7); await pick(page, '[data-path="reviewMode"][data-value="internal"]');
+  assert.match(await page.locator('#stepContent [data-row^="rail-drink"]').first().innerText(), /Drink rail[\s\S]*section/);
+  assert.deepEqual(errors, []);
+});
