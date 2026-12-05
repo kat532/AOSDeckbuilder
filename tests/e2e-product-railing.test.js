@@ -13,7 +13,8 @@ const layoutOf = (m) => ({ posts: m.parts.filter((p) => /^(railing-post|stair-ra
 const pick = async (page, sel) => { const l = page.locator(sel); assert.equal(await l.count(), 1, sel); await l.click(); await settle(page); };
 const panelText = (page) => page.locator('#stepContent').innerText();
 const finishTab = async (page) => { await step(page, RAIL_STEP); await pick(page, '[data-path="railTab"][data-value="finish"]');
-  const more = page.locator('details.rail-more > summary'); if (await more.count()) { await more.click(); await page.waitForTimeout(100); } };
+  // Railing selection improvements (5 Dec 2026): every other system is one tap away under the "Other systems" card.
+  await pick(page, '[data-action="rail-more"]'); };
 
 test('Stage D: existing designs show the mapped default (Westbury Tuscany C10 · Black Fine Texture) without rewriting the file', async () => {
   const { page, errors } = await h.newPage();
@@ -21,7 +22,7 @@ test('Stage D: existing designs show the mapped default (Westbury Tuscany C10 ·
   const q0 = await intent(page), c0 = await colors(page);
   await finishTab(page);
   assert.match(await panelText(page), /Westbury Tuscany C10 · Black Fine Texture/);
-  assert.equal(await page.locator('[data-rail-brand="westbury"].selected').count(), 1);
+  assert.equal(await page.locator('[data-rail-featured="westbury-tuscany"].selected').count(), 1);
   assert.deepEqual(await intent(page), q0, 'opening the step changes nothing'); assert.deepEqual(await colors(page), c0);
   assert.deepEqual(errors, []);
 });
@@ -31,20 +32,20 @@ test('Stage D: switching to RDI applies Avalon · square balusters · Matte Blac
   await openDesign(page, ALL['medium-rect-20x14-stair']);
   const q0 = await intent(page);
   await finishTab(page);
-  await pick(page, '[data-rail-brand="rdi-railing"]');
+  await pick(page, '[data-rail-featured="rdi-avalon"]');
   let q = await intent(page);
   assert.equal(q.catalogRailing.systemId, 'rdi-avalon'); assert.equal(q.catalogRailing.modelId, 'rdi-avalon--square-balusters'); assert.equal(q.catalogRailing.finishId, 'rdi--matte-black');
   assert.deepEqual(layoutOf(model(q)), layoutOf(model(q0)), 'railing placement (posts) and all other geometry unchanged');
   for (const k of ['railing-post', 'top-rail', 'baluster']) assert.deepEqual((await colors(page)).plan[k].colors, ['#1e1e1f'], k);
-  assert.match(await panelText(page), /Pellinore or Tristan/);
+  assert.match(await panelText(page), /Tristan \(AOS default/); assert.equal(await page.locator('[data-rail-opt="topRail|tristan"].selected').count(), 1);
   await pick(page, '[data-rail-finish="rdi--matte-bronze"]');
   assert.deepEqual((await colors(page)).view3d['railing-post'].colors, ['#4a3d32']);
   // Cable infill is selectable and drawn as cables, clearly marked as approximate.
-  await pick(page, '[data-rail-model="rdi-avalon--cable-rail"]');
+  await pick(page, '[data-rail-design="rdi-avalon--cable-rail"]');
   assert.match(await panelText(page), /3D shown approximately/);
   // Families with no black and no published standard ask for a finish before applying.
   await pick(page, '[data-rail-system="rdi-bella-premier"]');
-  assert.match(await panelText(page), /Choose a finish/);
+  assert.match(await panelText(page), /Choose a color/);
   assert.equal((await intent(page)).catalogRailing.systemId, 'rdi-avalon', 'not applied until a finish is chosen');
   await pick(page, '[data-rail-finish="rdi--clay"]');
   assert.equal((await intent(page)).catalogRailing.finishId, 'rdi--clay');
@@ -90,7 +91,7 @@ test('Stage D: AOS wood railing defaults (T-top + black aluminum, in-deck posts)
   await pick(page, `[data-action="rail-target"][data-edge="${edge}"]`);
   await pick(page, '[data-rail-finish="westbury--bronze-fine-texture"]');
   await pick(page, '[data-action="rail-target"][data-edge="all"]');
-  await pick(page, '[data-rail-brand="aos-wood-railing"]'); // wood keeps customized edges without asking
+  await pick(page, '[data-rail-featured="aos-wood-railing"]'); // wood keeps customized edges without asking
   const q = await intent(page);
   assert.equal(q.catalogRailing.modelId, 'aos-wood-railing--ttop-alum'); assert.equal(q.catalogRailing.mounting, 'in-deck');
   assert.equal(q.catalogRailing.finishId, 'aos-wood--brown-treated', 'composite/concept decking → brown treated lumber');

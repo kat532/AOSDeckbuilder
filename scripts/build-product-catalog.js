@@ -83,6 +83,7 @@ const railing = RAIL_LIBS.map(([f, short]) => {
       id: s.id, name: s.name, family: s.family || null, material: s.materialGroup || s.material || null,
       listing: s.salesListing, reason: s.salesListingReason || '', selectable: SELECTABLE.has(s.salesListing),
       heightsIn: s.heightsIn || [], finishIds: s.finishIds || [],
+      ...(s.topRailSelection ? { topRails: s.topRailSelection.options } : {}),
       finishRestrictions: (s.finishRestrictions || []).map((r) => ({ finishIds: r.finishIds, note: r.note || r.restriction || '' })),
       models, render: models.length ? (models.every((m) => m.render === 'placeholder') ? 'placeholder' : models.some((m) => m.render === 'standard') ? 'standard' : 'approximate') : renderClass(sysRec, null),
     });

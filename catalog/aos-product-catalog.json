@@ -3465,6 +3465,11 @@
       "rdi--matte-bronze",
       "rdi--white"
      ],
+     "topRails": [
+      "Pellinore",
+      "Tristan",
+      "Oberon"
+     ],
      "finishRestrictions": [],
      "models": [
       {
@@ -3537,7 +3542,7 @@
     "systemId": "rdi-avalon",
     "modelId": "rdi-avalon--square-balusters",
     "finishId": "rdi--matte-black",
-    "topRail": null,
+    "topRail": "Tristan",
     "assemblyStatus": "pending-verification"
    },
    "noBlackFinishDefault": {

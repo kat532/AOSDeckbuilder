@@ -48,7 +48,7 @@ test('railing products: every selectable system/model is drawn from a product pr
       assert.deepEqual(nonRail(m), nonRail(b), `${name} (${key}): everything but the railing unchanged`);
       assert.deepEqual([m.stats.deckRailLF, m.stats.stairRailLF, m.stats.totalRailLF], [b.stats.deckRailLF, b.stats.stairRailLF, b.stats.totalRailLF], `${name}: railing LF unchanged`);
       assert.deepEqual(m.alerts, b.alerts, `${name}: alerts unchanged`);
-      const infill = m.parts.filter(p => /(baluster|rail-cable|rail-rod|glass-panel|mesh-panel)$/.test(p.kind));
+      const infill = m.parts.filter(p => /(baluster|rail-cable|rail-rod|glass-panel|mesh-panel|infill-panel|lattice-bar)$/.test(p.kind));
       assert.ok(infill.length > 20, `${name}: infill drawn`);
       n++;
     }
@@ -153,4 +153,22 @@ test('railing products: profile fidelity is reported honestly (manufacturer / AO
   assert.equal(A.railProfile({ catalogRailing: TUSCANY }, null).fidelity, 'manufacturer');
   assert.equal(A.railProfile({ catalogRailing: R('aos-wood-railing', 'aos-wood-railing', 'aos-wood-railing--ttop-wood', 'aos-wood--brown-treated') }, null).fidelity, 'aos');
   console.log('# approximate: ' + rows.filter(r => r[1] === 'approximate').map(r => r[0].split(' / ')[0]).filter((v, i, a) => a.indexOf(v) === i).join(', '));
+}));
+
+test('railing selection (5 Dec 2026): Riviera designs, Bella Cavo C90/C91, Sorrento mesh sizes are drawn differently; product stair rails 36 in. above the nosing', () => withHook(() => {
+  const WB = (sys, m) => make({ ...D, catalogRailing: R('westbury', sys, m, 'westbury--black-fine-texture') });
+  const H = D.height, deckBal = (m) => m.parts.filter(p => p.kind === 'baluster'), tall = (m) => { const b = deckBal(m), mx = Math.max(...b.map(p => p.h)); return b.filter(p => p.h > mx - 1e-6).length / b.length; };
+  assert.equal(tall(WB('westbury-riviera', 'westbury-riviera--c31')), 1, 'Riviera I: all balusters to the top rail');
+  const c30 = WB('westbury-riviera', 'westbury-riviera--c30'), short = deckBal(c30);
+  assert.ok(short.every(b => b.y + b.h / 2 < H + 3 - I(5)), 'Riviera C30: balusters stop at the mid rail');
+  for (const [m, f] of [['c32', 1 / 2], ['c33', 1 / 3], ['c34', 1 / 4]]) assert.ok(Math.abs(tall(WB('westbury-riviera', 'westbury-riviera--' + m)) - f) < .12, `${m}: about ${f} of the balusters reach the top rail`);
+  assert.ok(WB('westbury-riviera', 'westbury-riviera--c30r').parts.some(p => p.kind === 'rail-ring'), 'Riviera R rings');
+  assert.ok(!c30.parts.some(p => p.kind === 'rail-ring'));
+  const c90 = WB('westbury-bella-cavo', 'westbury-bella-cavo--c90'), c91 = WB('westbury-bella-cavo', 'westbury-bella-cavo--c91');
+  assert.equal(c90.parts.filter(p => /bottom-rail$/.test(p.kind)).length, 0, 'C90 top rail only'); assert.ok(c91.parts.filter(p => p.kind === 'bottom-rail').length > 5, 'C91 top and bottom rail');
+  const wires = (m) => m.parts.filter(p => /mesh-wire$/.test(p.kind)).length, m60 = wires(WB('westbury-sorrento', 'westbury-sorrento--c60')), m61 = wires(WB('westbury-sorrento', 'westbury-sorrento--c61'));
+  assert.ok(m60 > m61 * 1.3, `2-3/8 in. mesh has more wires (${m60}) than 3-5/8 in. (${m61})`);
+  // Owner 5 Dec 2026: 36 in. preferred stair railing height (top of rail above the nosing line) for product railings.
+  const t = make({ ...D, catalogRailing: TUSCANY }), plain = make(D), st = (m) => m.parts.filter(p => p.kind === 'stair-top-rail');
+  for (const [a, b] of st(t).map((p, i) => [p, st(plain)[i]])) assert.ok(Math.abs((a.y + a.h / (2 * Math.cos(a.rz || 0))) - (b.y + b.h / (2 * Math.cos(b.rz || 0))) - (3 - 2.85)) < .02 || a.y > b.y, 'product stair rail raised to 36 in.');
 }));

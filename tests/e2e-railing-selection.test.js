@@ -1,0 +1,112 @@
+'use strict';
+// Railing selection improvements (owner, 5 Dec 2026): a visual railing picker for consultations.
+//  - three featured systems + "Other systems" (every other supported family); Westbury codes that differ only by
+//    square/round balusters (or mesh opening) are ONE design with a simple option, only where Westbury offers it;
+//  - every design, option and color James can pick changes the 3D railing (or is labeled approximate);
+//  - whole-deck and per-edge/per-stair choices stay independent; saved model IDs reopen on the right design.
+const test = require('node:test');
+const { assert, ALL, harness, openDesign, step, intent, settle, saveFile, reopen } = require('./c6-helpers');
+
+const h = harness(test);
+const pick = async (page, sel) => { const l = page.locator(sel); assert.equal(await l.count(), 1, sel); await l.click(); await settle(page); };
+const styleTab = async (page) => { await step(page, 5); await pick(page, '[data-path="railTab"][data-value="finish"]'); };
+// The railing exactly as the 3D view builds it in the app (product hook installed), per kind, with colors.
+const rail3d = (page) => page.evaluate(() => { const C = window.DeckCore, m = C.make(C.sanitize(structuredClone(window.AOSDeckStudioTest.intent())));
+  return JSON.stringify(m.parts.filter((p) => p.group === 'rail').map(({ id, ...p }) => p)); });
+const kinds = async (page) => { const c = {}; for (const p of JSON.parse(await rail3d(page))) c[p.kind] = (c[p.kind] || 0) + 1; return c; };
+const sel = async (page) => { const r = (await intent(page)).catalogRailing; return r && [r.systemId, r.modelId, r.finishId].join(' '); };
+
+test('railing selection: featured systems + Other systems; Riviera shows 6 designs (not 12) with Square/Round; options only where Westbury offers them', async () => {
+  const { page, errors } = await h.newPage();
+  await openDesign(page, ALL['multi-stair']);
+  await styleTab(page);
+  assert.deepEqual(await page.locator('[data-rail-featured]').evaluateAll((l) => l.map((b) => b.dataset.railFeatured)), ['westbury-tuscany', 'rdi-avalon', 'aos-wood-railing']);
+  assert.equal(await page.locator('[data-rail-featured="westbury-tuscany"].selected').count(), 1, 'AOS default selected');
+  assert.equal(await page.locator('[data-rail-system]').count(), 0, 'other systems stay out of the way until asked for');
+  // Tuscany: one design, Square/Round option (C10/C101).
+  assert.equal(await page.locator('[data-rail-design]').count(), 0);
+  assert.deepEqual(await page.locator('[data-rail-model]').evaluateAll((l) => l.map((b) => b.dataset.railModel)), ['westbury-tuscany--c10', 'westbury-tuscany--c101']);
+  await pick(page, '[data-action="rail-more"]');
+  const others = await page.locator('[data-rail-system]').evaluateAll((l) => l.map((b) => [b.dataset.railSystem, b.disabled]));
+  assert.ok(others.length >= 13, 'every other supported family is listed');
+  assert.deepEqual(others.find((x) => x[0] === 'westbury-montego'), ['westbury-montego', true], 'Montego listed but held (owner W04)');
+  await pick(page, '[data-rail-system="westbury-riviera"]');
+  assert.deepEqual(await page.locator('[data-rail-design]').evaluateAll((l) => l.map((b) => b.dataset.railDesign)), ['riviera', 'riviera-r', 'riviera-i', 'riviera-ii', 'riviera-iii', 'riviera-iv']);
+  assert.equal(await page.locator('[data-rail-model]').count(), 2, 'Square / Round');
+  // Families without interchangeable balusters show no Square/Round option.
+  for (const s of ['westbury-verticable', 'westbury-bella-cavo', 'westbury-veranda']) {
+    await pick(page, '[data-action="rail-more"]'); await pick(page, `[data-rail-system="${s}"]`);
+    assert.equal(await page.locator('[data-rail-model]').count(), 0, `${s}: no Square/Round option`);
+  }
+  await pick(page, '[data-action="rail-more"]'); await pick(page, '[data-rail-system="westbury-sorrento"]');
+  assert.deepEqual(await page.locator('[data-rail-model]').evaluateAll((l) => l.map((b) => b.innerText.split('\n')[0])), ['2-3/8 in. mesh', '3-5/8 in. mesh'], 'Sorrento: mesh opening option');
+  assert.deepEqual(errors, []);
+});
+
+test('railing selection: every design, option and color picked in the panel changes the 3D railing', async () => {
+  const { page, errors } = await h.newPage();
+  await openDesign(page, ALL['multi-stair']);
+  await styleTab(page);
+  let prev = await rail3d(page);
+  const changes = async (selector, what) => { await pick(page, selector); const now = await rail3d(page); assert.notEqual(now, prev, `${what}: the 3D railing changes`); prev = now; };
+  await changes('[data-rail-model="westbury-tuscany--c101"]', 'Tuscany round balusters');
+  await changes('[data-rail-finish="westbury--bronze-fine-texture"]', 'Tuscany bronze');
+  await pick(page, '[data-action="rail-two-tone"]');
+  await changes('[data-rail-opt="postFinish|westbury--white-fine-texture"]', 'post color');
+  await changes('[data-rail-opt="infillFinish|westbury--black-fine-texture"]', 'baluster color');
+  assert.match(await page.locator('#stepContent').innerText(), /supplier verification required/i, 'separate baluster color flagged (owner 5 Dec 2026)');
+  await pick(page, '[data-rail-opt="postFinish|same"]'); await pick(page, '[data-rail-opt="infillFinish|same"]'); prev = await rail3d(page);
+  await pick(page, '[data-action="rail-more"]');
+  await changes('[data-rail-system="westbury-riviera"]', 'Riviera');
+  assert.match(await sel(page), /westbury-riviera--c301 /, 'round balusters carried over to Riviera');
+  for (const d of ['riviera-r', 'riviera-i', 'riviera-ii', 'riviera-iii', 'riviera-iv', 'riviera']) await changes(`[data-rail-design="${d}"]`, d);
+  await changes('[data-rail-model="westbury-riviera--c30"]', 'Riviera square');
+  assert.ok((await kinds(page))['mid-rail'] > 5);
+  await pick(page, '[data-rail-design="riviera-r"]'); assert.ok((await kinds(page))['rail-ring'] > 50, 'Riviera R rings'); prev = await rail3d(page);
+  await pick(page, '[data-action="rail-more"]'); await changes('[data-rail-system="westbury-bella-cavo"]', 'Bella Cavo');
+  await changes('[data-rail-design="westbury-bella-cavo--c91"]', 'Bella Cavo two-rail');
+  assert.ok((await kinds(page))['bottom-rail'] > 5, 'C91 has a bottom rail');
+  await changes('[data-rail-design="westbury-bella-cavo--c90"]', 'Bella Cavo one-rail');
+  assert.equal((await kinds(page))['bottom-rail'] || 0, 0, 'C90: top rail only (Westbury)');
+  await pick(page, '[data-action="rail-more"]'); await changes('[data-rail-system="westbury-sorrento"]', 'Sorrento');
+  await changes('[data-rail-model="westbury-sorrento--c61"]', 'Sorrento 3-5/8 in. mesh');
+  await changes('[data-rail-featured="rdi-avalon"]', 'RDI Avalon');
+  for (const d of ['rdi-avalon--square-balusters-2-to-3', 'rdi-avalon--cable-rail', 'rdi-avalon--horizontal-rod-matte-bla', 'rdi-avalon--square-balusters']) await changes(`[data-rail-design="${d}"]`, d);
+  await changes('[data-rail-finish="rdi--white"]', 'Avalon white');
+  await pick(page, '[data-rail-opt="topRail|pellinore"]');
+  assert.equal((await intent(page)).catalogRailing.topRail, 'pellinore');
+  assert.match(await page.locator('#stepContent').innerText(), /same approximate rail profile/, 'top rail profile: honestly approximate');
+  await pick(page, '[data-action="rail-more"]'); await pick(page, '[data-rail-system="rdi-finyl-line"]'); await pick(page, '[data-rail-finish="rdi--white"]'); prev = await rail3d(page);
+  for (const d of ['rdi-finyl-line--turned-balusters', 'rdi-finyl-line--chippendale-panel', 'rdi-finyl-line--freeport-panel', 'rdi-finyl-line--3x6-decorative-screen-pa', 'rdi-finyl-line--black-round-aluminum-bal']) await changes(`[data-rail-design="${d}"]`, d);
+  await changes('[data-rail-featured="aos-wood-railing"]', 'AOS wood');
+  await changes('[data-rail-opt="woodTop|std"]', 'standard top');
+  await changes('[data-rail-opt="woodInfill|wood"]', '2x2 wood balusters');
+  await changes('[data-rail-opt="balusterMount|between"]', 'between rails');
+  await changes('[data-rail-opt="postTop|pyramid"]', 'pyramid caps');
+  await changes('[data-rail-opt="postTop|flat"]', 'flat caps');
+  await changes('[data-rail-finish="aos-wood--green-treated"]', 'green treated lumber');
+  assert.deepEqual(errors, []);
+});
+
+test('railing selection: per-edge and per-stair picks change only that section; saved model IDs reopen on the right design and option', async () => {
+  const { page, errors } = await h.newPage();
+  await openDesign(page, ALL['multi-stair']);
+  await styleTab(page);
+  const q0 = await intent(page), [e1, e2] = q0.railEdges, st = q0.staircases[0].id;
+  await pick(page, `[data-action="rail-target"][data-edge="${e1}"]`);
+  await pick(page, '[data-action="rail-more"]'); await pick(page, '[data-rail-system="westbury-riviera"]');
+  await pick(page, '[data-rail-design="riviera-iii"]'); await pick(page, '[data-rail-model="westbury-riviera--c331"]');
+  await pick(page, `[data-action="rail-target"][data-edge="stair:${st}"]`);
+  await pick(page, '[data-rail-featured="aos-wood-railing"]');
+  const r = (await intent(page)).catalogRailing;
+  assert.equal(r.systemId, 'westbury-tuscany', 'the whole-deck railing is unchanged');
+  assert.equal(r.edges[e1].modelId, 'westbury-riviera--c331'); assert.equal(r.edges[e2], undefined, 'other edges untouched');
+  assert.equal(r.stairs[st].systemId, 'aos-wood-railing');
+  assert.deepEqual(Object.keys(r.stairs), [st]);
+  const saved = await saveFile(page), re = await reopen(h, saved.file);
+  assert.deepEqual((await intent(re.page)).catalogRailing, r, 'saved IDs unchanged');
+  await styleTab(re.page); await pick(re.page, `[data-action="rail-target"][data-edge="${e1}"]`);
+  assert.equal(await re.page.locator('[data-rail-design="riviera-iii"].selected').count(), 1, 'reopens on Riviera III');
+  assert.equal(await re.page.locator('[data-rail-model="westbury-riviera--c331"].selected').count(), 1, 'with Round selected');
+  assert.deepEqual(errors, []); assert.deepEqual(re.errors, []);
+});

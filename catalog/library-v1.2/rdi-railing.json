@@ -1087,7 +1087,8 @@
       "postMount": "surface/base",
       "modelId": "rdi-avalon--square-balusters",
       "modelNote": "D-03 (11 Nov 2026): manufacturer-verified vertical pickets (Avalon pre-assembled 3/4 in square-baluster panel) with the corresponding standard top rail. The infill is verified. RDI names no standard top rail (Pellinore, Tristan; Oberon is level-only), so the top rail is not set and the assembly is not treated as verified until the exact top rail is identified. No SKU invented.",
-      "topRail": null,
+      "topRail": "Tristan",
+      "topRailNote": "Owner decision 5 Dec 2026: \"RDI Avalon: Tristan top rail as our default; Pellinore remains an option.\" AOS sales preference, not an RDI standard.",
       "assemblyStatus": "pending-verification"
     },
     "defaultBlackFinishBySystem": {
