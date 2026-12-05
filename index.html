@@ -3198,7 +3198,7 @@ function make(raw){if(!raw)return {intent:null,parts:[],counts:{},alerts:[],stat
      // one panel per bay on level runs; on a stair, vertical-edged slices so the panel follows the slope (a parallelogram)
      for(let k=0;k<nSl;k++){const sv=clear0+I(.25)+w*(k+.5);
       const gl=P.archetype==='glass',me=P.archetype==='mesh';
-      add(kindOf(gl?'glass-panel':me?'mesh-panel':'infill-panel'),'rail',at(sv)[0],(upperBot+lowerTop)/2+sv*tz,at(sv)[1],w+(nSl>1?.002:0),h,I(gl?.25:me?.12:.5),gl?'#cfe3e8':C.infill,{yaw:T.yaw,mat:gl||me?'glass':'metal',connect:cn,label:gl?'1/4 in. tempered glass panel':me?'stainless mesh panel':'decorative infill panel (pattern not drawn)'});}
+      add(kindOf(gl?'glass-panel':me?'mesh-panel':'infill-panel'),'rail',at(sv)[0],(upperBot+lowerTop)/2+sv*tz,at(sv)[1],w+(nSl>1&&!gl&&!me?.002:0),h,I(gl?(nSl>1?.08:.25):me?.08:.5),gl?'#cfe3e8':C.infill,{yaw:T.yaw,mat:gl||me?'glass':'metal',connect:cn,label:gl?'1/4 in. tempered glass panel':me?'stainless mesh panel':'decorative infill panel (pattern not drawn)'});}
      // Sorrento mesh: a square wire grid at the selected opening, so 2-3/8 and 3-5/8 in. mesh read differently.
      if(P.archetype==='mesh'&&P.meshIn){const sp=I(P.meshIn),wd=I(.16),h=upperBot-lowerTop,nv=Math.floor(S/sp),nh=Math.floor(h*cosS/sp);
       for(let k=1;k<=nv;k++){const sv=clear0+(S-nv*sp)/2+sp*(k-.5);add(kindOf('mesh-wire'),'rail',at(sv)[0],(upperBot+lowerTop)/2+sv*tz,at(sv)[1],wd,h,wd,C.infill,{yaw:T.yaw,mat:'metal',connect:cn,label:'mesh wire'});}
@@ -3617,12 +3617,13 @@ function buildSeamGeometry(seams){const data=[];
 const SIDING_CODE={lap:5,'board-batten':6,shake:7,brick:8};
 // Product library: subtle board-to-board variation for selected catalog decking colors only (3D only).
 const partColor=p=>(global.DeckAppearance&&global.DeckAppearance.shade&&global.DeckAppearance.shade(p))||p.color;
+const RAIL_SEE_THROUGH=/^(stair-)?(glass-panel|mesh-panel)$/,RAIL_GLASS_ALPHA=.2,RAIL_MESH_ALPHA=.1;
 function matCode(p){if(p.kind==='opening-glass'||p.mat==='glass')return 9;if(p.mat==='siding')return SIDING_CODE[p.siding]??5;
  return p.mat==='wood'?0:p.mat==='metal'?1:p.mat==='ground'?2:p.mat==='concrete'?3:4;}
 const SHADOW_KINDS=/^(post-6x6|landing-post|railing-post|post-cap|top-rail|bottom-rail|baluster|stair-(tread|riser|stringer|skirt|rail-post|top-rail|bottom-rail|baluster)|landing-(board|frame|fascia))$/;
 function buildShadowGeometry(model,parts){const poly=model.geometry?.poly||[],H=model.intent?.height||0,out=[];
  if(poly.length>=3&&global.AOSGeometry)for(const tri of global.AOSGeometry.triangulate(poly))for(const v of tri)out.push(v[0],H,v[1],0,1,0,0,0,0,0,0,0);
- const rest=buildGeometry(parts.filter(p=>SHADOW_KINDS.test(p.kind)));const all=new Float32Array(out.length+rest.length);all.set(out,0);all.set(rest,out.length);return all;}
+ const rest=buildGeometry(parts.filter(p=>SHADOW_KINDS.test(p.kind)&&!RAIL_SEE_THROUGH.test(p.kind)));const all=new Float32Array(out.length+rest.length);all.set(out,0);all.set(rest,out.length);return all;}
 // Owner visual corrections C2: board-local wood coordinates. Every clipped piece of one physical board (field boards
 // are clipped by the outline's triangles, so a board is usually several pieces) shares the board's axis, its across
 // extent and one deterministic seed: grain is continuous across the pieces and the board is one tone end to end.
@@ -3771,7 +3772,7 @@ class Renderer3D{
   this.canvas=canvas;this.gl=canvas.getContext('webgl',{alpha:true,antialias:true,depth:true,stencil:true,preserveDrawingBuffer:true});
   this.model=null;this.showStructure=false;this.panMode=false;this.radius=29;this.az=.56;this.el=.48;this.pointerMap=new Map();this.target=[0,2.4,6];
   if(!this.gl){this.soft=true;this.ctx=canvas.getContext('2d');this.installEvents();return;}
-  const gl=this.gl;this.progs={main:program(gl,'main'),ground:program(gl,'ground'),siding:program(gl,'siding')};this.prog=this.progs.main;this.buffers={lawn:gl.createBuffer(),main:gl.createBuffer(),ground:gl.createBuffer(),siding:gl.createBuffer()};this.counts={lawn:0,main:0,ground:0,siding:0};this.buffer=this.buffers.main;this.seamBuffer=gl.createBuffer();this.shadowBuffer=gl.createBuffer();this.groundBuffer=gl.createBuffer();this.hasStencil=(gl.getParameter(gl.STENCIL_BITS)||0)>0;
+  const gl=this.gl;this.progs={main:program(gl,'main'),ground:program(gl,'ground'),siding:program(gl,'siding')};this.prog=this.progs.main;this.buffers={lawn:gl.createBuffer(),main:gl.createBuffer(),ground:gl.createBuffer(),siding:gl.createBuffer(),glass:gl.createBuffer(),mesh:gl.createBuffer()};this.counts={lawn:0,main:0,ground:0,siding:0,glass:0,mesh:0};this.buffer=this.buffers.main;this.seamBuffer=gl.createBuffer();this.shadowBuffer=gl.createBuffer();this.groundBuffer=gl.createBuffer();this.hasStencil=(gl.getParameter(gl.STENCIL_BITS)||0)>0;
   // V5.2 B3: one small (128 x 128) tiling noise texture made here in code, with mipmaps so distant
   // lawn and concrete stay smooth. Three independent noise scales in R, G and B. No download.
   {const N=128,data=new Uint8Array(N*N*4),seed=(i,j,k)=>{const v=Math.sin((i%N)*127.1+(j%N)*311.7+k*74.7)*43758.5453;return v-Math.floor(v);};
@@ -3895,8 +3896,9 @@ class Renderer3D{
   this.finishSeams=this.showStructure?[]:buildFinishSeams(this.visibleParts);
   WOOD_INFO=woodInfo(model,this.visibleParts);UNDER_DECK=!this.showStructure;
   if(!this.gl){this.draw();return;}
-  const gl=this.gl,bucket={lawn:[],main:[],ground:[],siding:[]};
-  for(const p of this.visibleParts)bucket[p.kind==='earth'?'lawn':p.profile2d?'main':progOf(matCode(p))].push(p);
+  const gl=this.gl,bucket={lawn:[],main:[],ground:[],siding:[],glass:[],mesh:[]};
+  // Railing fix (5 Dec 2026): Westbury Veranda glass and Sorrento mesh panels are see-through, drawn last with blending.
+  for(const p of this.visibleParts)bucket[p.kind==='earth'?'lawn':RAIL_SEE_THROUGH.test(p.kind)?(/mesh/.test(p.kind)?'mesh':'glass'):p.profile2d?'main':progOf(matCode(p))].push(p);
   // C5: post bases are drawn with the scene (presentation only; never part of the model or of a member's own geometry).
   for(const p of this.visibleParts)if(POST_ON_FOOTING.test(p.kind))bucket.main.push(...postBaseParts(p));
   this.vertices=0;for(const k of Object.keys(bucket)){const data=buildGeometry(bucket[k]);this.counts[k]=data.length/12;this.vertices+=this.counts[k];
@@ -3984,6 +3986,9 @@ class Renderer3D{
    // Half lawn, half whatever is behind it (sky color, or a footing below grade); the result is
    // opaque so the page background never shows through.
    gl.enable(gl.BLEND);gl.blendColor(0,0,0,.45);gl.blendFuncSeparate(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA,gl.ONE,gl.ZERO);gl.depthMask(false);gl.drawArrays(gl.TRIANGLES,0,this.groundVertices);gl.depthMask(true);gl.disable(gl.BLEND);}
+  // See-through railing panels last: blended over everything already drawn, depth-tested but not written, both faces.
+  for(const [k,a] of [['mesh',RAIL_MESH_ALPHA],['glass',RAIL_GLASS_ALPHA]]){if(!this.counts[k])continue;use('main');gl.uniform1f(loc.alpha,a);gl.bindBuffer(gl.ARRAY_BUFFER,this.buffers[k]);vertexPointers();
+   gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);gl.depthMask(false);gl.drawArrays(gl.TRIANGLES,0,this.counts[k]);gl.depthMask(true);gl.disable(gl.BLEND);gl.enable(gl.CULL_FACE);gl.uniform1f(loc.alpha,1);}
  }
  drawSoftware(){
   if(!this.model||!this.ctx)return;
@@ -4040,7 +4045,7 @@ class Renderer3D{
       if(dot(n,eye.map((v,i)=>v-center[i]))<0)continue;
       const points=f.ii.map(i=>projs[i]);if(points.some(p=>!p))continue;
       const depth=points.reduce((t,p)=>t+p[2],0)/points.length;
-      polys.push({points,depth,color:shade(part.color,n),top:n[1]>.9,kind:part.kind,group:part.group});
+      polys.push({points,depth,color:shade(part.color,n),top:n[1]>.9,kind:part.kind,group:part.group,alpha:RAIL_SEE_THROUGH.test(part.kind)?(/mesh/.test(part.kind)?RAIL_MESH_ALPHA:RAIL_GLASS_ALPHA):1});
     }
   }
   // Opaque-surface painter order is stable for finish-over-structure on Canvas-only devices.
@@ -4072,7 +4077,7 @@ class Renderer3D{
       ctx.fillStyle=p.color;ctx.fill();continue;
     }
     if(p.kind==='finish-seam'){ctx.beginPath();ctx.moveTo(p.points[0][0],p.points[0][1]);ctx.lineTo(p.points[1][0],p.points[1][1]);ctx.strokeStyle=p.color;ctx.lineWidth=1.35;ctx.stroke();continue;}
-    ctx.beginPath();ctx.moveTo(p.points[0][0],p.points[0][1]);for(let i=1;i<p.points.length;i++)ctx.lineTo(p.points[i][0],p.points[i][1]);ctx.closePath();ctx.fillStyle=p.color;ctx.fill();
+    ctx.beginPath();ctx.moveTo(p.points[0][0],p.points[0][1]);for(let i=1;i<p.points.length;i++)ctx.lineTo(p.points[i][0],p.points[i][1]);ctx.closePath();ctx.fillStyle=p.color;if(p.alpha<1){ctx.globalAlpha=p.alpha;ctx.fill();ctx.globalAlpha=1;}else ctx.fill();
     if(['picture-frame','required-divider','stair-tread','stair-riser'].includes(p.kind)){
       ctx.strokeStyle='rgba(44,37,32,.21)';ctx.lineWidth=.6;ctx.stroke();
       if(p.top&&p.kind==='field-board'&&p.points.length===4){
