@@ -84,6 +84,8 @@ const railing = RAIL_LIBS.map(([f, short]) => {
       listing: s.salesListing, reason: s.salesListingReason || '', selectable: SELECTABLE.has(s.salesListing),
       heightsIn: s.heightsIn || [], finishIds: s.finishIds || [],
       ...(s.topRailSelection ? { topRails: s.topRailSelection.options } : {}),
+      // Railing span corrections (owner, 5 Dec 2026): code-report span configurations and top-rail options (manufacturer data).
+      ...(s.codeReportSpans ? { codeReportSpans: s.codeReportSpans } : {}), ...(s.topRailOptions ? { topRailOptions: s.topRailOptions } : {}),
       // Railing span optimization (5 Dec 2026): sold section lengths (ft), level and stair, from the manufacturer records.
       ...(s.sections ? { sections: { level: [...new Set(Object.values(s.sections.levelLengthsFt || {}).filter(Array.isArray).flat())].sort((x, y) => x - y),
         stair: [...new Set(Object.values(s.sections.stairLengthsFt || {}).filter(Array.isArray).flat())].sort((x, y) => x - y) } } : {}),

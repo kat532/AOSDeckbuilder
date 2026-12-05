@@ -2725,6 +2725,49 @@
       "westbury--satin-black",
       "westbury--black-fine-texture"
      ],
+     "codeReportSpans": [
+      {
+       "report": "CCRR-0530",
+       "revision": "2026-10-01",
+       "model": "C10",
+       "topRail": "heavy",
+       "guardHeightIn": 36,
+       "occupancy": "IRC residential",
+       "post": "2 in. square",
+       "mounting": "surface mount",
+       "maxRailLengthIn": 96,
+       "basis": "manufacturer",
+       "status": "owner-provided; confirm against the full CCRR-0530 table",
+       "note": "Owner (5 Dec 2026): CCRR-0530 revised 1 Oct 2026 includes an 8 ft level railing configuration for Tuscany C10 Heavy at 36 in. residential. Intertek index text: 'Level guards are provided with rail lengths up to 96'; 'Tuscany C10 Hvy ... 2\" Square ... Surface Mount IRC and FBC-Residential'. The full PDF could not be retrieved from this workspace."
+      },
+      {
+       "report": "CCRR-0530",
+       "revision": "2026-10-01",
+       "model": "C10",
+       "topRail": "standard",
+       "guardHeightIn": 42,
+       "occupancy": "IRC residential",
+       "maxRailLengthIn": 72,
+       "basis": "manufacturer",
+       "status": "index text only",
+       "note": "Intertek index text: 'Tuscany C10 6' x 42\" IRC and FBC-Residential'. Standard C10 is kept at 6 ft (also the CCRR-0163 4-6 ft section limit)."
+      }
+     ],
+     "topRailOptions": {
+      "options": [
+       "standard",
+       "heavy"
+      ],
+      "heavyAppliesTo": [
+       "C10"
+      ],
+      "note": "DSI heavy top rail ('designed to meet the 2018 and 2021 IRC and IBC codes'), featured on Tuscany and VertiCable. CCRR-0530 lists Tuscany Style C10 and C10 Hvy; C101 (round) is not listed with the heavy rail.",
+      "src": [
+       "dsi-technical-resources",
+       "ccrr-0530-rev-2026-10-01"
+      ],
+      "status": "verified"
+     },
      "sections": {
       "level": [
        4,

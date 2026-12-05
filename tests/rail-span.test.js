@@ -119,3 +119,30 @@ test('stair flights: the fewest equal bays along the rail slope within the stair
     for (const x of st) assert.ok(x.lengthFt === null || x.lengthFt <= 6, `${name}: stair sections ≤ 6 ft`);
   }
 }));
+
+test('CCRR-0530 (rev. 10-01-2026): Tuscany C10 HEAVY top rail at 36 in. surface mount gets 8 ft sections; standard C10, round C101 and the rest stay at 6 ft', () => withHook(() => {
+  const heavy = { ...TUSCANY, topRail: 'heavy' }, c101h = { ...TUSCANY, modelId: 'westbury-tuscany--c101', topRail: 'heavy' };
+  const bays = (w, r) => runs(make({ ...rect(w, 10, { railEdges: [2] }), catalogRailing: r })).get(2).length;
+  assert.deepEqual([12, 16, 17, 24, 25].map(w => bays(w, heavy)), [2, 2, 3, 3, 3], 'heavy: ≤ 8 ft clear');
+  assert.deepEqual([12, 16, 17, 24, 25].map(w => bays(w, TUSCANY)), [2, 3, 3, 4, 4], 'standard C10: ≤ 6 ft');
+  assert.deepEqual([16, 24].map(w => bays(w, c101h)), [3, 4], 'C101 is not listed with the heavy rail: 6 ft');
+  const m = make({ ...rect(16, 10, { railEdges: [2] }), catalogRailing: heavy });
+  assert.deepEqual(m.materials.railing.levelSections, [{ lengthFt: 8, count: 2 }]);
+  assert.equal(m.counts.railSupports, 2, 'Tuscany 7-8 ft sections include one railing support each');
+  const span = W.AOSAppearance.create(CAT).railSpan({ catalogRailing: heavy }, null);
+  assert.match(span.basis, /CCRR-0530 \(rev\. 2026-10-01\).*36 in\..*surface mount.*96 in/);
+  assert.equal(W.AOSAppearance.create(CAT).railSpan({ catalogRailing: TUSCANY }, null).maxClear, 6);
+  for (const sys of ['westbury-riviera', 'westbury-verticable', 'westbury-bella-cavo', 'westbury-veranda', 'westbury-sorrento']) {
+    const s = CAT.railing[0].systems.find(x => x.id === sys); assert.equal(W.AOSAppearance.create(CAT).railSpan({ catalogRailing: R('westbury', sys, s.models[0].id, s.finishIds[0], { topRail: 'heavy' }) }, null).maxClear, 6, `${sys}: 6 ft (no longer span verified)`);
+  }
+}));
+
+test('Sorrento C60/C61 is welded stainless-steel mesh (open wire grid, no glass); Veranda C70 is the glass system', () => withHook(() => {
+  const sor = make({ ...rect(16, 10), catalogRailing: R('westbury', 'westbury-sorrento', 'westbury-sorrento--c60', 'westbury--black-fine-texture') });
+  const ver = make({ ...rect(16, 10), catalogRailing: R('westbury', 'westbury-veranda', 'westbury-veranda--c70', 'westbury--black-fine-texture') });
+  assert.equal(sor.parts.filter(p => /glass|mesh-panel/.test(p.kind) || p.mat === 'glass').length, 0, 'Sorrento: no glass and no panel surface');
+  const wires = sor.parts.filter(p => p.kind === 'mesh-wire');
+  assert.ok(wires.length > 50 && wires.every(p => p.color === '#b9bec2' && p.mat === 'metal'), 'stainless wires');
+  assert.ok(ver.parts.filter(p => p.kind === 'glass-panel').length > 3 && ver.parts.filter(p => p.kind === 'glass-panel').every(p => p.mat === 'glass'), 'Veranda: glass panels');
+  assert.equal(ver.parts.filter(p => p.kind === 'mesh-wire').length, 0);
+}));

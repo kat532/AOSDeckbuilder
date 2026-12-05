@@ -59,7 +59,8 @@ function create(cat){
   'westbury-bella-cavo':{...ALU,archetype:'cable-h',fidelity:'approximate',cableOC:3,dims:'Bella Cavo: horizontal 1/8 in. cables at 3 in. on center; C90 top rail only, C91 top and bottom rail (Westbury); posts approximate.',
    models:{'westbury-bella-cavo--c90':{noBottomRail:true}}},
   'westbury-veranda':{...ALU,archetype:'glass',fidelity:'approximate',dims:'Veranda: 1/4 in. tempered glass panel between rails (Westbury); clips and rail profiles approximate.'},
-  'westbury-sorrento':{...ALU,archetype:'mesh',fidelity:'approximate',meshIn:2.375,dims:'Sorrento: stainless mesh drawn as a square grid at the selected opening (2-3/8 or 3-5/8 in.); wire and frame profiles approximate. No matching stair section (owner W11).',
+  // Sorrento is welded STAINLESS-STEEL mesh (Westbury), not glass: drawn as an open stainless wire grid with no panel surface.
+  'westbury-sorrento':{...ALU,archetype:'mesh',fidelity:'approximate',meshIn:2.375,meshHex:'#b9bec2',dims:'Sorrento: welded stainless-steel mesh (not glass), drawn as an open stainless wire grid at the selected opening (2-3/8 or 3-5/8 in.); wire gauge and frame profile approximate. No matching stair section (owner W11).',
    models:{'westbury-sorrento--c61':{meshIn:3.625}}},
   'rdi-avalon':{...ALU,topW:2.25,topH:1.75,botW:1.5,botH:1.25,fidelity:'approximate',dims:'Avalon: 2-1/2 in. posts and 3/4 in. square balusters (RDI). Top rail: Tristan (AOS default, owner 5 Dec 2026) or Pellinore; both drawn with the same approximate rail profile (RDI publishes no section dimensions).',
    models:{'rdi-avalon--cable-rail':{archetype:'cable-h',cableOC:3},'rdi-avalon--horizontal-rod-matte-bla':{archetype:'rod-h',rodW:.5,cableOC:3.5},'rdi-avalon--square-balusters-2-to-3':{midRail:{w:1.5,h:1.25,drop:4.5}}}},
@@ -118,7 +119,15 @@ function create(cat){
   const P={...(PROFILE[p.systemId]||ALU),...((PROFILE[p.systemId]||{}).models||{})[p.modelId]},postW=(P.postW||2.5)/12;
   if(p.brandId==='aos-wood-railing')return {maxOC:6,postW:3.5/12,sections:[],stairSections:[],support:null,basis:'AOS wood railing: owner design target 6 ft on center (D4; not a verified structural limit)'};
   const lv=s.sections?.level?.length?s.sections.level:[6],st=s.sections?.stair?.length?s.sections.stair:lv;
-  if(p.brandId==='westbury'){const cap=l=>l.filter(x=>x<=6);return {maxClear:6,postW,sections:cap(lv),stairSections:cap(st),support:SPAN_SUPPORT[p.systemId]||null,basis:'Westbury code report CCRR-0163 covers 4-6 ft sections: at most 6 ft between posts'};}
+  if(p.brandId==='westbury'){
+   // Owner (5 Dec 2026): the longest VERIFIED span for the actual configuration. A code-report entry applies only when the
+   // model, top rail, guard height (Deck Studio draws 36 in.) and mounting (surface mount, owner W06) all match; otherwise 6 ft.
+   const code=(s.models.find(m=>m.id===p.modelId)?.code)||'',top=p.topRail==='heavy'?'heavy':'standard';
+   const hit=(s.codeReportSpans||[]).filter(c=>c.model===code&&c.topRail===top&&c.guardHeightIn===36&&(!c.mounting||c.mounting==='surface mount')).sort((a,b)=>b.maxRailLengthIn-a.maxRailLengthIn)[0];
+   const mc=hit&&hit.maxRailLengthIn>72?hit.maxRailLengthIn/12:6,cap=l=>l.filter(x=>x<=mc+1e-9);
+   const support=mc>6&&p.systemId==='westbury-tuscany'?{overFt:6,count:1,basis:'Tuscany 7-8 ft sections include one railing support'}:SPAN_SUPPORT[p.systemId]||null;
+   return {maxClear:mc,postW,sections:cap(lv),stairSections:cap(st).filter(x=>x<=6),maxClearStair:6,support,
+    basis:hit&&mc>6?`${hit.report} (rev. ${hit.revision}): Tuscany ${code} heavy top rail, ${hit.guardHeightIn} in., ${hit.occupancy}, ${hit.post||'posts per report'}, ${hit.mounting} — rail lengths up to ${hit.maxRailLengthIn} in. (${hit.status})`:'Westbury: 6 ft between posts (CCRR-0163 covers 4-6 ft sections; no longer span verified for this configuration)'};}
   const isStair=Boolean(ref&&ref.stair!=null&&!ref.level),L=isStair?st:lv;
   return {maxClear:Math.max(...lv),maxClearStair:Math.max(...st),postW,sections:lv,stairSections:st,support:SPAN_SUPPORT[p.systemId]||null,basis:`RDI ${s.name}: longest kit ${Math.max(...lv)} ft level / ${Math.max(...st)} ft stair (RDI states no maximum post spacing)`};}
  function railProfile(q,ref){const p=railPick(q,ref);if(!p||!p.systemId)return null;const base=PROFILE[p.systemId];if(!base)return null;
@@ -129,6 +138,7 @@ function create(cat){
   const pf=p.postFinishId&&base.separatePostFinish&&finishes.get(p.postFinishId),inf=p.infillFinishId&&base.separateInfillFinish&&finishes.get(p.infillFinishId);
   out.colors={rail:hex,post:pf?pf.look.hex:hex,infill:out.infillHex||(inf?inf.look.hex:hex),cap:hex,handrail:base.handrail?base.handrail.hex:hex};
   if(p.systemId==='rdi-avalon')out.topRail=p.topRail==='pellinore'?'Pellinore':'Tristan';
+  if(p.systemId==='westbury-tuscany'&&p.topRail==='heavy'&&/--c10$/.test(p.modelId||'')){out.topRail='Heavy';out.dims+=' Heavy top rail (CCRR-0530 Style C10 Hvy): drawn with the standard top-rail profile (heavy-rail section dimensions not published here).';}
   if(out.archetype==='wood'){out.mount=out.mountIn||(p.balusterMount==='between'?'between':'face');out.postTop=['flat','pyramid'].includes(p.postTop)?p.postTop:'continuous';out.capStyle=out.postTop==='continuous'?'none':out.postTop;}
   return out;}
  // Subtle deterministic board-to-board variation for decking (3D only). Owner visual corrections C2 (4 Dec 2026): the

@@ -136,3 +136,22 @@ test('railing selection: compact section selector; tapping a stair badge or edge
   assert.match(await page.locator('[data-action="rail-target-menu"]').innerText(), /1 custom section/);
   assert.deepEqual(errors, []);
 });
+
+test('railing selection: Tuscany C10 Heavy top rail (CCRR-0530) changes the post layout and takeoff; round C101 has no Heavy option', async () => {
+  const { page, errors } = await h.newPage();
+  await openDesign(page, ALL['multi-stair']);
+  await styleTab(page);
+  const posts = () => page.evaluate(() => { const C = window.DeckCore, m = C.make(C.sanitize(structuredClone(window.AOSDeckStudioTest.intent()))); return [m.counts.railPosts, m.counts.railSupports, m.materials.railing.longestClearFt]; });
+  const before = await posts();
+  await pick(page, '[data-rail-opt="topRail|heavy"]');
+  assert.equal((await intent(page)).catalogRailing.topRail, 'heavy');
+  const after = await posts();
+  assert.ok(after[0] < before[0], `fewer posts with 8 ft heavy sections (${before[0]} → ${after[0]})`);
+  assert.ok(after[2] > 6 && after[2] <= 8, 'longest clear span over 6 ft, within 8 ft'); assert.ok(after[1] > 0, 'railing supports for 7-8 ft sections');
+  assert.match(await page.locator('#stepContent').innerText(), /CCRR-0530|Heavy top rail/);
+  await pick(page, '[data-rail-model="westbury-tuscany--c101"]');
+  assert.equal((await intent(page)).catalogRailing.topRail, undefined, 'heavy dropped for C101');
+  assert.equal(await page.locator('[data-rail-opt="topRail|heavy"]').count(), 0, 'no Heavy option on C101');
+  assert.deepEqual(await posts(), before, 'back to the 6 ft layout');
+  assert.deepEqual(errors, []);
+});

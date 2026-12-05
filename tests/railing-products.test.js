@@ -51,7 +51,7 @@ test('railing products: every selectable system/model is drawn from a product pr
       assert.deepEqual(nonRail(m), nonRail(b), `${name} (${key}): everything but the railing unchanged`);
       assert.deepEqual([m.stats.deckRailLF, m.stats.stairRailLF, m.stats.totalRailLF], [b.stats.deckRailLF, b.stats.stairRailLF, b.stats.totalRailLF], `${name}: railing LF unchanged`);
       assert.deepEqual(m.alerts, b.alerts, `${name}: alerts unchanged`);
-      const infill = m.parts.filter(p => /(baluster|rail-cable|rail-rod|glass-panel|mesh-panel|infill-panel|lattice-bar)$/.test(p.kind));
+      const infill = m.parts.filter(p => /(baluster|rail-cable|rail-rod|glass-panel|mesh-panel|mesh-wire|infill-panel|lattice-bar)$/.test(p.kind));
       assert.ok(infill.length > 20, `${name}: infill drawn`);
       n++;
     }
