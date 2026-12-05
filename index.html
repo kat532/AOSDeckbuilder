@@ -563,7 +563,7 @@ function create(cat){
    topW:1.5,topH:3.5,botW:1.5,botH:3.5,botGap:3,inShape:'square',inW:1.5,
    models:{'aos-wood-railing--ttop-wood':{cap:{w:5.5,h:1.5}},'aos-wood-railing--std-wood':{cap:{w:3.5,h:1.5}},
     'aos-wood-railing--ttop-alum':{cap:{w:5.5,h:1.5},inShape:'round',inW:.75,mountIn:'between',infillHex:'#1d1d1f'},'aos-wood-railing--std-alum':{cap:{w:3.5,h:1.5},inShape:'round',inW:.75,mountIn:'between',infillHex:'#1d1d1f'}},
-   handrail:{dia:1.5,hex:'#26272a',heightIn:36,standoffIn:1.5}},
+   handrail:{dia:1.5,hex:'#26272a',heightIn:36,standoffIn:2.5}} // stand-off: 1-1/2 in. hand clearance from the 2x6 cap edge (owner correction 5 Dec 2026; bracket product pending),
  };
  // Railing selection improvements (5 Dec 2026): Westbury model codes that are the SAME design with interchangeable
  // square/round balusters (or mesh openings) are shown once, with a simple option. Every model ID stays in the library.
@@ -3200,6 +3200,44 @@ function make(raw){if(!raw)return {intent:null,parts:[],counts:{},alerts:[],stat
   // Drink rail (owner, 5 Dec 2026): the cap board matches the decking (field or border color) or a chosen decking color.
   const fieldHex=parts.find(p=>p.kind==='field-board')?.color||'#8a6a4f',frameHex=parts.find(p=>p.kind==='picture-frame')?.color||fieldHex,drinkPosts=new Set();
   const drinkHex=D=>D.capHex||(D.capRole==='frame'?frameHex:fieldHex);
+  // Drink rail & stair railing corrections (owner, 5 Dec 2026):
+  //  - stairEnd: the end posts of every sloped stair run (top post shared with the deck or landing, bottom post). They stay
+  //    exposed and capped: level caps / drink boards stop at their face, a wood sloped cap terminates against them (D4 Q7).
+  //  - capSegs: level wood caps and drink-rail boards are collected per bay and laid afterwards as ONE board per straight
+  //    run, mitered where two matching boards meet at a corner (no overlaps or notches); different caps meeting at a corner
+  //    stop at the shared post, which is left exposed with a post cap (D4 Q2).
+  const geomOf=T=>{const d=[Math.cos(T.yaw||0),-Math.sin(T.yaw||0)],nrm=[-d[1],d[0]],cosS=Math.cos(T.rz||0),hL=T.w*cosS/2,sOf=p=>(p.x-T.x)*d[0]+(p.z-T.z)*d[1],off=p=>Math.abs((p.x-T.x)*nrm[0]+(p.z-T.z)*nrm[1]);return {d,nrm,cosS,hL,sOf,on:(p,ext=.06)=>off(p)<.06&&Math.abs(sOf(p))<=hL+ext};};
+  const stairEnd=new Set(),capSegs=[],exposed=new Map();
+  for(const {T,tag} of runs){if(tag.level)continue;const g=geomOf(T),rp=posts.filter(p=>g.on(p)).sort((a,b)=>g.sOf(a)-g.sOf(b));if(rp.length){stairEnd.add(rp[0]);stairEnd.add(rp[rp.length-1]);}}
+  const near=(a,b,t=.05)=>Math.hypot(a[0]-b[0],a[1]-b[1])<t,postAtPt=X=>posts.find(p=>near([p.x,p.z],X));
+  function layCapBoards(){
+   // bays → straight runs (same board, same height, collinear, end to end)
+   let segs=capSegs.map(c=>{const g=geomOf(c.T);return {...c,d:g.d,A:[c.T.x-g.d[0]*g.hL,c.T.z-g.d[1]*g.hL],B:[c.T.x+g.d[0]*g.hL,c.T.z+g.d[1]*g.hL]};});
+   const same=(a,b)=>a.kind===b.kind&&a.color===b.color&&Math.abs(a.yTop-b.yTop)<1e-6&&Math.abs(a.w-b.w)<1e-6&&Math.abs(a.d[0]*b.d[1]-a.d[1]*b.d[0])<1e-6;
+   for(let merged=true;merged;){merged=false;
+    for(let i=0;i<segs.length&&!merged;i++)for(let j=0;j<segs.length&&!merged;j++){if(i===j||!same(segs[i],segs[j]))continue;const a=segs[i],b=segs[j],dot=a.d[0]*b.d[0]+a.d[1]*b.d[1];
+     const bA=dot>0?b.A:b.B,bB=dot>0?b.B:b.A;if(!near(a.B,bA))continue;segs[i]={...a,B:bB};segs.splice(j,1);merged=true;}}
+   const ends=[];segs.forEach((s,i)=>{ends.push({i,at:'A',X:s.A,out:[-s.d[0],-s.d[1]]});ends.push({i,at:'B',X:s.B,out:s.d});});
+   const pts=segs.map(()=>({}));
+   for(const e of ends){const s=segs[e.i],n=[-s.d[1],s.d[0]],hw=s.w/2,P0=postAtPt(e.X);
+    const others=ends.filter(o=>o!==e&&near(o.X,e.X)&&Math.abs(segs[o.i].d[0]*s.d[1]-segs[o.i].d[1]*s.d[0])>1e-3);
+    let mode='cover';
+    if(P0&&stairEnd.has(P0))mode='face';
+    else if(others.length===1&&Math.abs(segs[others[0].i].yTop-s.yTop)<1e-6&&Math.abs(segs[others[0].i].w-s.w)<1e-6)mode='miter';
+    else if(others.length)mode='face';
+    if(mode==='face'&&P0&&!stairEnd.has(P0)){const t=Math.max(exposed.get(P0)?.top||0,s.yTop);exposed.set(P0,{top:t,wood:s.wood,color:s.color,connect:s.connect});drinkPosts.delete(P0);}
+    let L,R;
+    if(mode==='miter'){const o=segs[others[0].i],oe=others[0],m=[e.out[0]+oe.out[0],e.out[1]+oe.out[1]],cr=(u,v)=>u[0]*v[1]-u[1]*v[0];
+     const at=k=>{const t=-k*cr(n,m)/cr(e.out,m);return [e.X[0]+n[0]*k+e.out[0]*t,e.X[1]+n[1]*k+e.out[1]*t];};L=at(hw);R=at(-hw);}
+    else{const sh=(mode==='face'?-1:1)*s.postW/2,X=[e.X[0]+e.out[0]*sh,e.X[1]+e.out[1]*sh];L=[X[0]+n[0]*hw,X[1]+n[1]*hw];R=[X[0]-n[0]*hw,X[1]-n[1]*hw];}
+    pts[e.i][e.at]={L,R};}
+   segs.forEach((s,i)=>{const {A,B}=pts[i];if(!A||!B)return;const fp=[A.L,B.L,B.R,A.R],cx=fp.reduce((a,v)=>a+v[0],0)/4,cz=fp.reduce((a,v)=>a+v[1],0)/4;
+    const len=Math.hypot((A.L[0]+A.R[0])/2-(B.L[0]+B.R[0])/2,(A.L[1]+A.R[1])/2-(B.L[1]+B.R[1])/2);
+    const b=add(s.kind,'rail',cx,s.yTop-s.h/2,cz,len,s.h,s.w,s.color,{yaw:-Math.atan2(s.d[1],s.d[0]),mat:'wood',connect:s.connect,label:s.label});if(b)b.footprint=fp.map(v=>[+v[0].toFixed(6),+v[1].toFixed(6)]);});
+   // posts where different caps meet: exposed, 3 in. (wood) / 1 in. (drink board) above the higher cap, with a post cap
+   for(const [p,x] of exposed){const t=x.top+I(x.wood?3:1),prev=postTop.get(p);postTop.set(p,Math.max(prev??-Infinity,t));
+    const w=x.wood?I(5.5):p.w+.09,cp=parts.find(c=>c.kind==='post-cap'&&near([c.x,c.z],[p.x,p.z],.02))||add('post-cap','rail',p.x,0,p.z,w,.1,w,p.color,{mat:x.wood?'wood':'metal',connect:x.connect});
+    if(cp){del.delete(cp);Object.assign(cp,{w,d:w,h:x.wood?I(1):.11,label:x.wood?'flat wood post cap (caps meet at this post)':'post cap'});delete cp.shape;cp._capOf=p;}}}
   for(const {T,tag,P} of runs){
    const d=[Math.cos(T.yaw||0),-Math.sin(T.yaw||0)],nrm=[-d[1],d[0]],tz=Math.tan(T.rz||0),cosS=Math.cos(T.rz||0),hL=T.w*cosS/2;
    const sOf=p=>(p.x-T.x)*d[0]+(p.z-T.z)*d[1],off=p=>Math.abs((p.x-T.x)*nrm[0]+(p.z-T.z)*nrm[1]),on=(p,ext=.06)=>off(p)<.06&&Math.abs(sOf(p))<=hL+ext;
@@ -3213,7 +3251,10 @@ function make(raw){if(!raw)return {intent:null,parts:[],counts:{},alerts:[],stat
    const drink=P.drink&&tag.level?P.drink:null;
    if(wood){const cap=P.cap||{w:5.5,h:1.5};capH=I(cap.h);const ext=I(P.postW)/2/cosS,board=drink&&drink.cap!=='lumber';
     // AOS wood drink rail: the T-top's 2x6 cap IS the drink rail; a deck-board cap replaces it one-for-one (no extra board).
-    mk(kindOf('rail-cap'),0,top(0)-capH/(2*cosS),T.w+2*ext,capH,I(cap.w),board?drinkHex(drink):C.cap,{mat:'wood',label:board?`deck board cap in place of the 2x6 (drink rail, ${drink.capName})`:drink?'2x6 T-top flat wood cap (drink rail)':`${cap.w>4?'2x6 T-top':'2x4'} flat wood cap`});upperTop=top(0)-capH/cosS;}
+    const capLabel=board?`deck board cap in place of the 2x6 (drink rail, ${drink.capName})`:drink?'2x6 T-top flat wood cap (drink rail)':`${cap.w>4?'2x6 T-top':'2x4'} flat wood cap`;
+    if(tag.level)capSegs.push({kind:kindOf('rail-cap'),T,yTop:top(0),h:capH,w:I(cap.w),color:board?drinkHex(drink):C.cap,label:capLabel,postW:I(P.postW),wood:true,connect:cn});
+    else mk(kindOf('rail-cap'),0,top(0)-capH/(2*cosS),Math.max(.1,T.w-2*ext),capH,I(cap.w),C.cap,{mat:'wood',label:`${capLabel} (sloped; ends against the stair posts)`});
+    upperTop=top(0)-capH/cosS;}
    else if(P.tTop){const h=I(P.tTop.h);mk(kindOf('rail-cap'),0,top(0)-h/(2*cosS),T.w,h,I(P.tTop.w),C.rail,{label:'T-top board'});upperTop=top(0)-h/cosS;}
    Object.assign(T,{h:I(P.topH),d:I(P.topW),y:upperTop-I(P.topH)/(2*cosS),color:wood?C.cap:C.rail,mat:metal,label:wood?'vertical 2x4 upper rail':T.label});
    const gap=tag.level?I(P.botGap??3):STAIR_RAIL_BOTTOM_GAP;
@@ -3223,12 +3264,12 @@ function make(raw){if(!raw)return {intent:null,parts:[],counts:{},alerts:[],stat
    // as Avalon Oberon) and a 5-1/2 in. deck board running continuously over the posts, which stop under the board.
    if(drink&&!wood){const aH=I(drink.adapterH),bT=I(drink.capT),ext=I(P.postW)/2;
     if(aH>0)mk('drink-rail-adapter',0,top(0)+aH/2,Math.max(.1,T.w-I(P.postW)),aH,I(drink.adapterW),C.rail,{label:drink.name});
-    mk('drink-rail-cap',0,top(0)+aH+bT/2,T.w+2*ext,bT,I(drink.capW),drinkHex(drink),{mat:'wood',label:`drink rail deck board (${drink.capName})`});
-    for(const p of runPosts)drinkPosts.add(p);}
+    capSegs.push({kind:'drink-rail-cap',T,yTop:top(0)+aH+bT,h:bT,w:I(drink.capW),color:drinkHex(drink),label:`drink rail deck board (${drink.capName})`,postW:I(P.postW),wood:false,connect:cn});
+    for(const p of runPosts)if(!stairEnd.has(p))drinkPosts.add(p);}
    let midTop=null,midBot=null;if(P.midRail){const h=I(P.midRail.h);midTop=upperBot-I(P.midRail.drop);midBot=midTop-h/cosS;mk(kindOf('mid-rail'),0,midTop-h/(2*cosS),T.w,h,I(P.midRail.w),C.rail,{label:'mid rail'});}
    // posts and caps (position never changes)
    for(const p of runPosts){Object.assign(p,{w:I(P.postW),d:I(P.postD||P.postW),yaw:P.postD?T.yaw:p.yaw,color:wood?C.cap:C.post,mat:metal});
-    const sv=sOf(p),want=drink&&!wood?top(sv)+I(drink.adapterH):wood&&P.postTop==='continuous'?top(sv)-capH/cosS:wood?top(sv)+I(3):null;
+    const sv=sOf(p),se=stairEnd.has(p)&&(wood||drink),want=se?(drink&&!wood?top(sv)+I(drink.adapterH+drink.capT)+I(1):top(sv)+I(3)):drink&&!wood?top(sv)+I(drink.adapterH):wood&&P.postTop==='continuous'?top(sv)-capH/cosS:wood?top(sv)+I(3):null;
     if(want!==null){const prev=postTop.get(p);postTop.set(p,prev===undefined?want:Math.max(prev,want));}}
    // infill, re-spaced between the posts actually on this run (bays)
    const stops=runPosts.map(sOf);if(!stops.length||stops[0]>-hL+.3)stops.unshift(-hL);if(stops[stops.length-1]<hL-.3)stops.push(hL);
@@ -3270,11 +3311,12 @@ function make(raw){if(!raw)return {intent:null,parts:[],counts:{},alerts:[],stat
     for(const p of runPosts){const sv=sOf(p),len=I(hr.standoffIn)+dia/2;add('handrail-bracket','rail',at(sv,-(pw/2+len/2))[0],base(sv)+I(hr.heightIn)-dia,at(sv,-(pw/2+len/2))[1],I(.75),I(.75),len,C.handrail,{yaw:T.yaw,mat:'metal',connect:cn,label:'handrail stand-off bracket'});}}
    // exposed-post caps / cap style
    for(const p of runPosts){const cp=caps.find(c=>Math.hypot(c.x-p.x,c.z-p.z)<.02);
-    if(P.capStyle==='none'||drinkPosts.has(p)){if(cp)del.add(cp);continue;}
-    const w=wood?I(5.5):I(P.postW)+.09,cc=cp||add('post-cap','rail',p.x,0,p.z,w,.1,w,C.post,{mat:metal,connect:cn});if(!cc)continue;
-    Object.assign(cc,{w,d:wood?w:I(P.postD||P.postW)+.09,yaw:P.postD?T.yaw:0,h:wood?I(P.capStyle==='pyramid'?2:1):.11,color:wood?C.cap:C.post,mat:metal,label:wood?`${P.capStyle} wood post cap`:'post cap'});
-    if(P.capStyle==='pyramid')cc.shape='pyramid';cc._capOf=p;}
+    const se=wood&&stairEnd.has(p);if((P.capStyle==='none'&&!se)||drinkPosts.has(p)){if(cp&&!(cp._capOf&&cp._capOf!==p))del.add(cp);continue;}
+    const cs=P.capStyle==='none'?'flat':P.capStyle,w=wood?I(5.5):I(P.postW)+.09,cc=cp||add('post-cap','rail',p.x,0,p.z,w,.1,w,C.post,{mat:metal,connect:cn});if(!cc)continue;del.delete(cc);
+    Object.assign(cc,{w,d:wood?w:I(P.postD||P.postW)+.09,yaw:P.postD?T.yaw:0,h:wood?I(cs==='pyramid'?2:1):.11,color:wood?C.cap:C.post,mat:metal,label:wood?`${cs} wood post cap${se?' (stair post)':''}`:'post cap'});
+    if(cs==='pyramid')cc.shape='pyramid';else delete cc.shape;cc._capOf=p;if(!caps.includes(cc))caps.push(cc);}
   }
+  layCapBoards();
   for(const [p,t] of postTop){const bot=p.y-p.h/2;p.h=Math.max(.3,t-bot);p.y=(t+bot)/2;}
   for(const c of parts)if(c._capOf){const p=c._capOf;if(drinkPosts.has(p)){del.add(c);delete c._capOf;continue;}c.y=p.y+p.h/2+c.h/2;delete c._capOf;}
   for(const c of caps)if([...drinkPosts].some(p=>Math.hypot(c.x-p.x,c.z-p.z)<.02))del.add(c); // posts under a drink-rail board: no post caps

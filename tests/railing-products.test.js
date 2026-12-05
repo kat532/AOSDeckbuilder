@@ -106,9 +106,12 @@ test('AOS wood railing (owner D4): T-top 2x6 or standard 2x4 cap at 36 in., vert
     assert.ok(m.parts.filter(p => p.kind === 'top-rail').every(t => Math.abs(t.h - I(3.5)) < 1e-9 && Math.abs(t.d - I(1.5)) < 1e-9 && Math.abs(t.y + t.h / 2 - (H + 3 - I(1.5))) < 1e-9), 'vertical 2x4 upper rail directly under the cap');
     assert.ok(m.parts.filter(p => p.kind === 'bottom-rail').every(t => Math.abs(t.y - t.h / 2 - (H + I(3))) < 1e-9), 'lower 2x4 3 in. above the decking');
     const rp = m.parts.filter(p => p.kind === 'railing-post'), under = rp.filter(p => Math.abs(p.y + p.h / 2 - (H + 3 - I(1.5))) < 1e-6);
-    assert.ok(rp.every(p => Math.abs(p.w - I(3.5)) < 1e-9 && p.y + p.h / 2 >= H + 3 - I(1.5) - 1e-6 && p.y + p.h / 2 <= H + 3 + I(.1)), '4x4 posts end under a cap (stair-opening posts meet the sloped stair cap)');
+    // Stair corrections (owner, 5 Dec 2026): posts end under the continuous cap, except the stair end posts, which stand 3 in.
+    // above the caps that terminate against them (D4 Q7) and carry a flat wood post cap.
+    const capped = m.parts.filter(p => p.kind === 'post-cap');
+    assert.ok(rp.every(p => Math.abs(p.w - I(3.5)) < 1e-9 && (Math.abs(p.y + p.h / 2 - (H + 3 - I(1.5))) < 1e-6 || (p.y + p.h / 2 > H + 3 + I(2.9) && capped.some(c => Math.hypot(c.x - p.x, c.z - p.z) < .02)))), '4x4 posts end under the cap, or rise above it with a post cap at a stair');
     assert.ok(under.length > rp.length / 2, 'deck posts end directly under the continuous cap');
-    assert.equal(m.parts.filter(p => p.kind === 'post-cap').length, 0, 'continuous cap: no post caps');
+    assert.ok(m.parts.filter(p => p.kind === 'post-cap').every(c => /\(stair post\)/.test(c.label) && m.parts.some(p => /rail-post$|railing-post/.test(p.kind) && Math.hypot(c.x - p.x, c.z - p.z) < .02 && Math.abs(c.y - c.h / 2 - (p.y + p.h / 2)) < 1e-6)), 'continuous cap: post caps only on the exposed stair end posts, seated on them');
     const bal = m.parts.filter(p => p.kind === 'baluster');
     assert.ok(bal.every(b => Math.abs(b.w - I(1.5)) < 1e-9 && b.mat === 'wood'), '2x2 wood balusters');
     const between = wood(model, { balusterMount: 'between' }).parts.filter(p => p.kind === 'baluster');

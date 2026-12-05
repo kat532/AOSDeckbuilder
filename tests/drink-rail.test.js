@@ -33,7 +33,8 @@ test('library: drink-rail routes recorded per system as manufacturer data, with 
 test('3D: adapter + deck-board cap on level railings only (never on stair flights); posts stop under the board without caps', () => withHook(() => {
   const plain = make({ ...D, catalogRailing: TUS }), m = make({ ...D, catalogRailing: { ...TUS, drinkRail: 'field' } });
   const ad = m.parts.filter(p => p.kind === 'drink-rail-adapter'), cap = m.parts.filter(p => p.kind === 'drink-rail-cap'), H = D.height;
-  assert.ok(ad.length > 5 && ad.length === cap.length, 'one adapter and cap per level section');
+  assert.ok(ad.length > 5, 'one adapter per level section');
+  assert.ok(cap.length >= 3 && cap.length < ad.length && cap.every(p => p.footprint && p.footprint.length === 4), 'one continuous board per straight run (cut-to-shape outline)');
   assert.ok(ad.every(p => Math.abs(p.h - .5 / 12) < 1e-9 && Math.abs(p.d - 3.25 / 12) < 1e-9 && Math.abs(p.y - p.h / 2 - (H + 3)) < 1e-9), 'Westbury adapter 3-1/4 x 1/2 in. on the 36 in. top rail');
   assert.ok(cap.every(p => Math.abs(p.d - 5.5 / 12) < 1e-9 && Math.abs(p.y - p.h / 2 - (H + 3 + .5 / 12)) < 1e-9), '5-1/2 in. deck board on the adapter');
   const field = m.parts.find(p => p.kind === 'field-board').color;
@@ -41,10 +42,16 @@ test('3D: adapter + deck-board cap on level railings only (never on stair flight
   assert.ok(m.parts.filter(p => /^stair-(top-rail|baluster)/.test(p.kind)).length > 10 && !m.parts.some(p => /drink/.test(p.kind) && p.rz), 'nothing on the sloped stair flights');
   assert.deepEqual(m.parts.filter(p => p.group !== 'rail').map(({ id, ...p }) => p), plain.parts.filter(p => p.group !== 'rail').map(({ id, ...p }) => p), 'everything but the railing unchanged');
   assert.equal(m.counts.railPosts, plain.counts.railPosts, 'same posts'); assert.deepEqual(m.stats.totalRailLF, plain.stats.totalRailLF);
-  for (const c of cap) for (const p of m.parts.filter(p => p.kind === 'railing-post' && Math.hypot(p.x - c.x, p.z - c.z) < c.w / 2 + .01))
-    assert.ok(p.y + p.h / 2 <= c.y - c.h / 2 + 1e-6, 'post stops under the board');
-  const capsOnDrinkPosts = m.parts.filter(p => p.kind === 'post-cap').filter(pc => cap.some(c => Math.hypot(pc.x - c.x, pc.z - c.z) < c.w / 2 + .01 && Math.abs(pc.y - c.y) < .5));
-  assert.equal(capsOnDrinkPosts.length, 0, 'no post caps poking through the board');
+  // Posts under a board stop beneath it; stair posts are never covered: they stand above the board with a cap (owner, 5 Dec 2026).
+  const inside = (pt, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, zi] = poly[i], [xj, zj] = poly[j]; if ((zi > pt[1]) !== (zj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - zi) / (zj - zi) + xi) c = !c; } return c; };
+  const stairPosts = m.parts.filter(p => p.kind === 'stair-rail-post' || (p.kind === 'railing-post' && m.parts.some(s => s.kind === 'stair-rail-post' && Math.hypot(s.x - p.x, s.z - p.z) < 6) && m.parts.filter(t => t.kind === 'stair-top-rail').some(t => { const d = [Math.cos(t.yaw), -Math.sin(t.yaw)], sv = (p.x - t.x) * d[0] + (p.z - t.z) * d[1], off = Math.abs(-(p.x - t.x) * d[1] + (p.z - t.z) * d[0]); return off < .06 && Math.abs(Math.abs(sv) - t.w * Math.cos(t.rz) / 2) < .1; })));
+  assert.ok(stairPosts.length > 4);
+  for (const c of cap) for (const p of m.parts.filter(p => p.kind === 'railing-post' && inside([p.x, p.z], c.footprint))) {
+    assert.ok(!stairPosts.includes(p), 'no board over a stair post'); assert.ok(p.y + p.h / 2 <= c.y - c.h / 2 + 1e-6, 'post stops under the board'); }
+  for (const p of stairPosts.filter(p => p.kind === 'railing-post')) assert.ok(m.parts.some(c => c.kind === 'post-cap' && Math.hypot(c.x - p.x, c.z - p.z) < .02 && c.y > (cap[0].y + cap[0].h / 2)), 'stair post capped above the board');
+  // no two boards overlap (convex quads: separating-axis test with a small tolerance)
+  const sep = (A, B) => { for (const P of [A, B]) for (let i = 0; i < 4; i++) { const a = P[i], b = P[(i + 1) % 4], n = [b[1] - a[1], a[0] - b[0]], pr = Q => Q.map(v => v[0] * n[0] + v[1] * n[1]); const pa = pr(A), pb = pr(B), L = Math.hypot(...n); if (Math.max(...pa) <= Math.min(...pb) + 1e-6 * L || Math.max(...pb) <= Math.min(...pa) + 1e-6 * L) return true; } return false; };
+  for (let i = 0; i < cap.length; i++) for (let j = i + 1; j < cap.length; j++) assert.ok(sep(cap[i].footprint, cap[j].footprint), 'boards meet without overlapping');
   const frame = make({ ...D, catalogRailing: { ...TUS, drinkRail: 'frame' } }), pf = frame.parts.find(p => p.kind === 'picture-frame').color;
   assert.ok(frame.parts.filter(p => p.kind === 'drink-rail-cap').every(p => p.color === pf), 'cap can match the border');
 }));

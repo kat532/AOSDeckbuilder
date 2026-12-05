@@ -87,7 +87,7 @@ function create(cat){
    topW:1.5,topH:3.5,botW:1.5,botH:3.5,botGap:3,inShape:'square',inW:1.5,
    models:{'aos-wood-railing--ttop-wood':{cap:{w:5.5,h:1.5}},'aos-wood-railing--std-wood':{cap:{w:3.5,h:1.5}},
     'aos-wood-railing--ttop-alum':{cap:{w:5.5,h:1.5},inShape:'round',inW:.75,mountIn:'between',infillHex:'#1d1d1f'},'aos-wood-railing--std-alum':{cap:{w:3.5,h:1.5},inShape:'round',inW:.75,mountIn:'between',infillHex:'#1d1d1f'}},
-   handrail:{dia:1.5,hex:'#26272a',heightIn:36,standoffIn:1.5}},
+   handrail:{dia:1.5,hex:'#26272a',heightIn:36,standoffIn:2.5}} // stand-off: 1-1/2 in. hand clearance from the 2x6 cap edge (owner correction 5 Dec 2026; bracket product pending),
  };
  // Railing selection improvements (5 Dec 2026): Westbury model codes that are the SAME design with interchangeable
  // square/round balusters (or mesh openings) are shown once, with a simple option. Every model ID stays in the library.
