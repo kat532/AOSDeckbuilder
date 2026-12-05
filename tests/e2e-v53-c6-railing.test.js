@@ -30,7 +30,7 @@ function assertOnlyRailingChanged(before, after, msg) {
   assert.deepEqual(ma.parts.filter(p => p.group !== 'rail').map(p => without(p, ['id'])), mb.parts.filter(p => p.group !== 'rail').map(p => without(p, ['id'])), `${msg}: everything but the railing unchanged`);
 }
 async function toFinish(page) { await step(page, 5); await click(page, '#stepContent [data-path="railTab"][data-value="finish"]'); }
-const target = (page, v) => click(page, `#stepContent [data-action="rail-target"][data-edge="${v}"]`);
+const target = async (page, v) => { if (!(await page.locator(`#stepContent [data-action="rail-target"][data-edge="${v}"]`).count())) await click(page, '#stepContent [data-action="rail-target-menu"]'); return click(page, `#stepContent [data-action="rail-target"][data-edge="${v}"]`); };
 const card = (page) => page.locator('#stepContent .rail-current').textContent();
 const finish = (page, id) => click(page, `#stepContent [data-rail-finish="${id}"]`);
 
@@ -69,14 +69,14 @@ test('C6 railing: global product and color changes; per-edge custom finish; repe
 test('C6 railing: custom edges survive a deck-wide change when James keeps them; the other system changes only the chosen section', async () => {
   const { ctx, page, errors } = await h.newPage();
   await openDesign(page, DESIGN); await toFinish(page);
-  await target(page, 1); await click(page, '#stepContent [data-rail-featured="rdi-avalon"]');
+  await target(page, 1); await click(page, '#stepContent [data-rail-brand="rdi-railing"]');
   let I = await intent(page); assert.equal(I.catalogRailing.edges[1].systemId, 'rdi-avalon'); assert.equal(I.catalogRailing.systemId, 'westbury-tuscany', 'only Edge 2 changed system');
   await target(page, 'all'); await finish(page, W.b);
   await page.locator('#dividerConfirmCancel').click(); await H.settle(page); // Keep Custom
   I = await intent(page);
   assert.equal(fin(I, 'all'), W.b); assert.equal(I.catalogRailing.edges[1].systemId, 'rdi-avalon', 'RDI edge kept'); assert.equal(fin(I, 2), W.w, 'White edge kept');
   // A staircase can be customized on its own.
-  await target(page, 'stair:b'); await click(page, '#stepContent [data-rail-featured="aos-wood-railing"]');
+  await target(page, 'stair:b'); await click(page, '#stepContent [data-rail-brand="aos-wood-railing"]');
   I = await intent(page); assert.equal(I.catalogRailing.stairs.b.systemId, 'aos-wood-railing'); assert.equal(I.catalogRailing.stairs.a, undefined, 'the other stair is untouched');
   assert.deepEqual(errors, []); await ctx.close();
 });
@@ -127,7 +127,7 @@ for (const vp of ['desktop', 'tablet', 'phone']) {
     assert.equal(fill, H.CATALOG_RAIL_HEX(W.w), 'preview uses the catalog color');
     const sel = page.locator('#stepContent [data-rail-finish][aria-pressed="true"]');
     assert.equal(await sel.count(), 1); assert.equal(await sel.getAttribute('data-rail-finish'), W.w);
-    for (const b of await page.locator('#stepContent [data-rail-finish], #stepContent [data-rail-featured], #stepContent [data-rail-model]').all()) { const box = await b.boundingBox(); assert.ok(box.height >= 44, 'touch target'); }
+    for (const b of await page.locator('#stepContent [data-rail-finish], #stepContent [data-rail-brand], #stepContent [data-rail-model]').all()) { const box = await b.boundingBox(); assert.ok(box.height >= 44, 'touch target'); }
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
     await page.screenshot({ path: H.path.join(H.SHOTS, `c6-step7-railing-${vp}.png`) });
     assert.deepEqual(errors, []); await ctx.close();

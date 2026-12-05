@@ -171,10 +171,12 @@ async function toRailingFinish(page) {
   for (let i = 0; i < 6; i++) await page.locator('#nextBtn').click();
   await page.locator('[data-path="railTab"][data-value="finish"]').click();
 }
-const customCount = (page) => page.locator('#stepContent .rail-custom').count();
+// Railing selection improvements: the section chips are collapsed now, so count custom sections from the design itself.
+const customCount = (page) => page.evaluate(() => { const r = window.AOSDeckStudioTest.intent().catalogRailing; return r ? Object.keys(r.edges || {}).length + Object.keys(r.stairs || {}).length : Object.keys(window.AOSDeckStudioTest.intent().railOverrides || {}).length; });
 // Railing system improvements (5 Dec 2026): railing choices are saved as catalog products (catalogRailing); custom edges
 // are catalogRailing.edges. These read the saved finish per custom edge and the deck-wide finish.
 const edgeFinishes = (d) => Object.fromEntries(Object.entries(d.catalogRailing?.edges || {}).map(([k, v]) => [k, v.finishId]));
+const railTarget = async (page, v) => { const sel = `#stepContent [data-action="rail-target"][data-edge="${v}"]`; if (!(await page.locator(sel).count())) await page.locator('#stepContent [data-action="rail-target-menu"]').click(); await page.locator(sel).click(); };
 const railCard = (page) => page.locator('#stepContent .rail-current').innerText();
 async function saveFile(page) {
   const [d] = await Promise.all([page.waitForEvent('download'), downloadViaProjects(page)]);
@@ -186,11 +188,13 @@ async function saveFile(page) {
 test('railing finish: one edge gets its own color, others keep theirs', async () => {
   const { ctx, page, errors } = await openApp();
   await toRailingFinish(page);
+  assert.equal(await page.locator('#stepContent [data-action="rail-target"]').count(), 0, 'compact: only the section being edited is shown');
+  await page.locator('#stepContent [data-action="rail-target-menu"]').click();
   const chips = page.locator('#stepContent [data-action="rail-target"]');
   assert.equal(await chips.count(), 4, 'All + 3 railed edges');
   assert.match(await chips.first().innerText(), /All railings/);
 
-  await page.locator('[data-action="rail-target"][data-edge="2"]').click();
+  await railTarget(page, '2');
   assert.match(await railCard(page), /Edge 3 only/i);
   await page.locator('[data-rail-finish="westbury--bronze-fine-texture"]').click();
   assert.equal(await customCount(page), 1);
@@ -214,7 +218,7 @@ test('railing finish: one edge gets its own color, others keep theirs', async ()
 test('railing finish: undo and redo cover per-edge changes', async () => {
   const { ctx, page, errors } = await openApp();
   await toRailingFinish(page);
-  await page.locator('[data-action="rail-target"][data-edge="1"]').click();
+  await railTarget(page, '1');
   await page.locator('[data-rail-finish="westbury--white-fine-texture"]').click();
   assert.equal(await customCount(page), 1);
   await page.locator('#undoBtn').click();
@@ -228,13 +232,13 @@ test('railing finish: undo and redo cover per-edge changes', async () => {
 test('railing finish: a whole-deck change asks before replacing custom edges (Westbury W14); keep or replace', async () => {
   const { ctx, page, errors } = await openApp();
   await toRailingFinish(page);
-  await page.locator('[data-action="rail-target"][data-edge="2"]').click();
+  await railTarget(page, '2');
   await page.locator('[data-rail-finish="westbury--bronze-fine-texture"]').click();
-  await page.locator('[data-action="rail-target"][data-edge="3"]').click();
+  await railTarget(page, '3');
   await page.locator('[data-rail-model="westbury-tuscany--c101"]').click();
   assert.equal(await customCount(page), 2);
   assert.match(await railCard(page), /Edge 4 only/i);
-  await page.locator('[data-action="rail-target"][data-edge="all"]').click();
+  await railTarget(page, 'all');
   await page.locator('[data-rail-finish="westbury--white-fine-texture"]').click();
   assert.match(await page.locator('#dividerConfirmMessage').innerText(), /2 edges or stairs have its own railing/);
   await page.locator('#dividerConfirmCancel').click(); // Keep Custom
@@ -254,7 +258,7 @@ test('railing finish: a whole-deck change asks before replacing custom edges (We
 test('railing finish: "Use on all edges" and "Match other edges"', async () => {
   const { ctx, page, errors } = await openApp();
   await toRailingFinish(page);
-  await page.locator('[data-action="rail-target"][data-edge="2"]').click();
+  await railTarget(page, '2');
   await page.locator('[data-rail-finish="westbury--bronze-fine-texture"]').click();
   await page.locator('[data-action="rail-match"]').click();
   assert.equal(await customCount(page), 0);
@@ -272,9 +276,9 @@ test('railing finish: "Use on all edges" and "Match other edges"', async () => {
 test('railing finish: removing an edge railing drops its finish; save -> open restores the rest', async () => {
   const { ctx, page, errors } = await openApp();
   await toRailingFinish(page);
-  await page.locator('[data-action="rail-target"][data-edge="1"]').click();
+  await railTarget(page, '1');
   await page.locator('[data-rail-finish="westbury--white-fine-texture"]').click();
-  await page.locator('[data-action="rail-target"][data-edge="3"]').click();
+  await railTarget(page, '3');
   await page.locator('[data-rail-finish="westbury--bronze-fine-texture"]').click();
   const { file } = await saveFile(page);
 
@@ -302,6 +306,7 @@ test('railing finish: removing an edge railing drops its finish; save -> open re
 test('railing finish: phone width keeps chips tappable and the page unscrolled sideways', async () => {
   const { ctx, page, errors } = await openApp({ width: 390, height: 844 });
   await toRailingFinish(page);
+  await page.locator('#stepContent [data-action="rail-target-menu"]').click();
   const sizes = await page.locator('#stepContent [data-action="rail-target"]').evaluateAll(els => els.map(e => { const r = e.getBoundingClientRect(); return [r.width, r.height]; }));
   for (const [w, h] of sizes) assert.ok(h >= 44 && w >= 44, `chip ${w}x${h}`);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -328,9 +333,9 @@ test('railing finish: tapping an edge on the 2D plan selects it; tapping again r
   assert.ok(hit, 'found the front edge marker');
   const px = box.x + hit.x * box.width / hit.w, py = box.y + hit.y * box.height / hit.h;
   await page.mouse.click(px, py);
-  assert.match(await page.locator('[data-action="rail-target"][data-edge="2"]').getAttribute('class'), /\bselected\b/);
+  assert.equal(await page.locator('#stepContent .rail-section-name').innerText(), 'Edge 3 only');
   await page.mouse.click(px, py);
-  assert.match(await page.locator('[data-action="rail-target"][data-edge="all"]').getAttribute('class'), /\bselected\b/);
+  assert.equal(await page.locator('#stepContent .rail-section-name').innerText(), 'All railings');
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -474,7 +479,7 @@ test('steps: fix the deck size from Railings and come back without losing railin
   await chooseShape(page, 'rectangle');
   await stepBtn(page, 'Railings').click();
   await page.locator('[data-path="railTab"][data-value="finish"]').click();
-  await page.locator('[data-action="rail-target"][data-edge="2"]').click();
+  await railTarget(page, '2');
   await page.locator('[data-rail-finish="westbury--bronze-fine-texture"]').click();
 
   await stepBtn(page, 'Shape').click();
@@ -583,7 +588,7 @@ test('measurements: ON shows them, OFF hides them; choice is remembered', async 
   await page.locator('[data-path="railTab"][data-value="finish"]').click();
   assert.match(await page.locator('#measureBtn').innerText(), /Measurements ON/i);
   assert.match(await planDims(page), /16′ 0″/, 'ON: measurements shown');
-  await page.locator('[data-action="rail-target"][data-edge="2"]').click();
+  await railTarget(page, '2');
   assert.match(await planDims(page), /16′ 0″/, 'ON: still all measurements with an edge selected');
   await page.locator('#measureBtn').click();
   assert.match(await page.locator('#measureBtn').innerText(), /Measurements OFF/i);
@@ -612,7 +617,7 @@ async function makeProject(page, name) {
   await page.locator('[data-action="stair-add"]').click();
   await stepBtn(page, 'Railings').click();
   await page.locator('[data-path="railTab"][data-value="finish"]').click();
-  await page.locator('[data-action="rail-target"][data-edge="1"]').click();
+  await railTarget(page, '1');
   await page.locator('[data-rail-finish="westbury--white-fine-texture"]').click();
   await waitSaved(page);
 }
@@ -890,7 +895,7 @@ test('corrections: Change Deck Shape confirms, can be kept, and undo restores st
   await chooseShape(page, 'rectangle');
   await stepBtn(page, 'Stairs').click(); await page.locator('[data-action="stair-add"]').click();
   await stepBtn(page, 'Railings').click(); await page.locator('[data-path="railTab"][data-value="finish"]').click();
-  await page.locator('[data-action="rail-target"][data-edge="2"]').click(); await page.locator('[data-rail-finish="westbury--bronze-fine-texture"]').click();
+  await railTarget(page, '2'); await page.locator('[data-rail-finish="westbury--bronze-fine-texture"]').click();
   await stepBtn(page, 'Shape').click();
   const btn = page.locator('#stepContent [data-action="choose-shape"]');
   assert.equal((await btn.innerText()).trim(), 'Change Deck Shape');

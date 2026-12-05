@@ -40,7 +40,7 @@ const STATES = [
   ['6 Decking Selection · Border / stair accent', (p) => seq(p, step(4), tab('finishTab', 'accent'))],
   ['7 Railings · locations', (p) => seq(p, step(5), tab('railTab', 'locations'))],
   ['7 Railings · finish, all edges', (p) => seq(p, step(5), tab('railTab', 'finish'))],
-  ['7 Railings · finish, custom edge', (p) => seq(p, step(5), tab('railTab', 'finish'), act('[data-action="rail-target"][data-edge="2"]'))],
+  ['7 Railings · finish, custom edge', (p) => seq(p, step(5), tab('railTab', 'finish'), act('[data-action="rail-target-menu"]'), act('[data-action="rail-target"][data-edge="2"]'))],
   // V5.3 C2: patios and walkways have their own step (ID 8), shown before Review (now step 9).
   ['8 Patio & Walkway', (p) => seq(p, step(8))],
   ['9 Review & Present', (p) => seq(p, step(7))],

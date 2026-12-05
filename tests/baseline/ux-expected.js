@@ -19,22 +19,25 @@ const CUT = 'button data-action=cut-corner-mode', FIX = 'button data-action=fix-
 // Railing system improvements (owner, 5 Dec 2026): the Railing style tab is one simple panel for every design: stair targets,
 // three featured systems (Westbury Tuscany, RDI Avalon, AOS wood), the system's styles, AOS stock colors (all colors on
 // request), and Westbury two-tone on request. The earlier concept product/finish controls are owner-approved removals.
-const RAIL_NEW = ['stair:a', 'stair:b'].map(v => `button data-action=rail-target data-edge=${v}`).concat(
-  ['westbury-tuscany', 'rdi-avalon', 'aos-wood-railing'].map(v => `button data-rail-featured=${v}`),
+// Railing selection improvements (5 Dec 2026): a compact "Editing" section selector replaces the chip for every edge and stair
+// (the chips open from "Change section"); brand cards replace the featured-system cards; collections are one expandable control.
+const RAIL_NEW = ['button data-action=rail-target-menu'].concat(
+  ['westbury', 'rdi-railing', 'aos-wood-railing'].map(v => `button data-rail-brand=${v}`),
   ['westbury-tuscany--c10', 'westbury-tuscany--c101'].map(v => `button data-rail-model=${v}`),
   ['white-fine-texture', 'bronze-fine-texture', 'black-fine-texture'].map(v => `button data-rail-finish=westbury--${v}`),
   ['button data-action=rail-more', 'button data-action=rail-all-colors', 'button data-action=rail-two-tone']);
+const RAIL_TARGET_CHIPS = ['1', '2', '3', 'all'].map(v => `button data-action=rail-target data-edge=${v}`);
 const RAIL_OLD = ['button data-path=railStyle data-value=Westbury Tuscany', 'button data-path=railStyle data-value=No rail product selected',
   ...['Textured Black', 'Bronze', 'White'].map(v => `button data-path=railColor data-value=${v}`)];
 const ADD = {
-  '7 Railings · finish, all edges': RAIL_NEW, '7 Railings · finish, custom edge': RAIL_NEW,
+  '7 Railings · finish, all edges': RAIL_NEW, '7 Railings · finish, custom edge': [...RAIL_NEW, 'button data-action=rail-target-all'],
   '6 Decking Selection · Main decking': BRANDS,
   '1 Shape & Size': [CUT], '1 Shape & Size · edge selected': [CUT], '1 Shape & Size · corner selected': [CUT], '1 Shape & Size · opened from Review': [CUT],
   '3 Framing & Ledger': [FIX], '4 Stairs · second stair': [FIX], '9 Review & Present': [BETA], '9 Review & Present · Internal · Materials': [FIX, BETA], '9 Review & Present · Internal · Framing': [FIX, BETA],
 };
 const CONCEPT_COLORS = ['Brown Oak', 'Rustic Elm', 'Sandy Birch', 'Silver Maple', 'Stone Ash'];
 const REMOVE = {
-  '7 Railings · finish, all edges': RAIL_OLD, '7 Railings · finish, custom edge': RAIL_OLD,
+  '7 Railings · finish, all edges': [...RAIL_OLD, ...RAIL_TARGET_CHIPS], '7 Railings · finish, custom edge': [...RAIL_OLD, ...RAIL_TARGET_CHIPS],
   '6 Decking Selection · Main decking': [...['TimberTech Terrain', 'TimberTech Advanced PVC'].map(v => `button data-path=collection data-value=${v}`), ...CONCEPT_COLORS.map(v => `button data-path=decking data-value=${v}`)],
   '6 Decking Selection · Border / stair accent': CONCEPT_COLORS.map(v => `button data-path=border data-value=${v}`),
 };

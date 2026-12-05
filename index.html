@@ -330,6 +330,13 @@ body.pdf-open{overflow:hidden}
 .rail-card.selected{border-color:#ba3444;box-shadow:0 0 0 1px #ba3444 inset;background:#fff4f5}
 .rail-opts{display:flex;flex-wrap:wrap;gap:6px}.rail-opts button{min-height:44px;flex:1 1 auto}.rail-opts button small{display:block;font-size:10px;color:#5d6673}
 .rail-quick .cat-label{margin-top:10px}.rail-fidelity{margin-top:8px}
+.rail-disclose{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;margin-top:6px;padding:7px 12px;border:1px solid #d9dde3;border-radius:10px;background:#f7f8fa;color:#18202b;text-align:left;cursor:pointer}
+.rail-disclose .rd-text{display:flex;flex-direction:column;gap:1px;min-width:0}.rail-disclose b{font-size:12px}.rail-disclose small{font-size:10.5px;color:#5d6673;font-weight:600;line-height:1.25}
+.rail-disclose .rd-chev{flex:0 0 auto;width:8px;height:8px;border-right:2px solid #4b5563;border-bottom:2px solid #4b5563;transform:rotate(45deg);margin:-4px 4px 0}.rail-disclose.open .rd-chev{transform:rotate(-135deg);margin-top:4px}.rail-disclose.open{background:#fff;border-color:#bfc6cf}
+.rail-section{border:1px solid #d9dde3;border-radius:12px;padding:8px 10px;margin:4px 0 8px;background:#fff}.rail-section.single{border:2px solid #ba3444;background:#fff4f5}
+.rail-section-row{display:flex;align-items:center;gap:8px}.rail-section-row .rail-disclose{width:auto;margin:0 0 0 auto;min-height:40px;padding:6px 10px}.rail-section-text{display:flex;flex-direction:column}.rail-section-text small{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#5d6673}.rail-section-name{font-size:14px}
+.rail-section .finish-row{margin-top:6px}.rail-section-warn{margin:8px 0 4px;font-size:12px;color:#8f1d2c}.rail-section-tip{margin:6px 0 0;font-size:10.5px;color:#5d6673}.rail-section .rail-targets{margin-top:8px}
+.rail-brands.rail-cards{grid-template-columns:repeat(3,minmax(0,1fr))}.rail-tag{font-style:normal;font-size:9px;font-weight:700;color:#8a5a00;background:#fff3d6;border-radius:4px;padding:0 4px;margin-top:2px}.rail-designs.rail-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
 .rail-card .rail-thumb,.rail-design .rail-thumb{width:58px;height:36px;color:#2b333d;margin-bottom:2px}.rail-card-more .rail-more-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#eef1f4;font-size:22px;color:#5d6673}
 .rail-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.rail-cards-sm .rail-card{min-height:54px}.rail-card[disabled]{opacity:.5;cursor:not-allowed}.rail-more-grid{margin-top:4px;padding:2px 0 4px}
 .rail-designs{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}.rail-design{display:flex;flex-direction:column;align-items:center;gap:1px;min-height:44px;padding:6px 4px;border:1px solid #d9dde3;border-radius:10px;background:#fff;font-size:11.5px;color:#18202b;text-align:center;cursor:pointer}
@@ -4408,7 +4415,7 @@ const nextStep=id=>STEP_FLOW[Math.min(STEP_FLOW.length-1,flowPosition(id)+1)];
 const previousStep=id=>STEP_FLOW[Math.max(0,flowPosition(id)-1)];
 const titles=['Shape & Size','House & Height','Stairs & Landings','Decking Layout','Decking Selection','Railings','Framing & Ledger','Review & Present','Patio & Walkway'];
 const hints=['Choose and shape','Tap house edges','Tap an edge to add','Choose board pattern','Choose finish colors','Tap to add/remove','Choose beams and support early','Present the design','Concrete around the deck'];
-const state={catalogDraft:null,railDraft:null,railMore:false,railAllColors:false,railTwoTone:false,dimensionLabels:[],intent:null,model:null,step:0,view:'2d',houseTab:'walls',surfaceSelected:null,layoutTab:'direction',finishTab:'field',railTab:'locations',railTarget:'all',reviewMode:'customer',reviewTab:'materials',reviewReturn:false,openingRef:'left',stairRef:'left',posError:null,edgeError:null,dividerSelected:0,stairSelected:0,selectedCorner:null,previewPoly:null,cornerPreview:null,cornerPreviewError:'',cornerKey:null,cornerSize:1,cornerAngle:45,cornerOrientation:'first',shapeTool:null,featureDraft:{kind:'bump',width:4,depth:2,fraction:.5},featureSelected:null,shapePicker:false,freeDraw:false,freePts:[],freeHover:null,freeRedo:[],measure:'all',drawSnap:true,drawMode:'auto',selectedEdge:null,framingDetails:false,history:[null],historyAt:0,plan:{scale:18,panX:0,panY:0,targetZ:6,pointers:new Map(),drag:null,tap:null},toastTimeout:0};
+const state={catalogDraft:null,railDraft:null,railMore:false,railAdvanced:false,railTargetMenu:false,railAllColors:false,railTwoTone:false,dimensionLabels:[],intent:null,model:null,step:0,view:'2d',houseTab:'walls',surfaceSelected:null,layoutTab:'direction',finishTab:'field',railTab:'locations',railTarget:'all',reviewMode:'customer',reviewTab:'materials',reviewReturn:false,openingRef:'left',stairRef:'left',posError:null,edgeError:null,dividerSelected:0,stairSelected:0,selectedCorner:null,previewPoly:null,cornerPreview:null,cornerPreviewError:'',cornerKey:null,cornerSize:1,cornerAngle:45,cornerOrientation:'first',shapeTool:null,featureDraft:{kind:'bump',width:4,depth:2,fraction:.5},featureSelected:null,shapePicker:false,freeDraw:false,freePts:[],freeHover:null,freeRedo:[],measure:'all',drawSnap:true,drawMode:'auto',selectedEdge:null,framingDetails:false,history:[null],historyAt:0,plan:{scale:18,panX:0,panY:0,targetZ:6,pointers:new Map(),drag:null,tap:null},toastTimeout:0};
 const planCanvas=$('planCanvas'),ctx=planCanvas.getContext('2d'),glCanvas=$('glCanvas'),renderer3d=new window.Deck3D(glCanvas);
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 // Construction-style lengths (display only; geometry keeps its exact values): 21.25 -> 21′ 3″, 16 -> 16′ 0″.
@@ -4857,18 +4864,21 @@ const RAIL_FEATURED=[{brandId:'westbury',systemId:'westbury-tuscany',title:'West
  {brandId:'rdi-railing',systemId:'rdi-avalon',title:'RDI Avalon',sub:'Aluminum · balusters, cable or rod',badge:''},
  {brandId:'aos-wood-railing',systemId:'aos-wood-railing',title:'AOS wood railing',sub:'Treated wood · T-top or standard',badge:''}];
 const railFidelity=sel=>{const P=appearance.railProfile({catalogRailing:sel},null);return P?{fidelity:P.fidelity,dims:P.dims}:null;};
-// ---- Railing selection improvements (V5.3, 5 Dec 2026): one visual railing picker for consultations ----------------------
-// Step 1 system (three featured cards + "Other systems" with every other supported family), step 2 design (Westbury codes
-// that differ only by square/round balusters or mesh opening are one design), step 3 its simple options, step 4 color.
+// ---- Railing selection improvements (V5.3, 5 Dec 2026): a visual railing catalog for consultations ------------------------
+// Brand cards (Westbury = AOS default, RDI, AOS wood) → that brand's collections as image cards (expandable; AOS featured
+// collections first) → design cards (Westbury codes that differ only by square/round balusters or mesh opening are one
+// design) → simple option → color. Advanced choices sit in expandable sections that show a summary when closed.
 // Every manufacturer model ID is still what is saved; nothing in the library is merged or dropped.
 const railBrandOfSystem=id=>RAIL_CAT.find(b=>b.systems.some(s=>s.id===id))||null;
+const RAIL_BRAND_CARD={westbury:{title:'Westbury',sub:'Aluminum · Tuscany, Riviera and more',badge:'AOS default'},'rdi-railing':{title:'RDI',sub:'Avalon aluminum, composite, vinyl'},'aos-wood-railing':{title:'AOS wood',sub:'Treated wood · T-top or standard'}};
 // Keeps the baluster shape (square/round) when James switches to another system whose design offers it.
 const railKeepShape=(from,sel)=>{const was=appearance.designOf(from.systemId,from.modelId)?.options.find(o=>o[1]===from.modelId)?.[0],dz=appearance.designOf(sel.systemId,sel.modelId),m=was&&dz?.options.find(o=>o[0]===was)?.[1];return m?{...sel,modelId:m}:sel;};
 function railThumb(P){if(!P)return '';const g=[],L=(x1,y1,x2,y2,w=1.4)=>g.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="${w}"/>`);
  const top=P.archetype==='wood'?6:7,bot=P.noBottomRail?null:33,midY=P.midRail?13:null;L(5,4,5,36,3);L(59,4,59,36,3);
  if(P.tTop||(P.archetype==='wood'&&P.cap?.w>4))L(2,top-2,62,top-2,3.4);L(5,top,59,top,2.4);if(bot)L(5,bot,59,bot,2);if(midY)L(5,midY,59,midY,1.8);
  const lo=bot||36,a=P.archetype;
- if(a==='picket'||a==='wood'){const n=9;for(let k=0;k<n;k++){const x=9+k*46/(n-1),full=midY===null||P.toTop===1||(P.toTop>1&&k%P.toTop===Math.floor((P.toTop-1)/2));L(x,full?top:midY,x,lo,P.inShape==='round'?1:1.5);}
+ if(a==='picket'||a==='wood'){const n=9;for(let k=0;k<n;k++){const x=9+k*46/(n-1),full=midY===null||P.toTop===1||(P.toTop>1&&k%P.toTop===Math.floor((P.toTop-1)/2));L(x,full?top:midY,x,lo,P.inShape==='round'?1:1.5);
+   if(P.inShape==='turned')g.push(`<ellipse cx="${x}" cy="${(top+lo)/2}" rx="1.6" ry="3" stroke-width=".8"/>`);}
   if(P.rings)for(let k=0;k<n-1;k++)g.push(`<circle cx="${9+(k+.5)*46/(n-1)}" cy="${(top+midY)/2}" r="2.2" fill="none" stroke-width=".9"/>`);}
  else if(a==='cable-h'||a==='rod-h')for(let y=top+4;y<lo-1;y+=a==='rod-h'?4.5:3.6)L(5,y,59,y,a==='rod-h'?1.1:.6);
  else if(a==='cable-v')for(let x=9;x<57;x+=4)L(x,top,x,lo,.6);
@@ -4879,42 +4889,48 @@ function railThumb(P){if(!P)return '';const g=[],L=(x1,y1,x2,y2,w=1.4)=>g.push(`
  return `<svg class="rail-thumb" viewBox="0 0 64 40" aria-hidden="true" stroke="currentColor" fill="none" stroke-linecap="round">${g.join('')}</svg>`;}
 const railProfileOf=(brandId,systemId,modelId,extra={})=>{const b=railBrandById(brandId),s=b?.systems.find(x=>x.id===systemId);if(!s)return null;
  return appearance.railProfile({catalogRailing:{brandId,systemId,modelId:modelId||s.models[0]?.id,finishId:s.finishIds.find(f=>brandId!=='aos-wood-railing'||b.finishes[f].group==='lumber'),...extra}},null);};
+// One expandable-section control for the whole railing picker: label, chevron, expanded state, and a summary when closed.
+const railDisclose=(action,open,label,summary='')=>`<button type="button" class="rail-disclose${open?' open':''}" data-action="${action}" aria-expanded="${open}"><span class="rd-text"><b>${esc(label)}</b>${!open&&summary?`<small>${esc(summary)}</small>`:''}</span><span class="rd-chev" aria-hidden="true"></span></button>`;
 function railQuickPanel(q,t){const real=railSel(q,t),d=state.railDraft&&state.railDraft.target===String(t)?state.railDraft:null,cur=d?pickRail(d):real,i=railInfo(cur);
- const feat=RAIL_FEATURED.find(f=>f.systemId===cur.systemId),other=i&&!feat;
- const card=f=>`<button type="button" class="rail-card${f.systemId===cur.systemId?' selected':''}" data-rail-featured="${f.systemId}" aria-pressed="${f.systemId===cur.systemId}">${railThumb(railProfileOf(f.brandId,f.systemId,f.systemId===cur.systemId?cur.modelId:railBrandById(f.brandId).defaults.modelId))}<b>${esc(f.title)}</b><small>${esc(f.sub)}</small>${f.badge?`<em>${esc(f.badge)}</em>`:''}</button>`;
- const nOther=RAIL_CAT.reduce((n,b)=>n+b.systems.filter(s=>s.selectable&&!RAIL_FEATURED.some(f=>f.systemId===s.id)).length,0);
- let out=`<section class="rail-quick" data-catalog="railing-quick"><p class="cat-label">1. Railing system</p><div class="rail-cards">${RAIL_FEATURED.map(card).join('')}`;
- out+=`<button type="button" class="rail-card rail-card-more${other?' selected':''}" data-action="rail-more" aria-expanded="${Boolean(state.railMore)}">${other?railThumb(railProfileOf(i.b.id,i.s.id,cur.modelId)):'<span class="rail-more-icon" aria-hidden="true">+</span>'}<b>${other?esc(`${i.b.short} ${i.s.name}`):'Other systems'}</b><small>${other?'Other system · tap to change':`${nOther} more Westbury & RDI systems`}</small></button></div>`;
- if(state.railMore){out+=`<div class="rail-more-grid" data-catalog="railing">`;
-  for(const b of RAIL_CAT){const list=b.systems.filter(s=>!RAIL_FEATURED.some(f=>f.systemId===s.id));if(!list.length)continue;
-   out+=`<p class="cat-label">${esc(b.name)}</p><div class="rail-cards rail-cards-sm">${list.map(s=>`<button type="button" class="rail-card${s.id===cur.systemId?' selected':''}" data-rail-system="${s.id}" aria-pressed="${s.id===cur.systemId}"${s.selectable?'':' disabled'}>${railThumb(railProfileOf(b.id,s.id))}<b>${esc(s.name)}</b><small>${esc(!s.selectable?'Not for new sales':s.listing==='listed-with-notice'?'See note':(s.material||'').replace(/\+.*/,'').trim())}</small></button>`).join('')}</div>`;}
-  out+=`</div>`;}
+ const card=(attr,val,on,P,title,sub,badge='',disabled=false,tag='')=>`<button type="button" class="rail-card${on?' selected':''}" ${attr}="${val}" aria-pressed="${on}"${disabled?' disabled':''}>${railThumb(P)}<b>${esc(title)}</b>${sub?`<small>${esc(sub)}</small>`:''}${badge?`<em>${esc(badge)}</em>`:''}${tag?`<i class="rail-tag">${esc(tag)}</i>`:''}</button>`;
+ let out=`<section class="rail-quick" data-catalog="railing-quick"><p class="cat-label">1. Brand</p><div class="rail-cards rail-brands">${RAIL_CAT.map(b=>{const on=b.id===cur.brandId,c=RAIL_BRAND_CARD[b.id]||{title:b.short};
+  return card('data-rail-brand',b.id,on,railProfileOf(b.id,on?cur.systemId:b.defaults.systemId,on?cur.modelId:b.defaults.modelId),c.title,c.sub,c.badge);}).join('')}</div>`;
  if(!i)return out+'</section>';
  const b=i.b,s=i.s,opt=(k,v,label,on,note='')=>`<button type="button" data-rail-opt="${k}|${v}" class="${on?'selected':''}" aria-pressed="${on}">${esc(label)}${note?`<small>${esc(note)}</small>`:''}</button>`;
+ const fidTag=(sys,m)=>{const P=railProfileOf(b.id,sys.id,m);return !sys.selectable?'':P?.fidelity==='approximate'?'3D approximate':'';};
+ // 2. Collection: this brand's collections as image cards (AOS featured first), in an expandable section.
+ if(b.systems.length>1){const feat=x=>RAIL_FEATURED.some(f=>f.systemId===x.id),list=[...b.systems].sort((x,y)=>(feat(y)?1:0)-(feat(x)?1:0)||(y.selectable?1:0)-(x.selectable?1:0));
+  out+=`<p class="cat-label">2. ${esc(b.short)} collection</p>${railDisclose('rail-more',Boolean(state.railMore),`${s.name}`,`${b.systems.filter(x=>x.selectable).length} ${b.short} collections · tap to browse`)}`;
+  if(state.railMore)out+=`<div class="rail-cards rail-cards-sm" data-catalog="railing">${list.map(x=>card('data-rail-system',x.id,x.id===cur.systemId,railProfileOf(b.id,x.id),x.name,!x.selectable?'Not for new sales':x.listing==='listed-with-notice'?'See note':(x.material||'').replace(/\+.*/,'').trim(),x.id===b.defaults.systemId&&b.id==='westbury'?'AOS default':feat(x)?'Featured':'',!x.selectable,fidTag(x))).join('')}</div>`;}
+ const n2=b.systems.length>1?3:2;
  if(s.id==='aos-wood-railing'){const [top,inf]=(cur.modelId||'aos-wood-railing--ttop-alum').replace('aos-wood-railing--','').split('-');
-  out+=`<p class="cat-label">2. Top</p><div class="rail-designs">${[['ttop','T-top','2×6 cap'],['std','Standard','2×4 cap']].map(([v,l,n])=>`<button type="button" class="rail-design${top===v?' selected':''}" data-rail-opt="woodTop|${v}" aria-pressed="${top===v}">${railThumb(railProfileOf(b.id,s.id,`aos-wood-railing--${v}-${inf}`))}<b>${l}</b><small>${n}</small></button>`).join('')}</div>`;
-  out+=`<p class="cat-label">3. Balusters</p><div class="seg rail-opts">${opt('woodInfill','alum','Round aluminum',inf==='alum','3/4 in. satin black')}${opt('woodInfill','wood','2×2 wood',inf==='wood')}</div>`;
-  if(inf==='wood')out+=`<div class="seg rail-opts">${opt('balusterMount','face','Face-mounted',(cur.balusterMount||'face')==='face')}${opt('balusterMount','between','Between rails',cur.balusterMount==='between')}</div>`;
-  out+=`<p class="cat-label">Post tops</p><div class="seg rail-opts">${opt('postTop','continuous','Continuous cap',(cur.postTop||'continuous')==='continuous')}${opt('postTop','flat','Flat caps',cur.postTop==='flat')}${opt('postTop','pyramid','Pyramid caps',cur.postTop==='pyramid')}</div>`;
-  const mnt=cur.mounting||b.defaults.mounting;out+=`<p class="cat-label">Posts</p><div class="seg rail-opts">${[['in-deck','In-deck 4×4'],['face-mount','Face-mounted']].map(([v,l])=>`<button type="button" data-rail-mount="${v}" class="${mnt===v?'selected':''}" aria-pressed="${mnt===v}">${l}</button>`).join('')}</div>`;
+  out+=`<p class="cat-label">${n2}. Style</p><div class="rail-cards rail-designs">${[['ttop','T-top','2×6 flat cap'],['std','Standard','2×4 flat cap']].map(([v,l,n])=>`<button type="button" class="rail-card${top===v?' selected':''}" data-rail-opt="woodTop|${v}" aria-pressed="${top===v}">${railThumb(railProfileOf(b.id,s.id,`aos-wood-railing--${v}-${inf}`))}<b>${l}</b><small>${n}</small></button>`).join('')}</div>`;
+  out+=`<p class="cat-label">Balusters</p><div class="seg rail-opts">${opt('woodInfill','alum','Round aluminum',inf==='alum','3/4 in. satin black')}${opt('woodInfill','wood','2×2 wood',inf==='wood')}</div>`;
+  const mnt=cur.mounting||b.defaults.mounting,pt=cur.postTop||'continuous',bm=cur.balusterMount||'face';
+  out+=railDisclose('rail-advanced',Boolean(state.railAdvanced),'More wood options',`${pt==='continuous'?'Continuous cap':pt==='flat'?'Flat post caps':'Pyramid post caps'} · ${mnt==='in-deck'?'In-deck 4×4 posts':'Face-mounted posts'}${inf==='wood'?` · balusters ${bm==='face'?'face-mounted':'between rails'}`:''}`);
+  if(state.railAdvanced){if(inf==='wood')out+=`<p class="cat-label">2×2 baluster mounting</p><div class="seg rail-opts">${opt('balusterMount','face','Face-mounted',bm==='face')}${opt('balusterMount','between','Between rails',bm==='between')}</div>`;
+   out+=`<p class="cat-label">Post tops</p><div class="seg rail-opts">${opt('postTop','continuous','Continuous cap',pt==='continuous')}${opt('postTop','flat','Flat caps',pt==='flat')}${opt('postTop','pyramid','Pyramid caps',pt==='pyramid')}</div>`;
+   out+=`<p class="cat-label">Posts</p><div class="seg rail-opts">${[['in-deck','In-deck 4×4'],['face-mount','Face-mounted']].map(([v,l])=>`<button type="button" data-rail-mount="${v}" class="${mnt===v?'selected':''}" aria-pressed="${mnt===v}">${l}</button>`).join('')}</div>`;}
   const lum=s.finishIds.map(id=>({id,...b.finishes[id]})).filter(f=>f.group==='lumber');
-  out+=`<p class="cat-label">4. Lumber (all AOS wood railing)</p><div class="cat-chips">${lum.map(f=>catChip('data-rail-finish',f.id,f.name.replace(' (railing lumber)',''),f.look.hex,f.id===cur.finishId,false,'')).join('')}</div>`;
+  out+=`<p class="cat-label">Lumber (all AOS wood railing)</p><div class="cat-chips">${lum.map(f=>catChip('data-rail-finish',f.id,f.name.replace(' (railing lumber)',''),f.look.hex,f.id===cur.finishId,false,'')).join('')}</div>`;
   out+=`<p class="cat-note">Stairs: separate 1½ in. round satin-black handrail. Aluminum baluster and bracket suppliers to be confirmed.</p>`;}
- else{const ds=appearance.designs(s.id),dz=appearance.designOf(s.id,cur.modelId);
-  if(ds.length>1)out+=`<p class="cat-label">2. Design</p><div class="rail-designs">${ds.map(x=>{const on=x===dz||x.id===dz?.id,m=on?cur.modelId:(x.options.find(o=>o[0]===dz?.options.find(p=>p[1]===cur.modelId)?.[0])||[])[1]||x.models[0];
-   return `<button type="button" class="rail-design${on?' selected':''}" data-rail-design="${x.id}" aria-pressed="${on}">${railThumb(railProfileOf(b.id,s.id,m))}<b>${esc(x.name)}</b>${x.sub?`<small>${esc(x.sub)}</small>`:''}</button>`;}).join('')}</div>`;
-  if(dz&&dz.options.length>1)out+=`<p class="cat-label">${ds.length>1?'3. ':'2. '}${esc(dz.axis)}</p><div class="seg rail-opts">${dz.options.map(([l,m])=>{const code=s.models.find(x=>x.id===m)?.code;return `<button type="button" data-rail-model="${m}" class="${m===cur.modelId?'selected':''}" aria-pressed="${m===cur.modelId}">${esc(l[0].toUpperCase()+l.slice(1))}${code?`<small>${esc(code)}</small>`:''}</button>`;}).join('')}</div>`;
-  if(s.topRails)out+=`<p class="cat-label">Top rail</p><div class="seg rail-opts">${opt('topRail','tristan','Tristan',cur.topRail!=='pellinore','AOS default')}${opt('topRail','pellinore','Pellinore',cur.topRail==='pellinore')}</div>`;
-  const fins=s.finishIds.map(id=>({id,...b.finishes[id]})).sort((x,y)=>(y.stock?1:0)-(x.stock?1:0)),stock=fins.filter(f=>f.stock),showAll=state.railAllColors||!stock.length||!stock.some(f=>f.id===cur.finishId)&&Boolean(cur.finishId);
-  const shown=showAll?fins:stock,P=appearance.PROFILE[s.id]||{};
+ else{const ds=appearance.designs(s.id),dz=appearance.designOf(s.id,cur.modelId);let n=n2;
+  if(ds.length>1)out+=`<p class="cat-label">${n++}. ${esc(s.name)} design</p><div class="rail-cards rail-designs">${ds.map(x=>{const on=x.id===dz?.id,m=on?cur.modelId:(x.options.find(o=>o[0]===dz?.options.find(p=>p[1]===cur.modelId)?.[0])||[])[1]||x.models[0],P=railProfileOf(b.id,s.id,m);
+   return `<button type="button" class="rail-card${on?' selected':''}" data-rail-design="${x.id}" aria-pressed="${on}">${railThumb(P)}<b>${esc(x.name)}</b>${x.sub?`<small>${esc(x.sub)}</small>`:''}${P?.fidelity==='approximate'?'<i class="rail-tag">3D approximate</i>':''}</button>`;}).join('')}</div>`;
+  if(dz&&dz.options.length>1)out+=`<p class="cat-label">${esc(dz.axis)}</p><div class="seg rail-opts">${dz.options.map(([l,m])=>{const code=s.models.find(x=>x.id===m)?.code;return `<button type="button" data-rail-model="${m}" class="${m===cur.modelId?'selected':''}" aria-pressed="${m===cur.modelId}">${esc(l[0].toUpperCase()+l.slice(1))}${code?`<small>${esc(code)}</small>`:''}</button>`;}).join('')}</div>`;
+  const fins=s.finishIds.map(id=>({id,...b.finishes[id]})).sort((x,y)=>(y.stock?1:0)-(x.stock?1:0)),stock=fins.filter(f=>f.stock),all=Boolean(state.railAllColors)||!stock.length;
+  const shown=all?fins:[...stock,...fins.filter(f=>!f.stock&&f.id===cur.finishId)],P=appearance.PROFILE[s.id]||{};
   out+=`<p class="cat-label">${P.separatePostFinish?'Rail & baluster color':'Color'}</p><div class="cat-chips">${shown.map(f=>catChip('data-rail-finish',f.id,f.name,f.look.hex,f.id===cur.finishId,false,f.stock?'AOS stock':'')).join('')}</div>`;
+  if(stock.length&&fins.length>stock.length)out+=railDisclose('rail-all-colors',all,all?'Hide additional colors':`Show all ${fins.length} colors`,'');
   if(!cur.finishId)out+=`<p class="cat-note"><b>Choose a color</b> to apply ${esc(s.name)}; no default color is published for this family.</p>`;
-  if(stock.length&&fins.length>stock.length)out+=`<div class="action-row"><button type="button" data-action="rail-all-colors">${showAll?'Show AOS stock colors only':`All ${fins.length} colors`}</button></div>`;
-  if(P.separatePostFinish&&cur.finishId){const two=Boolean(cur.postFinishId||cur.infillFinishId)||state.railTwoTone;
-   out+=`<div class="action-row"><button type="button" data-action="rail-two-tone" aria-expanded="${two}">${two?'Two-tone colors':'Two-tone: different post or baluster color'}</button></div>`;
+  const fname=id=>b.finishes[id]?.name||'';
+  if(P.separatePostFinish&&cur.finishId){const two=Boolean(state.railTwoTone);
+   out+=railDisclose('rail-two-tone',two,'Customize two-tone colors',cur.postFinishId||cur.infillFinishId?`Posts: ${cur.postFinishId?fname(cur.postFinishId):'match rails'} · Balusters: ${cur.infillFinishId?fname(cur.infillFinishId):'match rails'}`:'Posts and balusters match the rails');
    if(two){out+=`<p class="cat-label">Post color</p><div class="cat-chips">${opt('postFinish','same','Same as rails',!cur.postFinishId)}${shown.map(f=>catChip('data-rail-opt',`postFinish|${f.id}`,f.name,f.look.hex,f.id===cur.postFinishId,false,'')).join('')}</div>`;
     out+=`<p class="cat-label">Baluster color <span class="rail-verify">supplier verification required</span></p><div class="cat-chips">${opt('infillFinish','same','Same as rails',!cur.infillFinishId)}${shown.map(f=>catChip('data-rail-opt',`infillFinish|${f.id}`,f.name,f.look.hex,f.id===cur.infillFinishId,false,'')).join('')}</div>`;
     out+=`<p class="cat-note">Westbury posts are a separate kit and can be ordered in another finish. A baluster color different from the rails is a preview only until the supplier confirms it.</p>`;}}
+  if(s.topRails){out+=railDisclose('rail-advanced',Boolean(state.railAdvanced),'More Avalon options',`Top rail: ${cur.topRail==='pellinore'?'Pellinore':'Tristan (AOS default)'}`);
+   if(state.railAdvanced)out+=`<p class="cat-label">Top rail</p><div class="seg rail-opts">${opt('topRail','tristan','Tristan',cur.topRail!=='pellinore','AOS default')}${opt('topRail','pellinore','Pellinore',cur.topRail==='pellinore')}</div>`;}
   if(s.reason)out+=`<p class="cat-note">${esc(s.reason)}</p>`;}
  const fd=cur.finishId&&railFidelity(cur);if(fd)out+=`<p class="cat-note rail-fidelity" data-fidelity="${fd.fidelity}"><b>${fd.fidelity==='approximate'?'3D shown approximately':fd.fidelity==='aos'?'AOS wood railing (owner specification)':'3D from manufacturer dimensions'}:</b> ${esc(fd.dims)}</p>`;
  if(cur.infillFinishId&&cur.infillFinishId!==cur.finishId)out+=`<p class="cat-note rail-verify-note"><b>Supplier verification required:</b> separate baluster color.</p>`;
@@ -6226,9 +6242,16 @@ function renderPanelNow(){const s=state.step,q=state.intent;{const pn=$('product
      const t=state.railTarget,cur=railSel(q,t);
      const isCustom=x=>r?(Number.isInteger(x)?Boolean(r.edges?.[x]):Boolean(r.stairs?.[String(x).slice(6)])):Number.isInteger(x)&&Boolean(ro[x]);
      const chip=(val,label)=>`<button type="button" data-action="rail-target" data-edge="${val}" class="${String(val)===String(t)?'selected':''}" aria-pressed="${String(val)===String(t)}"><span class="rail-dot" style="background-color:${railHex(railSel(q,val))}"></span>${label}${val!=='all'&&isCustom(val)?'<span class="rail-custom">Custom</span>':''}</button>`;
-     html+=(railed.length||stairT.length)?`<p class="group-title">Apply to</p><div class="rail-targets" role="group" aria-label="Railing edges and stairs">${chip('all','All railings')}${railed.map(e=>chip(e.i,`Edge ${e.i+1} · ${fmt(e.len)}`)).join('')}${stairT.map(x=>chip('stair:'+x.s.id,`Stair ${x.i+1}`)).join('')}</div>`:`<div class="compact-intro">No deck edges or stairs have railings yet. Add them under Railing locations.</div>`;
-     const where=t==='all'?'All railings':Number.isInteger(t)?`Edge ${t+1} only`:`Stair ${stairT.findIndex(x=>'stair:'+x.s.id===t)+1} only`;
-     html+=`<div class="finish-current rail-current" role="status"><div class="finish-row">${railPreview(railHex(cur),cur.systemId?'catalog':'No rail product selected')}<span class="finish-text"><small>${where}${t!=='all'&&isCustom(t)?' · custom':''}</small><b>${esc(railLabelOf(cur))}</b><em>${t==='all'?'Stairs follow their deck edge unless changed':Number.isInteger(t)?(q.staircases.some(x=>x.edge===t)?'Stairs on this edge follow it unless changed':'Deck railing'):'This staircase only'}</em></span></div></div>`;
+     // Railing selection improvements (5 Dec 2026): one compact "Editing" block (section + its current product) instead of a
+     // chip for every edge and stair. All railings by default; change it here or by tapping a railing number or stair badge on the plan.
+     const stIdx=x=>stairT.findIndex(y=>'stair:'+y.s.id===x)+1,secName=x=>x==='all'?'All railings':Number.isInteger(x)?`Edge ${x+1}`:`Stair ${stIdx(x)}`;
+     if(!(railed.length||stairT.length))html+=`<div class="compact-intro">No deck edges or stairs have railings yet. Add them under Railing locations.</div>`;
+     else{const nCustom=[...railed.map(e=>e.i),...stairT.map(x=>'stair:'+x.s.id)].filter(isCustom).length,open=Boolean(state.railTargetMenu);
+      html+=`<div class="rail-section rail-current${t==='all'?'':' single'}" role="group" aria-label="Railing section being edited"><div class="rail-section-row"><span class="rail-section-text"><small>Editing</small><b class="rail-section-name">${t==='all'?'All railings':esc(secName(t))+' only'}</b></span>${railDisclose('rail-target-menu',open,'Change section',t==='all'?(nCustom?`${nCustom} custom section${nCustom>1?'s':''}`:''):'')}</div>`;
+      html+=`<div class="finish-row" role="status">${railPreview(railHex(cur),cur.systemId?'catalog':'No rail product selected')}<span class="finish-text"><small>${t==='all'?'All railings':secName(t)+' only'}${t!=='all'&&isCustom(t)?' · custom':''}</small><b>${esc(railLabelOf(cur))}</b><em>${t==='all'?'Stairs follow their deck edge unless changed':Number.isInteger(t)?(q.staircases.some(x=>x.edge===t)?'Stairs on this edge follow it unless changed':'Deck railing'):'This staircase only'}</em></span></div>`;
+      if(t!=='all')html+=`<p class="rail-section-warn"><b>Changes here apply only to ${esc(secName(t))}.</b> All other railings stay as they are.</p><div class="action-row"><button type="button" data-action="rail-target-all">← Back to all railings</button></div>`;
+      if(open)html+=`<div class="rail-targets" role="group" aria-label="Railing edges and stairs">${chip('all','All railings')}${railed.map(e=>chip(e.i,`Edge ${e.i+1} · ${fmt(e.len)}`)).join('')}${stairT.map(x=>chip('stair:'+x.s.id,`Stair ${x.i+1}`)).join('')}</div>`;
+      html+=`<p class="rail-section-tip">Tip: tap a railing number or stair badge on the plan to edit just that section.</p></div>`;}
      html+=railQuickPanel(q,t);
      if(t!=='all'&&isCustom(t))html+=`<div class="action-row"><button type="button" data-action="rail-match">Match the other railings</button><button type="button" data-action="rail-everywhere">Use on all railings</button></div>`;
      }
@@ -6436,7 +6459,7 @@ $('stepContent').addEventListener('click',e=>{const b=e.target.closest('button')
   applyRail(t,pickRail(sel),`${railLabelOf(sel)} updated.`);return;}
  if(b.hasAttribute('data-rail-brand')||b.hasAttribute('data-rail-system')||b.hasAttribute('data-rail-design')||b.hasAttribute('data-rail-model')||b.hasAttribute('data-rail-finish')||b.hasAttribute('data-rail-mount')){
   const q=state.intent,t=state.railTarget,cur=railSel(q,t),d=state.railDraft&&state.railDraft.target===String(t)?state.railDraft:null,base={...cur,...(d||{})};delete base.target;
-  if(b.hasAttribute('data-rail-brand')){const id=b.dataset.railBrand;if(id===cur.brandId&&!d)return;const sel=railBrandDefault(q,id);applyRail(t,sel,`${railLabelOf(sel)} (${railBrandById(id).short} default).`);return;}
+  if(b.hasAttribute('data-rail-brand')){const id=b.dataset.railBrand;if(id===cur.brandId&&!d)return;state.railMore=false;state.railAdvanced=false;const sel=id==='aos-wood-railing'?railBrandDefault(q,id):railKeepShape(cur,railBrandDefault(q,id));applyRail(t,sel,`${railLabelOf(sel)} (${railBrandById(id).short} default).`);return;}
   if(b.hasAttribute('data-rail-system')){const br=railBrandOfSystem(b.dataset.railSystem),sys=br?.systems.find(x=>x.id===b.dataset.railSystem);if(!sys?.selectable||(sys.id===cur.systemId&&!d))return;
    const sel=railKeepShape(cur,railSystemDefault(q,br.id,sys.id,cur));state.railMore=false;if(!sel.finishId){state.railDraft={target:String(t),...sel};renderPanel();return;}applyRail(t,sel,`${railLabelOf(sel)} selected.`);return;}
   if(b.hasAttribute('data-rail-design')){const dz=appearance.designs(base.systemId).find(x=>x.id===b.dataset.railDesign);if(!dz||dz.models.includes(base.modelId))return;
@@ -6613,10 +6636,12 @@ $('stepContent').addEventListener('click',e=>{const b=e.target.closest('button')
  if(act==='rails-none'){const n=state.intent.railEdges.length,c=[...new Set([...Object.keys(state.intent.railOverrides||{}),...Object.keys(state.intent.catalogRailing?.edges||{})])].map(Number).filter(k=>state.intent.railEdges.includes(k)).length;
   if(!n){toast('No deck edges have railings to remove.');return;}
   askDividerConfirmation('Remove all deck railings?',`This removes railings from all ${n} deck edge${n>1?'s':''}.${c?` Custom finishes on ${c} edge${c>1?'s':''} are cleared too.`:''} Stair railings and your railing product and color stay as they are.`,'Remove Railings',()=>patch('railEdges',[]),'Keep Railings');return;}
- if(act==='rail-target'){const v=b.dataset.edge;state.railTarget=v==='all'?'all':v.startsWith('stair:')?v:Number(v);state.railDraft=null;renderPanel();planDraw();return;}
+ if(act==='rail-target'||act==='rail-target-all'){const v=act==='rail-target-all'?'all':b.dataset.edge;state.railTarget=v==='all'?'all':v.startsWith('stair:')?v:Number(v);state.railDraft=null;state.railTargetMenu=false;renderPanel();planDraw();return;}
  if(act==='rail-more'){state.railMore=!state.railMore;renderPanel();return;}
+ if(act==='rail-advanced'){state.railAdvanced=!state.railAdvanced;renderPanel();return;}
+ if(act==='rail-target-menu'){state.railTargetMenu=!state.railTargetMenu;renderPanel();return;}
  if(act==='rail-all-colors'){state.railAllColors=!state.railAllColors;renderPanel();return;}
- if(act==='rail-two-tone'){const cur=railSel(state.intent,state.railTarget);if(cur.postFinishId||cur.infillFinishId)return;state.railTwoTone=!state.railTwoTone;renderPanel();return;}
+ if(act==='rail-two-tone'){state.railTwoTone=!state.railTwoTone;renderPanel();return;}
  if(act==='rail-match'&&(railCatalog(state.intent)||typeof state.railTarget==='string')){const t=state.railTarget,q=structuredClone(state.intent),r=q.catalogRailing;if(!r)return;
   if(Number.isInteger(t))delete r.edges?.[t];else delete r.stairs?.[String(t).slice(6)];setProject(q);toast('This railing now matches the others.');return;}
  if(act==='rail-everywhere'&&(railCatalog(state.intent)||typeof state.railTarget==='string')){const t=state.railTarget,sel=railSel(state.intent,t),q=structuredClone(state.intent),r=q.catalogRailing;if(!r)return;
@@ -7201,6 +7226,10 @@ function planDraw(){state.planLabelBoxes=[];const {w,h}=canvasSize(),sc=state.pl
     ctx.beginPath();ctx.arc(c[0],c[1],sel?14:12,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();ctx.lineWidth=sel?3.5:2;ctx.strokeStyle=sel?'#c32e3c':'#fff';ctx.stroke();
     ctx.fillStyle=core.railFinish(q,e.i).railColor==='White'?'#17212d':'#fff';ctx.font='800 12px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(e.i+1),c[0],c[1]+.4);
   }
+  if(state.step===5&&state.railTab==='finish')(model.geometry.stairs||[]).forEach((g,k)=>{const st=q.staircases[k];if(!st||!(st.rails?.left||st.rails?.right))return;
+    const c=xy(g.base[0]+g.nn[0]*g.run*.55,g.base[1]+g.nn[1]*g.run*.55),sel=state.railTarget==='stair:'+st.id,col=railCatalog(q)?railHex(railSel(q,'stair:'+st.id)):'#20272c';
+    ctx.beginPath();ctx.arc(c[0],c[1],sel?14:12,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();ctx.lineWidth=sel?3.5:2;ctx.strokeStyle=sel?'#c32e3c':'#fff';ctx.stroke();
+    ctx.fillStyle=/^#(e|f|d)/i.test(col)?'#17212d':'#fff';ctx.font='800 10px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('S'+(k+1),c[0],c[1]+.4);});
  }
  if(state.step===2)for(let k=0;k<(model.geometry.stairs||[]).length;k++){
    const g=model.geometry.stairs[k],b=xy(...g.base),out=xy(g.base[0]+g.nn[0]*Math.min(2,g.run),g.base[1]+g.nn[1]*Math.min(2,g.run)),selected=k===state.stairSelected;
@@ -7347,7 +7376,10 @@ function tapPlan(pt){if(state.freeDraw){if(nearFreeStart(pt)){finishFreeDraw();r
    setProject(q);fit2d();toast('Staircase positioned.');return;
  }
  if(state.step===5){if(state.railTab!=='locations'){
-     if(edge){if(state.intent.railEdges.includes(edge.i)){state.railTarget=state.railTarget===edge.i?'all':edge.i;renderPanel();planDraw();}
+     // Railing selection improvements: a stair badge picks that staircase's railing (tap again: back to all railings).
+     const sg=state.model.geometry.stairs||[];for(let k=0;k<sg.length;k++){const g=sg[k],st=state.intent.staircases[k];if(!st||!(st.rails?.left||st.rails?.right))continue;
+      const c=[g.base[0]+g.nn[0]*g.run*.55,g.base[1]+g.nn[1]*g.run*.55];if(Math.hypot(pt[0]-c[0],pt[1]-c[1])<(window.innerWidth<801?26:18)/state.plan.scale){const v='stair:'+st.id;state.railTarget=state.railTarget===v?'all':v;state.railDraft=null;state.railTargetMenu=false;renderPanel();planDraw();return;}}
+     if(edge){if(state.intent.railEdges.includes(edge.i)){state.railTarget=state.railTarget===edge.i?'all':edge.i;state.railDraft=null;state.railTargetMenu=false;renderPanel();planDraw();}
        else toast(`Edge ${edge.i+1} has no railing. Add it under Railing locations.`);}
      return;}
    for(let k=0;k<(state.model.geometry.stairs||[]).length;k++){
