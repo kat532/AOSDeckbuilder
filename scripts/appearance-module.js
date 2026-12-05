@@ -56,7 +56,11 @@ function create(cat){
  // 3 variegated composite, 4 pressure-treated lumber, 5 neutral (no product chosen). null: concept/legacy colors.
  function style(part){const c=String(part&&part.color||'').toLowerCase();if(c===NEUTRAL)return 5;const look=looks.get(c);if(!look)return null;
   const m=lookMaterial.get(c)||'';if(/treated/.test(m))return 4;if(/pvc/.test(m))return 1;return (look.var||0)>=.06?3:2;}
- return {deck,rail,shade,style,deckPick,deckUnchosen,NEUTRAL,railPick,deckColor:id=>deckColor.get(id)||null,line:id=>deckLine.get(id)||null,brandOfLine:id=>deckBrand.get(id)||null,
+ // Final overhang & fascia corrections (5 Dec 2026): the selected collection's nominal 12 in. fascia (manufacturer actual
+ // width and thickness) for the engine's fascia geometry; null (engine default: nominal 1x12 lumber) when no product is
+ // selected or the collection lists no fascia. Geometry of the deck itself never depends on this.
+ function fascia(q){const p=deckPick(q);if(!p)return null;const l=deckLine.get(p.lineId);return l&&l.fasciaProfile?{...l.fasciaProfile,lineId:l.id}:null;}
+ return {deck,rail,shade,style,fascia,deckPick,deckUnchosen,NEUTRAL,railPick,deckColor:id=>deckColor.get(id)||null,line:id=>deckLine.get(id)||null,brandOfLine:id=>deckBrand.get(id)||null,
   finish:id=>finishes.get(id)||null,system:id=>systems.get(id)||null,railBrand:id=>railBrand.get(id)||null};
 }
 global.AOSAppearance={create};

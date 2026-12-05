@@ -49,8 +49,11 @@ test('landing geometry: upper flight, landing, lower flight follow each other al
   for (const p of surf) assert.ok(Math.abs(p.y + p.h / 2 - L.elevation) < 1e-9, 'landing surface top = landing elevation');
   const pts = surf.flatMap(p => p.footprint.map(([x, z]) => ({ x, z })));
   const us = pts.map(across), vs = pts.map(along);
-  assert.ok(Math.abs(Math.min(...us) + 3) < 1e-6 && Math.abs(Math.max(...us) - 3) < 1e-6, 'landing 6 ft wide, centered');
-  assert.ok(Math.abs(Math.min(...vs) - L.v0) < 1e-6 && Math.abs(Math.max(...vs) - L.v1) < 1e-6, 'landing 5 ft deep, between the flights');
+  // Final overhang & fascia corrections (5 Dec 2026): the landing (6 ft x 5 ft, its framing) is unchanged; with a picture
+  // frame its finished surface overhangs the rim faces by 1.5 in. on the open sides and the far edge.
+  const OV = m.intent.borderCount ? core.FRAME_OVERHANG_IN / 12 : 0;
+  assert.ok(Math.abs(Math.min(...us) + 3 + OV) < 1e-6 && Math.abs(Math.max(...us) - 3 - OV) < 1e-6, 'landing 6 ft wide, centered (plus the frame overhang)');
+  assert.ok(Math.abs(Math.min(...vs) - L.v0) < 1e-6 && Math.abs(Math.max(...vs) - L.v1 - OV) < 1e-6, 'landing 5 ft deep, between the flights (plus the far-edge frame overhang)');
   const risers = kinds(m, /^stair-riser$/).map(p => [along(p), p.y]);
   const upper = risers.filter(([v]) => v < L.v0 + 1e-6), lower = risers.filter(([v]) => v > L.v1 - 1e-6);
   assert.equal(upper.length, L.upperRisers); assert.equal(lower.length, L.lowerRisers);

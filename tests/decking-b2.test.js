@@ -35,7 +35,9 @@ function quality(m, N = 90) {
   let dbl = 0, hole = 0, n = 0;
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
     const pt = [Math.min(...xs) + (Math.max(...xs) - Math.min(...xs)) * (i + .5137) / N, Math.min(...zs) + (Math.max(...zs) - Math.min(...zs)) * (j + .4721) / N];
-    if (!inside(pt, poly) || dist(pt, poly) < .01) continue; n++;
+    // Final overhang & fascia corrections (5 Dec 2026): with no picture frame the decking stops flush with the rim face,
+    // RIM_FACE_INSET inside the drawn outline; holes are counted inside that finished edge.
+    if (!inside(pt, poly) || dist(pt, poly) < (m.intent.borderCount ? .01 : core.RIM_FACE_INSET + .01)) continue; n++;
     const c = pcs.filter(p => inside(pt, p.footprint)).length;
     if (c > 1) dbl++;
     if (!c && Math.min(...pcs.map(p => dist(pt, p.footprint))) > GAP * .75) hole++;

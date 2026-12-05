@@ -44,6 +44,14 @@ const decking = DECK_BRANDS.map((f) => {
       selectable: SELECTABLE.has(l.salesListing),
       fascia: (l.trim || []).filter((t) => acc.get(t)?.kind === 'fascia').length > 0,
       riser: (l.trim || []).filter((t) => acc.get(t)?.kind === 'riser').length > 0,
+      // Final overhang & fascia corrections (5 Dec 2026): the line's nominal 12 in. fascia board (the widest listed fascia
+      // of at least 11 in.), with the manufacturer's actual width and thickness. null when the line lists none.
+      fasciaProfile: (() => {
+        const f = (l.trim || []).map((t) => acc.get(t)).filter((a) => a && a.kind === 'fascia' && a.actualWidthIn >= 11).sort((a, b) => b.actualWidthIn - a.actualWidthIn)[0];
+        if (!f) return null;
+        const t = f.actualThicknessIn ?? f.actualThicknessInByLine?.[l.id] ?? null;
+        return t ? { id: f.id, widthIn: f.actualWidthIn, thicknessIn: t, status: f.status, basis: f.basis || 'manufacturer' } : null;
+      })(),
       colors: l.colors.map((c) => ({
         id: c.id, name: c.name, listing: c.salesListing || l.salesListing, status: c.status,
         selectable: SELECTABLE.has(l.salesListing) && SELECTABLE.has(c.salesListing || l.salesListing) && !['conflict', 'unverified'].includes(c.status),

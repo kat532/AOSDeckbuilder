@@ -127,6 +127,11 @@ test('F1 picture-frame boards: both long edges of a frame board running with the
   for (const c of frameCases()) {
     const { m, g, L, boxes } = frameCase(c.turn, c.dl, c.bc, c.LW, c.LD), Ld = g.landing;
     const jAxisU = Ld.framing.joistAxis === 'across the stair';
+    // Final overhang & fascia corrections (5 Dec 2026): a picture-framed landing's frame overhangs its rim/header faces by
+    // 1.5 in. on the open sides and far edge. That overhang is cantilevered past the framing by design, so a sample in it
+    // is checked where the board crosses the rim face (clamped onto the landing rectangle); everything else is unchanged.
+    const OV = c.bc ? core.FRAME_OVERHANG_IN / 12 : 0, X = Ld.width / 2;
+    const onFrame = ([u, v]) => [Math.max(-X, Math.min(X, u)), Math.max(Ld.v0, Math.min(Ld.v1, v))];
     for (const f of kinds(m, /^landing-frame$/)) {
       const pts = f.footprint.map(([x, z]) => L(x, z)), b = bbox(pts);
       const alongU = b.u1 - b.u0 > b.v1 - b.v0; // frame board running across the stair
@@ -136,16 +141,16 @@ test('F1 picture-frame boards: both long edges of a frame board running with the
         const long = alongU ? [b.v0, b.v1] : [b.u0, b.u1];
         for (const e of long) for (let k = 1; k < 10; k++) {
           const s = alongU ? [b.u0 + (b.u1 - b.u0) * k / 10, e] : [e, b.v0 + (b.v1 - b.v0) * k / 10];
-          assert.ok(covered(s, boxes, 0.02), `${c.turn}/${c.dl}/bc${c.bc} ${c.LW}x${c.LD}: frame board edge unsupported at (${s[0].toFixed(2)}, ${s[1].toFixed(2)})`);
+          assert.ok(covered(onFrame(s), boxes, 0.02), `${c.turn}/${c.dl}/bc${c.bc} ${c.LW}x${c.LD}: frame board edge unsupported at (${s[0].toFixed(2)}, ${s[1].toFixed(2)})`);
           n++;
         }
       }
       // Miters: points along each 45-degree cut sit on framing (header/rim, support joist or miter block).
-      const corner = pts.filter(([u, v]) => Math.abs((Ld.width / 2 - Math.abs(u)) - Math.min(v - Ld.v0, Ld.v1 - v)) < 1e-6);
+      const corner = pts.filter(([u, v]) => Math.abs((X + OV - Math.abs(u)) - Math.min(v - Ld.v0, Ld.v1 + OV - v)) < 1e-6);
       for (let i = 0; i < corner.length; i++) for (let j = i + 1; j < corner.length; j++) {
         const a = corner[i], bb = corner[j], same = Math.abs(Math.abs(a[0] - bb[0]) - Math.abs(a[1] - bb[1])) < 1e-6 && Math.hypot(a[0] - bb[0], a[1] - bb[1]) < BW * 1.5;
         if (!same) continue;
-        for (const t of [0.15, 0.5, 0.85]) { const s = [a[0] + (bb[0] - a[0]) * t, a[1] + (bb[1] - a[1]) * t]; assert.ok(covered(s, boxes, 0.04), `${c.turn}/${c.dl}/bc${c.bc}: miter unsupported at (${s[0].toFixed(2)}, ${s[1].toFixed(2)})`); n++; }
+        for (const t of [0.15, 0.5, 0.85]) { const s = onFrame([a[0] + (bb[0] - a[0]) * t, a[1] + (bb[1] - a[1]) * t]); assert.ok(covered(s, boxes, 0.04), `${c.turn}/${c.dl}/bc${c.bc}: miter unsupported at (${s[0].toFixed(2)}, ${s[1].toFixed(2)})`); n++; }
       }
     }
   }

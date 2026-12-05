@@ -104,6 +104,13 @@
      "selectable": true,
      "fascia": true,
      "riser": false,
+     "fasciaProfile": {
+      "id": "trex-fascia-1x12",
+      "widthIn": 11.375,
+      "thicknessIn": 0.56,
+      "status": "verified",
+      "basis": "manufacturer"
+     },
      "colors": [
       {
        "id": "trex-signature--whidbey",
@@ -148,6 +155,13 @@
      "selectable": true,
      "fascia": true,
      "riser": false,
+     "fasciaProfile": {
+      "id": "trex-fascia-1x12",
+      "widthIn": 11.375,
+      "thicknessIn": 0.56,
+      "status": "verified",
+      "basis": "manufacturer"
+     },
      "colors": [
       {
        "id": "trex-transcend-lineage--salt-flat",
@@ -269,6 +283,13 @@
      "selectable": true,
      "fascia": true,
      "riser": false,
+     "fasciaProfile": {
+      "id": "trex-fascia-1x12",
+      "widthIn": 11.375,
+      "thicknessIn": 0.56,
+      "status": "verified",
+      "basis": "manufacturer"
+     },
      "colors": [
       {
        "id": "trex-transcend--tiki-torch",
@@ -378,6 +399,13 @@
      "selectable": true,
      "fascia": true,
      "riser": false,
+     "fasciaProfile": {
+      "id": "trex-fascia-1x12",
+      "widthIn": 11.375,
+      "thicknessIn": 0.56,
+      "status": "verified",
+      "basis": "manufacturer"
+     },
      "colors": [
       {
        "id": "trex-select--saddle",
@@ -469,6 +497,13 @@
      "selectable": true,
      "fascia": true,
      "riser": false,
+     "fasciaProfile": {
+      "id": "trex-fascia-1x12",
+      "widthIn": 11.375,
+      "thicknessIn": 0.56,
+      "status": "verified",
+      "basis": "manufacturer"
+     },
      "colors": [
       {
        "id": "trex-enhance--foggy-wharf",
@@ -638,6 +673,13 @@
      "selectable": false,
      "fascia": true,
      "riser": false,
+     "fasciaProfile": {
+      "id": "trex-fascia-1x12",
+      "widthIn": 11.375,
+      "thicknessIn": 0.56,
+      "status": "verified",
+      "basis": "manufacturer"
+     },
      "colors": [
       {
        "id": "trex-refuge--martis-valley",
@@ -699,6 +741,13 @@
      "selectable": true,
      "fascia": true,
      "riser": true,
+     "fasciaProfile": {
+      "id": "tt-pvc-fascia",
+      "widthIn": 11.75,
+      "thicknessIn": 0.5,
+      "status": "verified",
+      "basis": "manufacturer"
+     },
      "colors": [
       {
        "id": "timbertech-vintage--coastline",
@@ -805,6 +854,13 @@
      "selectable": true,
      "fascia": true,
      "riser": true,
+     "fasciaProfile": {
+      "id": "tt-pvc-fascia",
+      "widthIn": 11.75,
+      "thicknessIn": 0.5,
+      "status": "verified",
+      "basis": "manufacturer"
+     },
      "colors": [
       {
        "id": "timbertech-landmark--french-white-oak",
@@ -879,6 +935,13 @@
      "selectable": true,
      "fascia": true,
      "riser": true,
+     "fasciaProfile": {
+      "id": "tt-pvc-fascia",
+      "widthIn": 11.75,
+      "thicknessIn": 0.5,
+      "status": "verified",
+      "basis": "manufacturer"
+     },
      "colors": [
       {
        "id": "timbertech-harvest-plus--toasted-wheat",
@@ -923,6 +986,13 @@
      "selectable": true,
      "fascia": true,
      "riser": true,
+     "fasciaProfile": {
+      "id": "tt-pvc-fascia",
+      "widthIn": 11.75,
+      "thicknessIn": 0.5,
+      "status": "verified",
+      "basis": "manufacturer"
+     },
      "colors": [
       {
        "id": "timbertech-harvest--slate-gray",
@@ -982,6 +1052,13 @@
      "selectable": true,
      "fascia": true,
      "riser": true,
+     "fasciaProfile": {
+      "id": "tt-comp-fascia",
+      "widthIn": 11.95,
+      "thicknessIn": 0.575,
+      "status": "verified",
+      "basis": "manufacturer"
+     },
      "colors": [
       {
        "id": "timbertech-legacy--whitewash-cedar",
@@ -1087,6 +1164,13 @@
      "selectable": true,
      "fascia": true,
      "riser": true,
+     "fasciaProfile": {
+      "id": "tt-comp-fascia",
+      "widthIn": 11.95,
+      "thicknessIn": 0.575,
+      "status": "verified",
+      "basis": "manufacturer"
+     },
      "colors": [
       {
        "id": "timbertech-reserve--antique-leather",
@@ -1161,6 +1245,13 @@
      "selectable": true,
      "fascia": true,
      "riser": true,
+     "fasciaProfile": {
+      "id": "tt-comp-fascia",
+      "widthIn": 11.95,
+      "thicknessIn": 0.575,
+      "status": "verified",
+      "basis": "manufacturer"
+     },
      "colors": [
       {
        "id": "timbertech-terrain-plus--dark-oak",
@@ -1220,6 +1311,13 @@
      "selectable": true,
      "fascia": true,
      "riser": true,
+     "fasciaProfile": {
+      "id": "tt-comp-fascia",
+      "widthIn": 11.95,
+      "thicknessIn": 0.575,
+      "status": "verified",
+      "basis": "manufacturer"
+     },
      "colors": [
       {
        "id": "timbertech-terrain--silver-maple",
@@ -1264,6 +1362,13 @@
      "selectable": true,
      "fascia": true,
      "riser": true,
+     "fasciaProfile": {
+      "id": "tt-comp-fascia",
+      "widthIn": 11.95,
+      "thicknessIn": 0.575,
+      "status": "verified",
+      "basis": "manufacturer"
+     },
      "colors": [
       {
        "id": "timbertech-premier-plus--natural-oak",
@@ -1293,6 +1398,13 @@
      "selectable": true,
      "fascia": true,
      "riser": true,
+     "fasciaProfile": {
+      "id": "tt-comp-fascia",
+      "widthIn": 11.95,
+      "thicknessIn": 0.575,
+      "status": "verified",
+      "basis": "manufacturer"
+     },
      "colors": [
       {
        "id": "timbertech-prime-plus--sea-salt-gray",
@@ -1352,6 +1464,13 @@
      "selectable": true,
      "fascia": true,
      "riser": true,
+     "fasciaProfile": {
+      "id": "tt-comp-fascia",
+      "widthIn": 11.95,
+      "thicknessIn": 0.575,
+      "status": "verified",
+      "basis": "manufacturer"
+     },
      "colors": [
       {
        "id": "timbertech-prime--maritime-gray",
@@ -1396,6 +1515,13 @@
      "selectable": true,
      "fascia": true,
      "riser": true,
+     "fasciaProfile": {
+      "id": "tt-comp-fascia",
+      "widthIn": 11.95,
+      "thicknessIn": 0.575,
+      "status": "verified",
+      "basis": "manufacturer"
+     },
      "colors": [
       {
        "id": "timbertech-premier--maritime-gray",
@@ -1452,6 +1578,13 @@
      "selectable": true,
      "fascia": true,
      "riser": false,
+     "fasciaProfile": {
+      "id": "ms-fascia",
+      "widthIn": 11.25,
+      "thicknessIn": 0.67,
+      "status": "verified",
+      "basis": "manufacturer"
+     },
      "colors": [
       {
        "id": "moistureshield-vision--smokey-gray",
@@ -1556,6 +1689,13 @@
      "selectable": true,
      "fascia": true,
      "riser": false,
+     "fasciaProfile": {
+      "id": "ms-fascia",
+      "widthIn": 11.25,
+      "thicknessIn": 0.67,
+      "status": "verified",
+      "basis": "manufacturer"
+     },
      "colors": [
       {
        "id": "moistureshield-meridian--shoal",
@@ -1645,6 +1785,13 @@
      "selectable": true,
      "fascia": true,
      "riser": false,
+     "fasciaProfile": {
+      "id": "ms-fascia",
+      "widthIn": 11.25,
+      "thicknessIn": 0.67,
+      "status": "verified",
+      "basis": "manufacturer"
+     },
      "colors": [
       {
        "id": "moistureshield-elevate--canoe",
@@ -1719,6 +1866,13 @@
      "selectable": true,
      "fascia": true,
      "riser": false,
+     "fasciaProfile": {
+      "id": "ms-fascia",
+      "widthIn": 11.25,
+      "thicknessIn": 0.67,
+      "status": "verified",
+      "basis": "manufacturer"
+     },
      "colors": [
       {
        "id": "moistureshield-vantage--bridle",
@@ -1798,6 +1952,13 @@
      "selectable": true,
      "fascia": true,
      "riser": false,
+     "fasciaProfile": {
+      "id": "dk-fascia-11-25",
+      "widthIn": 11.25,
+      "thicknessIn": 0.4375,
+      "status": "verified",
+      "basis": "manufacturer"
+     },
      "colors": [
       {
        "id": "deckorators-voyage--costa",
@@ -1902,6 +2063,13 @@
      "selectable": true,
      "fascia": true,
      "riser": false,
+     "fasciaProfile": {
+      "id": "dk-fascia-11-25",
+      "widthIn": 11.25,
+      "thicknessIn": 0.4375,
+      "status": "verified",
+      "basis": "manufacturer"
+     },
      "colors": [
       {
        "id": "deckorators-summit--glacier",
@@ -1961,6 +2129,13 @@
      "selectable": true,
      "fascia": true,
      "riser": false,
+     "fasciaProfile": {
+      "id": "dk-fascia-11-25",
+      "widthIn": 11.25,
+      "thicknessIn": 0.5,
+      "status": "verified",
+      "basis": "manufacturer"
+     },
      "colors": [
       {
        "id": "deckorators-vista--dunewood",
@@ -2035,6 +2210,13 @@
      "selectable": true,
      "fascia": true,
      "riser": false,
+     "fasciaProfile": {
+      "id": "dk-fascia-11-25",
+      "widthIn": 11.25,
+      "thicknessIn": 0.5,
+      "status": "verified",
+      "basis": "manufacturer"
+     },
      "colors": [
       {
        "id": "deckorators-venture--saltwater",
@@ -2094,6 +2276,7 @@
      "selectable": false,
      "fascia": false,
      "riser": false,
+     "fasciaProfile": null,
      "colors": [
       {
        "id": "deckorators-altitude--sequoia",
@@ -2153,6 +2336,7 @@
      "selectable": false,
      "fascia": false,
      "riser": false,
+     "fasciaProfile": null,
      "colors": [
       {
        "id": "deckorators-meridian--hudson",
@@ -2227,6 +2411,7 @@
      "selectable": false,
      "fascia": false,
      "riser": false,
+     "fasciaProfile": null,
      "colors": [
       {
        "id": "deckorators-elevate--basin-brown",
@@ -2271,6 +2456,7 @@
      "selectable": true,
      "fascia": false,
      "riser": false,
+     "fasciaProfile": null,
      "colors": [
       {
        "id": "deckorators-picture-frame--dark-slate",
@@ -2312,6 +2498,7 @@
      "selectable": true,
      "fascia": false,
      "riser": false,
+     "fasciaProfile": null,
      "colors": [
       {
        "id": "aos-treated-green--green-treated",
@@ -2342,6 +2529,7 @@
      "selectable": true,
      "fascia": false,
      "riser": false,
+     "fasciaProfile": null,
      "colors": [
       {
        "id": "aos-treated-brown--brown-treated",

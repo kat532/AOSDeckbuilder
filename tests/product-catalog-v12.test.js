@@ -88,12 +88,20 @@ test('Stage B: a catalog selection changes colors only; geometry, counts, stats 
   const samples = fixtures(W);
   const pick = { libraryVersion: CAT.libraryVersion, brandId: 'trex', lineId: 'trex-transcend', colorId: 'trex-transcend--spiced-rum' };
   const rail = { libraryVersion: CAT.libraryVersion, brandId: 'westbury', systemId: 'westbury-tuscany', modelId: 'westbury-tuscany--c10', finishId: 'westbury--bronze-fine-texture' };
-  const geom = (m) => m.parts.map((p) => ({ ...p, color: undefined }));
+  // Final overhang & fascia corrections (5 Dec 2026, owner): the fascia is the selected collection's own nominal 12 in. board
+  // with its manufacturer thickness, so only the fascia boards' outer face (thickness) may follow the product; their
+  // position, height and every other part stay identical. Checked below; the fascia takeoff names the product's profile.
+  const geom = (m) => m.parts.map((p) => (/^(landing-)?fascia$/.test(p.kind) ? { ...p, color: undefined, footprint: undefined, x: undefined, z: undefined, w: undefined, d: undefined } : { ...p, color: undefined }));
+  const fasciaBack = (m) => m.parts.filter((p) => /^(landing-)?fascia$/.test(p.kind)).map((p) => [p.y, p.h, p.footprint.length]);
   let changed = 0;
   for (const [name, raw] of Object.entries(samples).filter(([, x]) => x)) {
     core.make(raw);
     const a = plain(core.make(raw)), b = plain(withHook(() => core.make({ ...raw, catalogDecking: pick, catalogRailing: rail })));
     assert.deepEqual(geom(b), geom(a), `${name} parts`);
+    assert.deepEqual(fasciaBack(b), fasciaBack(a), `${name}: fascia height and position unchanged`);
+    assert.equal(b.materials.fascia.profile.id, 'trex-fascia-1x12'); assert.equal(a.materials.fascia.profile.id, 'nominal-1x12');
+    assert.deepEqual({ ...b.materials, fascia: undefined }, { ...a.materials, fascia: undefined }, `${name} materials (fascia profile apart)`);
+    assert.deepEqual([b.materials.fascia.runs, b.materials.fascia.boards12ft], [a.materials.fascia.runs, a.materials.fascia.boards12ft], `${name}: fascia runs and boards`);
     assert.deepEqual(b.counts, a.counts, `${name} counts`); assert.deepEqual(b.stats, a.stats, `${name} stats`); assert.deepEqual(b.alerts, a.alerts, `${name} alerts`);
     const field = b.parts.find((p) => p.kind === 'field-board'); if (field) { assert.equal(field.color, '#6a4630'); changed++; }
     const post = b.parts.find((p) => p.kind === 'railing-post'); if (post) assert.equal(post.color, '#4d4035');

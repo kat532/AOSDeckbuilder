@@ -25,10 +25,10 @@
   "bump-out": "9a9f46ef32bf8950ce5a72dc10e6fa2e8643f919814c18f3119039db9d80f512",
   "legacy-v4-single-stair": "bdc8898658b3778b724f25dd9c927cb39bfefa108cc15f81a25cf7ca630726f7",
   "legacy-minimal-attached-false": "0f01bd0ff33bdfdbd796250e0fb5024adfc21929446e43542f177076ca09b41b",
-  "b3-showcase": "683c094e170dbfb37235a02f882dd9757826315f990450bd383485bd17ca6871",
-  "b2-diagonal-double-frame-dividers": "229194dd360e5c0860656fe83d00d99cdbb96df2c1ebaddc2ac1c94b84d62f16",
+  "b3-showcase": "313186f72293b47d1ac98be12c4f51835f2116c5a61f0590a9ee02ad3369d924",
+  "b2-diagonal-double-frame-dividers": "6bfbcedadaa720403af6b3d6c00b6dcdb7dd96f8bc6c06d33ef02ddbb61710ba",
   "b2-vertical-u": "90f8bb40a2121b5911c0c9e2c6324b8475d95f5900732edfbc74ee8faf1c8330",
-  "cp3-turn-right-wide": "6c0318864decc4c85566b1e5f64075704ba4f303d3731ef2ce5a7d717f6d9d51",
+  "cp3-turn-right-wide": "2157d7859eefc2dfc5b9bf9be13feb3e95323e11a5468dc2d69de5f214d951c6",
   "b3c-inside-corner-door": "0942b8c7e33d17a2d31352b99885c56eac344b1d96986552fe0bb0e87af46aef",
   "b3c-outside-corner": "9285e0d8c8f1314448543ff3a529248e23ae35a52b435561404f8978c1937458",
   "b3c-u-three-walls": "993d92c97dd1eb85f57fdef64459ee998d1ab70b57b91322fd4dd1d7844fbf0a",
@@ -39,7 +39,26 @@
  },
  "pins": {
   "small-rect-12x10": {
-   "decking": "5715004f82465bb01e13ff93d752eb8ec82692ac2b164ab25a1a897e24963204",
+   "decking": "77031cbdb58f68d7c33dd2b655209b4ca9ed1f260d7acde618b99531b1c95ea7",
+   "fasciaTakeoff": {
+    "profile": {
+     "id": "nominal-1x12",
+     "actualWidthIn": 11.25,
+     "actualThicknessIn": 0.75,
+     "basis": "nominal 1x12 lumber (actual 3/4 x 11-1/4 in.); AOS standard until a product with a listed fascia is selected"
+    },
+    "runs": 3,
+    "deckLF": 32.11,
+    "landingLF": 0,
+    "lf": 32.11,
+    "boards12ft": 4,
+    "ripToIn": {
+     "deck": 9.25
+    },
+    "overhang": "1.5 in. picture-frame overhang past the rim face",
+    "wastePct": 10,
+    "orderLF": 36
+   },
    "counts": {
     "fieldBoards": 22,
     "borderBoards": 5,
@@ -79,7 +98,26 @@
    "stairBalusters": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "default-rect-16x12": {
-   "decking": "a0fd1a79e846f36dce19303641aab96fc5105c698f0a450dd5d5eb620e78f6b7",
+   "decking": "a1d4d5dca8901bcacd6eb127ff67cdf8e0030841983cc54394a98e0299ad9468",
+   "fasciaTakeoff": {
+    "profile": {
+     "id": "nominal-1x12",
+     "actualWidthIn": 11.25,
+     "actualThicknessIn": 0.75,
+     "basis": "nominal 1x12 lumber (actual 3/4 x 11-1/4 in.); AOS standard until a product with a listed fascia is selected"
+    },
+    "runs": 3,
+    "deckLF": 40.11,
+    "landingLF": 0,
+    "lf": 40.11,
+    "boards12ft": 6,
+    "ripToIn": {
+     "deck": 9.25
+    },
+    "overhang": "1.5 in. picture-frame overhang past the rim face",
+    "wastePct": 10,
+    "orderLF": 45
+   },
    "counts": {
     "fieldBoards": 27,
     "borderBoards": 5,
@@ -124,7 +162,26 @@
    "stairBalusters": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "medium-rect-20x14-stair": {
-   "decking": "19f9d1ce9cbb7c2d8bd8d3eaea322db057513cf1587461786e8d7a494fad5ef0",
+   "decking": "cd3aca132e66930b242489157281dd101dde339f86fc210fa53dcc6d408d3771",
+   "fasciaTakeoff": {
+    "profile": {
+     "id": "nominal-1x12",
+     "actualWidthIn": 11.25,
+     "actualThicknessIn": 0.75,
+     "basis": "nominal 1x12 lumber (actual 3/4 x 11-1/4 in.); AOS standard until a product with a listed fascia is selected"
+    },
+    "runs": 4,
+    "deckLF": 44.11,
+    "landingLF": 0,
+    "lf": 44.11,
+    "boards12ft": 6,
+    "ripToIn": {
+     "deck": 9.25
+    },
+    "overhang": "1.5 in. picture-frame overhang past the rim face",
+    "wastePct": 10,
+    "orderLF": 49
+   },
    "counts": {
     "fieldBoards": 31,
     "borderBoards": 5,
@@ -173,7 +230,26 @@
    "stairBalusters": "7476e156ce46568b1101540fe9427859b833aa7b5798da7fb625a70d5f5eda8f"
   },
   "square-14": {
-   "decking": "ee5f994665320aa2b9537c4cd718077037345bb4ba98e17614771c7e74341c9c",
+   "decking": "36fbe08ccd64cffb8b433bcc3545d454402e293d72b74121f3848639c515a500",
+   "fasciaTakeoff": {
+    "profile": {
+     "id": "nominal-1x12",
+     "actualWidthIn": 11.25,
+     "actualThicknessIn": 0.75,
+     "basis": "nominal 1x12 lumber (actual 3/4 x 11-1/4 in.); AOS standard until a product with a listed fascia is selected"
+    },
+    "runs": 3,
+    "deckLF": 42.11,
+    "landingLF": 0,
+    "lf": 42.11,
+    "boards12ft": 6,
+    "ripToIn": {
+     "deck": 9.25
+    },
+    "overhang": "1.5 in. picture-frame overhang past the rim face",
+    "wastePct": 10,
+    "orderLF": 47
+   },
    "counts": {
     "fieldBoards": 31,
     "borderBoards": 5,
@@ -222,7 +298,26 @@
    "stairBalusters": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "L-24x18": {
-   "decking": "b85c8b656d8f4580c599134be83adb33e3a81f8c2c940d0b9bdcf867a9b30d23",
+   "decking": "9aadd8ddcf4161342367601dc4d8424fa3379d4ee4d07ca35b5fcc57f03d0b9c",
+   "fasciaTakeoff": {
+    "profile": {
+     "id": "nominal-1x12",
+     "actualWidthIn": 11.25,
+     "actualThicknessIn": 0.75,
+     "basis": "nominal 1x12 lumber (actual 3/4 x 11-1/4 in.); AOS standard until a product with a listed fascia is selected"
+    },
+    "runs": 5,
+    "deckLF": 60.23,
+    "landingLF": 0,
+    "lf": 60.23,
+    "boards12ft": 7,
+    "ripToIn": {
+     "deck": 11.25
+    },
+    "overhang": "1.5 in. picture-frame overhang past the rim face",
+    "wastePct": 10,
+    "orderLF": 67
+   },
    "counts": {
     "fieldBoards": 80,
     "borderBoards": 11,
@@ -280,7 +375,26 @@
    "stairBalusters": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "L-flipped-24x18": {
-   "decking": "38a5fc4362ca01fbdb888914120b9f8db8855bcddf0181d438b075b9123669e7",
+   "decking": "caf15065f80f14d2788aa82e5f969d4accc3f82ec5b274281e47955dcd505024",
+   "fasciaTakeoff": {
+    "profile": {
+     "id": "nominal-1x12",
+     "actualWidthIn": 11.25,
+     "actualThicknessIn": 0.75,
+     "basis": "nominal 1x12 lumber (actual 3/4 x 11-1/4 in.); AOS standard until a product with a listed fascia is selected"
+    },
+    "runs": 5,
+    "deckLF": 60.23,
+    "landingLF": 0,
+    "lf": 60.23,
+    "boards12ft": 7,
+    "ripToIn": {
+     "deck": 11.25
+    },
+    "overhang": "1.5 in. picture-frame overhang past the rim face",
+    "wastePct": 10,
+    "orderLF": 67
+   },
    "counts": {
     "fieldBoards": 80,
     "borderBoards": 11,
@@ -338,7 +452,26 @@
    "stairBalusters": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "T-28x20": {
-   "decking": "57826140d643cce1cc05a368cb8e436c96288344c20ad6e39dc9dc37f5a61ef9",
+   "decking": "c3499259842c62271f416b91fe05d8f0e6a554f2339c2816ddab93ae5b7ec818",
+   "fasciaTakeoff": {
+    "profile": {
+     "id": "nominal-1x12",
+     "actualWidthIn": 11.25,
+     "actualThicknessIn": 0.75,
+     "basis": "nominal 1x12 lumber (actual 3/4 x 11-1/4 in.); AOS standard until a product with a listed fascia is selected"
+    },
+    "runs": 7,
+    "deckLF": 68.36,
+    "landingLF": 0,
+    "lf": 68.36,
+    "boards12ft": 9,
+    "ripToIn": {
+     "deck": 9.25
+    },
+    "overhang": "1.5 in. picture-frame overhang past the rim face",
+    "wastePct": 10,
+    "orderLF": 76
+   },
    "counts": {
     "fieldBoards": 88,
     "borderBoards": 17,
@@ -400,7 +533,26 @@
    "stairBalusters": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "U-32x22": {
-   "decking": "e90782be77ff87f5f5d5e2b090c2eb0bd7930d7c67f288499eb18d71060c4a71",
+   "decking": "9fbd0ef48e485ae19c49f2fe0fabb034f47f0de07f0235570df381c57d7c8861",
+   "fasciaTakeoff": {
+    "profile": {
+     "id": "nominal-1x12",
+     "actualWidthIn": 11.25,
+     "actualThicknessIn": 0.75,
+     "basis": "nominal 1x12 lumber (actual 3/4 x 11-1/4 in.); AOS standard until a product with a listed fascia is selected"
+    },
+    "runs": 7,
+    "deckLF": 100.12,
+    "landingLF": 0,
+    "lf": 100.12,
+    "boards12ft": 10,
+    "ripToIn": {
+     "deck": 9.25
+    },
+    "overhang": "1.5 in. picture-frame overhang past the rim face",
+    "wastePct": 10,
+    "orderLF": 111
+   },
    "counts": {
     "fieldBoards": 96,
     "borderBoards": 17,
@@ -466,7 +618,26 @@
    "stairBalusters": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "large-U-40x24-9ft-stair": {
-   "decking": "bf374312dd8cfa6ab540b91acd2fecaf0e66bf86a2f16d23336cc4cc19fb1826",
+   "decking": "a9107729004558b616de43d6a4ed7d858aa35769e7206aeb81624c0f7c66bfe0",
+   "fasciaTakeoff": {
+    "profile": {
+     "id": "nominal-1x12",
+     "actualWidthIn": 11.25,
+     "actualThicknessIn": 0.75,
+     "basis": "nominal 1x12 lumber (actual 3/4 x 11-1/4 in.); AOS standard until a product with a listed fascia is selected"
+    },
+    "runs": 8,
+    "deckLF": 108.28,
+    "landingLF": 0,
+    "lf": 108.28,
+    "boards12ft": 15,
+    "ripToIn": {
+     "deck": 9.25
+    },
+    "overhang": "1.5 in. picture-frame overhang past the rim face",
+    "wastePct": 10,
+    "orderLF": 120
+   },
    "counts": {
     "fieldBoards": 106,
     "borderBoards": 17,
@@ -537,7 +708,26 @@
    "stairBalusters": "27a2521b56934121a8fa6d399b87d89d59df6e180e2c8266ba4113e3d5c735df"
   },
   "free-hexagon": {
-   "decking": "3a8f1a63963eaa74a8d703c3cf0ad74161f6a63d8df8733b3e96d83c965ce34c",
+   "decking": "21a5113cabbd6e56765bcd8fef9ec26b901884f38f225bc2f5afb410f29fa30a",
+   "fasciaTakeoff": {
+    "profile": {
+     "id": "nominal-1x12",
+     "actualWidthIn": 11.25,
+     "actualThicknessIn": 0.75,
+     "basis": "nominal 1x12 lumber (actual 3/4 x 11-1/4 in.); AOS standard until a product with a listed fascia is selected"
+    },
+    "runs": 5,
+    "deckLF": 51.66,
+    "landingLF": 0,
+    "lf": 51.66,
+    "boards12ft": 5,
+    "ripToIn": {
+     "deck": 9.25
+    },
+    "overhang": "1.5 in. picture-frame overhang past the rim face",
+    "wastePct": 10,
+    "orderLF": 57
+   },
    "counts": {
     "fieldBoards": 80,
     "borderBoards": 11,
@@ -595,7 +785,26 @@
    "stairBalusters": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "diagonal-boards": {
-   "decking": "8b55939ccefffb349f2ceb011ec3d8e59674581e8dbc1f306538946f37ddb647",
+   "decking": "73f792e069859384e231eec0b284b5eba881469ea1c5ce0c88c79fe096f3568d",
+   "fasciaTakeoff": {
+    "profile": {
+     "id": "nominal-1x12",
+     "actualWidthIn": 11.25,
+     "actualThicknessIn": 0.75,
+     "basis": "nominal 1x12 lumber (actual 3/4 x 11-1/4 in.); AOS standard until a product with a listed fascia is selected"
+    },
+    "runs": 3,
+    "deckLF": 46.11,
+    "landingLF": 0,
+    "lf": 46.11,
+    "boards12ft": 6,
+    "ripToIn": {
+     "deck": 9.25
+    },
+    "overhang": "1.5 in. picture-frame overhang past the rim face",
+    "wastePct": 10,
+    "orderLF": 51
+   },
    "counts": {
     "fieldBoards": 50,
     "borderBoards": 5,
@@ -663,7 +872,26 @@
    "stairBalusters": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "outward-boards": {
-   "decking": "437e9f28952fa468a34f4243e68553dde6bf7cf6c54307915a86ac4b9e6def8c",
+   "decking": "dec2146f4c7886dd1146362a75d20968c9e43714e314fffbf27bce5546cce912",
+   "fasciaTakeoff": {
+    "profile": {
+     "id": "nominal-1x12",
+     "actualWidthIn": 11.25,
+     "actualThicknessIn": 0.75,
+     "basis": "nominal 1x12 lumber (actual 3/4 x 11-1/4 in.); AOS standard until a product with a listed fascia is selected"
+    },
+    "runs": 3,
+    "deckLF": 46.11,
+    "landingLF": 0,
+    "lf": 46.11,
+    "boards12ft": 6,
+    "ripToIn": {
+     "deck": 9.25
+    },
+    "overhang": "1.5 in. picture-frame overhang past the rim face",
+    "wastePct": 10,
+    "orderLF": 51
+   },
    "counts": {
     "fieldBoards": 40,
     "borderBoards": 5,
@@ -721,15 +949,33 @@
    "stairBalusters": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "no-border": {
-   "decking": "c43f65600af700921db44606307631941376f8fc3e64e6c3d09f47fd739776fa",
+   "decking": "6d227a702ef4ebde5e8089f8174482252d685bd004326ba1418450f97435b098",
+   "fasciaTakeoff": {
+    "profile": {
+     "id": "nominal-1x12",
+     "actualWidthIn": 11.25,
+     "actualThicknessIn": 0.75,
+     "basis": "nominal 1x12 lumber (actual 3/4 x 11-1/4 in.); AOS standard until a product with a listed fascia is selected"
+    },
+    "runs": 3,
+    "deckLF": 40.11,
+    "landingLF": 0,
+    "lf": 40.11,
+    "boards12ft": 6,
+    "ripToIn": {
+     "deck": 9.25
+    },
+    "overhang": "none: no picture frame, decking flush with the rim face",
+    "wastePct": 10,
+    "orderLF": 45
+   },
    "counts": {
-    "fieldBoards": 27,
+    "fieldBoards": 26,
     "borderBoards": 0,
     "dividers": 0
    },
    "stats": {
     "boardCourseWidthsFt": [
-     0.25854,
      0.44667,
      0.44667,
      0.44667,
@@ -755,18 +1001,37 @@
      0.44667,
      0.44667,
      0.44667,
-     0.25854
+     0.40771
     ],
-    "boardCoverageFt": 12.09,
-    "boardCourses": 27,
-    "estimatedPhysicalFieldBoards": 27,
-    "fieldBoardFragments": 54
+    "boardCoverageFt": 11.965,
+    "boardCourses": 26,
+    "estimatedPhysicalFieldBoards": 26,
+    "fieldBoardFragments": 52
    },
    "fascia": 3,
    "stairBalusters": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "double-border-dividers": {
-   "decking": "9ed5817bd255344c475e68cebe505066098ea2bbf452d04b52b9aed596900267",
+   "decking": "fd36bc394804f846190630307417f8184fc4bec0539baa04a6b1d502636ba64b",
+   "fasciaTakeoff": {
+    "profile": {
+     "id": "nominal-1x12",
+     "actualWidthIn": 11.25,
+     "actualThicknessIn": 0.75,
+     "basis": "nominal 1x12 lumber (actual 3/4 x 11-1/4 in.); AOS standard until a product with a listed fascia is selected"
+    },
+    "runs": 3,
+    "deckLF": 68.11,
+    "landingLF": 0,
+    "lf": 68.11,
+    "boards12ft": 8,
+    "ripToIn": {
+     "deck": 9.25
+    },
+    "overhang": "1.5 in. picture-frame overhang past the rim face",
+    "wastePct": 10,
+    "orderLF": 75
+   },
    "counts": {
     "fieldBoards": 175,
     "borderBoards": 10,
@@ -819,7 +1084,26 @@
    "stairBalusters": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "freestanding": {
-   "decking": "e4474264dd6c24caa07f7185279840af7996779f7e3b1e1fc841c83f1a49961e",
+   "decking": "eb1b2225555a0f816d23880ec51ab1556e46487d59c0af66ec20a7e89c640a13",
+   "fasciaTakeoff": {
+    "profile": {
+     "id": "nominal-1x12",
+     "actualWidthIn": 11.25,
+     "actualThicknessIn": 0.75,
+     "basis": "nominal 1x12 lumber (actual 3/4 x 11-1/4 in.); AOS standard until a product with a listed fascia is selected"
+    },
+    "runs": 4,
+    "deckLF": 56.22,
+    "landingLF": 0,
+    "lf": 56.22,
+    "boards12ft": 8,
+    "ripToIn": {
+     "deck": 9.25
+    },
+    "overhang": "1.5 in. picture-frame overhang past the rim face",
+    "wastePct": 10,
+    "orderLF": 62
+   },
    "counts": {
     "fieldBoards": 27,
     "borderBoards": 6,
@@ -864,7 +1148,26 @@
    "stairBalusters": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "two-house-walls": {
-   "decking": "cf2687ad85cd007955fb311595171f44c897ccc4d09bcb424b39f5ffaa7f1bb3",
+   "decking": "4e409b787714b54a72e0e3e6ed20c905582b6ded7fd13100a3a0ed28bce4b2bb",
+   "fasciaTakeoff": {
+    "profile": {
+     "id": "nominal-1x12",
+     "actualWidthIn": 11.25,
+     "actualThicknessIn": 0.75,
+     "basis": "nominal 1x12 lumber (actual 3/4 x 11-1/4 in.); AOS standard until a product with a listed fascia is selected"
+    },
+    "runs": 4,
+    "deckLF": 49.74,
+    "landingLF": 0,
+    "lf": 49.74,
+    "boards12ft": 6,
+    "ripToIn": {
+     "deck": 11.25
+    },
+    "overhang": "1.5 in. picture-frame overhang past the rim face",
+    "wastePct": 10,
+    "orderLF": 55
+   },
    "counts": {
     "fieldBoards": 80,
     "borderBoards": 10,
@@ -922,7 +1225,26 @@
    "stairBalusters": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "flush-beam": {
-   "decking": "a0fd1a79e846f36dce19303641aab96fc5105c698f0a450dd5d5eb620e78f6b7",
+   "decking": "a1d4d5dca8901bcacd6eb127ff67cdf8e0030841983cc54394a98e0299ad9468",
+   "fasciaTakeoff": {
+    "profile": {
+     "id": "nominal-1x12",
+     "actualWidthIn": 11.25,
+     "actualThicknessIn": 0.75,
+     "basis": "nominal 1x12 lumber (actual 3/4 x 11-1/4 in.); AOS standard until a product with a listed fascia is selected"
+    },
+    "runs": 3,
+    "deckLF": 40.11,
+    "landingLF": 0,
+    "lf": 40.11,
+    "boards12ft": 6,
+    "ripToIn": {
+     "deck": 9.25
+    },
+    "overhang": "1.5 in. picture-frame overhang past the rim face",
+    "wastePct": 10,
+    "orderLF": 45
+   },
    "counts": {
     "fieldBoards": 27,
     "borderBoards": 5,
@@ -967,7 +1289,26 @@
    "stairBalusters": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "multi-stair": {
-   "decking": "e3c4d80aef484c540233823dd14fa0b54698709e0195bd0d2a676f9218af6190",
+   "decking": "bd16bab9d71f63f7ceb8a80536c8dcbffbf8bbdc3d686bf7dac958df24162f72",
+   "fasciaTakeoff": {
+    "profile": {
+     "id": "nominal-1x12",
+     "actualWidthIn": 11.25,
+     "actualThicknessIn": 0.75,
+     "basis": "nominal 1x12 lumber (actual 3/4 x 11-1/4 in.); AOS standard until a product with a listed fascia is selected"
+    },
+    "runs": 6,
+    "deckLF": 50.11,
+    "landingLF": 0,
+    "lf": 50.11,
+    "boards12ft": 7,
+    "ripToIn": {
+     "deck": 9.25
+    },
+    "overhang": "1.5 in. picture-frame overhang past the rim face",
+    "wastePct": 10,
+    "orderLF": 56
+   },
    "counts": {
     "fieldBoards": 70,
     "borderBoards": 5,
@@ -1020,7 +1361,26 @@
    "stairBalusters": "c0066c1428d24d2499fc87b3ba7551a2898d90bb41d56e18da00388cab9bba18"
   },
   "mixed-rail-edges": {
-   "decking": "875ec2b21995c0387e1acb257f54131e7eed57af3f5d5650a3ccf899b863ebca",
+   "decking": "d58f401f3e737a008c6f55a27d400a06703805765fb168d5a3d4dd4b4354bf1d",
+   "fasciaTakeoff": {
+    "profile": {
+     "id": "nominal-1x12",
+     "actualWidthIn": 11.25,
+     "actualThicknessIn": 0.75,
+     "basis": "nominal 1x12 lumber (actual 3/4 x 11-1/4 in.); AOS standard until a product with a listed fascia is selected"
+    },
+    "runs": 3,
+    "deckLF": 48.11,
+    "landingLF": 0,
+    "lf": 48.11,
+    "boards12ft": 6,
+    "ripToIn": {
+     "deck": 9.25
+    },
+    "overhang": "1.5 in. picture-frame overhang past the rim face",
+    "wastePct": 10,
+    "orderLF": 53
+   },
    "counts": {
     "fieldBoards": 31,
     "borderBoards": 5,
@@ -1069,7 +1429,26 @@
    "stairBalusters": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "pvc-white-rail": {
-   "decking": "bec6e891c437409322b5e9292029cc7d05c77ccab0d91961a91de7a2102b1a6f",
+   "decking": "65880c5866db952d70b11e3f5cd68b9b04c2f207f9e1bf795df18eae6dfc1668",
+   "fasciaTakeoff": {
+    "profile": {
+     "id": "nominal-1x12",
+     "actualWidthIn": 11.25,
+     "actualThicknessIn": 0.75,
+     "basis": "nominal 1x12 lumber (actual 3/4 x 11-1/4 in.); AOS standard until a product with a listed fascia is selected"
+    },
+    "runs": 3,
+    "deckLF": 40.11,
+    "landingLF": 0,
+    "lf": 40.11,
+    "boards12ft": 6,
+    "ripToIn": {
+     "deck": 9.25
+    },
+    "overhang": "1.5 in. picture-frame overhang past the rim face",
+    "wastePct": 10,
+    "orderLF": 45
+   },
    "counts": {
     "fieldBoards": 27,
     "borderBoards": 5,
@@ -1114,7 +1493,26 @@
    "stairBalusters": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "cut-corner": {
-   "decking": "fba0dd22848da26438ed3fa380befc9a95c459aa65304c9ada74c37b6d6f5115",
+   "decking": "5ebcd845e826401147b4133f6f09162a118368ba757f41c27b6c5e4be9743840",
+   "fasciaTakeoff": {
+    "profile": {
+     "id": "nominal-1x12",
+     "actualWidthIn": 11.25,
+     "actualThicknessIn": 0.75,
+     "basis": "nominal 1x12 lumber (actual 3/4 x 11-1/4 in.); AOS standard until a product with a listed fascia is selected"
+    },
+    "runs": 4,
+    "deckLF": 45.76,
+    "landingLF": 0,
+    "lf": 45.76,
+    "boards12ft": 6,
+    "ripToIn": {
+     "deck": 9.25
+    },
+    "overhang": "1.5 in. picture-frame overhang past the rim face",
+    "wastePct": 10,
+    "orderLF": 51
+   },
    "counts": {
     "fieldBoards": 31,
     "borderBoards": 8,
@@ -1163,7 +1561,26 @@
    "stairBalusters": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "bump-out": {
-   "decking": "6a6153823423230439f7aa9adf35384b409fa6522e52a2bf965d5002fc4ea155",
+   "decking": "44b5c0fcf34f250264ec94ae538da3993b055c51eb987ac49f6415e789d2f50b",
+   "fasciaTakeoff": {
+    "profile": {
+     "id": "nominal-1x12",
+     "actualWidthIn": 11.25,
+     "actualThicknessIn": 0.75,
+     "basis": "nominal 1x12 lumber (actual 3/4 x 11-1/4 in.); AOS standard until a product with a listed fascia is selected"
+    },
+    "runs": 7,
+    "deckLF": 54.36,
+    "landingLF": 0,
+    "lf": 54.36,
+    "boards12ft": 9,
+    "ripToIn": {
+     "deck": 9.25
+    },
+    "overhang": "1.5 in. picture-frame overhang past the rim face",
+    "wastePct": 10,
+    "orderLF": 60
+   },
    "counts": {
     "fieldBoards": 38,
     "borderBoards": 17,
@@ -1219,7 +1636,26 @@
    "stairBalusters": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "legacy-v4-single-stair": {
-   "decking": "14ee7cbfaea9bf3704599959668a526acb31c9896ed49030b90e820aea6cbfcf",
+   "decking": "e5c205202792f672f2f7e0f39765f3c5407be30c09cf127433209213052ff7cd",
+   "fasciaTakeoff": {
+    "profile": {
+     "id": "nominal-1x12",
+     "actualWidthIn": 11.25,
+     "actualThicknessIn": 0.75,
+     "basis": "nominal 1x12 lumber (actual 3/4 x 11-1/4 in.); AOS standard until a product with a listed fascia is selected"
+    },
+    "runs": 4,
+    "deckLF": 36.11,
+    "landingLF": 0,
+    "lf": 36.11,
+    "boards12ft": 6,
+    "ripToIn": {
+     "deck": 9.25
+    },
+    "overhang": "1.5 in. picture-frame overhang past the rim face",
+    "wastePct": 10,
+    "orderLF": 40
+   },
    "counts": {
     "fieldBoards": 27,
     "borderBoards": 5,
@@ -1264,7 +1700,26 @@
    "stairBalusters": "339d2fc81f60bfafe0478c5dbf06f740eb5651ef7669be14e24e0675232c072b"
   },
   "legacy-minimal-attached-false": {
-   "decking": "82dd8f20c8bc3143f1bf24b751707d1f24e06d4058f2532f99bf5867fca7bdd9",
+   "decking": "c92e9a5ea4fe47e4688d06da334bf0c50066608e02ecce9cef9fbb727f72361a",
+   "fasciaTakeoff": {
+    "profile": {
+     "id": "nominal-1x12",
+     "actualWidthIn": 11.25,
+     "actualThicknessIn": 0.75,
+     "basis": "nominal 1x12 lumber (actual 3/4 x 11-1/4 in.); AOS standard until a product with a listed fascia is selected"
+    },
+    "runs": 4,
+    "deckLF": 48.22,
+    "landingLF": 0,
+    "lf": 48.22,
+    "boards12ft": 6,
+    "ripToIn": {
+     "deck": 9.25
+    },
+    "overhang": "1.5 in. picture-frame overhang past the rim face",
+    "wastePct": 10,
+    "orderLF": 54
+   },
    "counts": {
     "fieldBoards": 23,
     "borderBoards": 6,
@@ -1305,11 +1760,38 @@
    "stairBalusters": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "b3-showcase": {
-   "decking": "1e43ce8b52c7f1048d9757146a75347cc7b998a528490328368ff53b1d6dc0c1",
+   "decking": "0fbcf4ae9d3d2009e7833b58d56a3a4880a366abe92ddd45875c2c2f06901dd8",
+   "fasciaTakeoff": {
+    "profile": {
+     "id": "nominal-1x12",
+     "actualWidthIn": 11.25,
+     "actualThicknessIn": 0.75,
+     "basis": "nominal 1x12 lumber (actual 3/4 x 11-1/4 in.); AOS standard until a product with a listed fascia is selected"
+    },
+    "runs": 7,
+    "deckLF": 44.11,
+    "landingLF": 12.19,
+    "lf": 56.3,
+    "boards12ft": 9,
+    "ripToIn": {
+     "deck": 9.25,
+     "landing": 7.25
+    },
+    "overhang": "1.5 in. picture-frame overhang past the rim face",
+    "wastePct": 10,
+    "orderLF": 62
+   },
    "counts": {
     "fieldBoards": 31,
     "borderBoards": 5,
-    "dividers": 0
+    "dividers": 0,
+    "landingFieldBoards": 10,
+    "landingFrameBoards": 4,
+    "landingFieldLF": 53.25,
+    "landingFrameLF": 22.75,
+    "landingFieldOrderLF": 59,
+    "landingFrameOrderLF": 26,
+    "landingFascia": 3
    },
    "stats": {
     "boardCourseWidthsFt": [
@@ -1354,11 +1836,38 @@
    "stairBalusters": "f9f9d3215fba62622a3e7f70da8f6e8d95b62bcfd051f0c455078b23f27a5139"
   },
   "b2-diagonal-double-frame-dividers": {
-   "decking": "9aa3539ce19bded41c2e6a1b0ae981e416d57ed7c2a6647cddd43098e4857b7e",
+   "decking": "524a155190b414e7ecdbd6a729fc981bb56c172f9ca93a050ee1e0fcf2098594",
+   "fasciaTakeoff": {
+    "profile": {
+     "id": "nominal-1x12",
+     "actualWidthIn": 11.25,
+     "actualThicknessIn": 0.75,
+     "basis": "nominal 1x12 lumber (actual 3/4 x 11-1/4 in.); AOS standard until a product with a listed fascia is selected"
+    },
+    "runs": 10,
+    "deckLF": 56.23,
+    "landingLF": 14.25,
+    "lf": 70.48,
+    "boards12ft": 11,
+    "ripToIn": {
+     "deck": 9.25,
+     "landing": 7.25
+    },
+    "overhang": "1.5 in. picture-frame overhang past the rim face",
+    "wastePct": 10,
+    "orderLF": 78
+   },
    "counts": {
     "fieldBoards": 130,
     "borderBoards": 25,
-    "dividers": 20
+    "dividers": 20,
+    "landingFieldBoards": 10,
+    "landingFrameBoards": 8,
+    "landingFieldLF": 42.76,
+    "landingFrameLF": 45.8,
+    "landingFieldOrderLF": 48,
+    "landingFrameOrderLF": 51,
+    "landingFascia": 4
    },
    "stats": {
     "boardCourseWidthsFt": [
@@ -1426,7 +1935,26 @@
    "stairBalusters": "511885e0eb2fbbb3e03088dac07e5f267a5336785a261fd8fa81e080f227db5f"
   },
   "b2-vertical-u": {
-   "decking": "9dc3b3b6e4a7bfda16ba18f2485907efa91745f4fef216824f39e4164d2199f1",
+   "decking": "4a8df798076f81dc8564b0c887e0ac0acc5d7608c4a11213691f516a4e933396",
+   "fasciaTakeoff": {
+    "profile": {
+     "id": "nominal-1x12",
+     "actualWidthIn": 11.25,
+     "actualThicknessIn": 0.75,
+     "basis": "nominal 1x12 lumber (actual 3/4 x 11-1/4 in.); AOS standard until a product with a listed fascia is selected"
+    },
+    "runs": 9,
+    "deckLF": 92.12,
+    "landingLF": 0,
+    "lf": 92.12,
+    "boards12ft": 11,
+    "ripToIn": {
+     "deck": 9.25
+    },
+    "overhang": "1.5 in. picture-frame overhang past the rim face",
+    "wastePct": 10,
+    "orderLF": 102
+   },
    "counts": {
     "fieldBoards": 108,
     "borderBoards": 17,
@@ -1514,11 +2042,38 @@
    "stairBalusters": "16093847ce094deaf8976e03696ec896d744f75d3679da655f763e789b621164"
   },
   "cp3-turn-right-wide": {
-   "decking": "24a5f1fac45bdb3f56ce620281443db2e6c096abaec26c2d09850d61a9009ad6",
+   "decking": "2b956735a1c1e2b0215d72bc8390da74d5f8410647610c7421d1ccbb4556f4a3",
+   "fasciaTakeoff": {
+    "profile": {
+     "id": "nominal-1x12",
+     "actualWidthIn": 11.25,
+     "actualThicknessIn": 0.75,
+     "basis": "nominal 1x12 lumber (actual 3/4 x 11-1/4 in.); AOS standard until a product with a listed fascia is selected"
+    },
+    "runs": 7,
+    "deckLF": 50.11,
+    "landingLF": 16.19,
+    "lf": 66.3,
+    "boards12ft": 10,
+    "ripToIn": {
+     "deck": 9.25,
+     "landing": 7.25
+    },
+    "overhang": "1.5 in. picture-frame overhang past the rim face",
+    "wastePct": 10,
+    "orderLF": 73
+   },
    "counts": {
     "fieldBoards": 70,
     "borderBoards": 5,
-    "dividers": 9
+    "dividers": 9,
+    "landingFieldBoards": 14,
+    "landingFrameBoards": 4,
+    "landingFieldLF": 102.56,
+    "landingFrameLF": 30.75,
+    "landingFieldOrderLF": 113,
+    "landingFrameOrderLF": 34,
+    "landingFascia": 3
    },
    "stats": {
     "boardCourseWidthsFt": [
@@ -1567,7 +2122,26 @@
    "stairBalusters": "7ad67e770b57d102f41ae0a4475173fe3859b012aa0b66d2dc73e6cf77101df8"
   },
   "b3c-inside-corner-door": {
-   "decking": "9b846de698e9ef4e035d0254b811d9025746b1262ec9f8a6566260330886e25e",
+   "decking": "781d9ff13999663cd3a00d4b71ec77153168e5b2a9714e4d0bb99feb95a7612b",
+   "fasciaTakeoff": {
+    "profile": {
+     "id": "nominal-1x12",
+     "actualWidthIn": 11.25,
+     "actualThicknessIn": 0.75,
+     "basis": "nominal 1x12 lumber (actual 3/4 x 11-1/4 in.); AOS standard until a product with a listed fascia is selected"
+    },
+    "runs": 2,
+    "deckLF": 34.05,
+    "landingLF": 0,
+    "lf": 34.05,
+    "boards12ft": 4,
+    "ripToIn": {
+     "deck": 9.25
+    },
+    "overhang": "1.5 in. picture-frame overhang past the rim face",
+    "wastePct": 10,
+    "orderLF": 38
+   },
    "counts": {
     "fieldBoards": 31,
     "borderBoards": 4,
@@ -1616,7 +2190,26 @@
    "stairBalusters": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "b3c-outside-corner": {
-   "decking": "699c68f635bd84305f1d9b35b4710ec1ee3330be8657c392bf63eb1a6b5372a8",
+   "decking": "6c5c9ec956364cb66ec95db80f7616ca93ef1a498748a27056340f69e0482fb7",
+   "fasciaTakeoff": {
+    "profile": {
+     "id": "nominal-1x12",
+     "actualWidthIn": 11.25,
+     "actualThicknessIn": 0.75,
+     "basis": "nominal 1x12 lumber (actual 3/4 x 11-1/4 in.); AOS standard until a product with a listed fascia is selected"
+    },
+    "runs": 4,
+    "deckLF": 66.28,
+    "landingLF": 0,
+    "lf": 66.28,
+    "boards12ft": 8,
+    "ripToIn": {
+     "deck": 9.25
+    },
+    "overhang": "1.5 in. picture-frame overhang past the rim face",
+    "wastePct": 10,
+    "orderLF": 73
+   },
    "counts": {
     "fieldBoards": 80,
     "borderBoards": 9,
@@ -1674,7 +2267,26 @@
    "stairBalusters": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "b3c-u-three-walls": {
-   "decking": "ae75e5c1270f198c255e99801e19fb2df0e03136911e4e171436414308f4992f",
+   "decking": "8bd5c8cfff1d4630b01485e747b25a98552a1f258f69547e00eebe652f12c2e4",
+   "fasciaTakeoff": {
+    "profile": {
+     "id": "nominal-1x12",
+     "actualWidthIn": 11.25,
+     "actualThicknessIn": 0.75,
+     "basis": "nominal 1x12 lumber (actual 3/4 x 11-1/4 in.); AOS standard until a product with a listed fascia is selected"
+    },
+    "runs": 5,
+    "deckLF": 93.5,
+    "landingLF": 0,
+    "lf": 93.5,
+    "boards12ft": 9,
+    "ripToIn": {
+     "deck": 9.25
+    },
+    "overhang": "1.5 in. picture-frame overhang past the rim face",
+    "wastePct": 10,
+    "orderLF": 103
+   },
    "counts": {
     "fieldBoards": 98,
     "borderBoards": 11,
@@ -1741,7 +2353,26 @@
    "stairBalusters": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "b3c-bevel-walls": {
-   "decking": "b832f458f69e8f1a7d2df69f134baed484b7cca3dbd94ec5224cb47b0fcab3d1",
+   "decking": "78c9dd602a673f441fb1ec73d19021180a166805fb7191b249cd7ff9ecf4a7ae",
+   "fasciaTakeoff": {
+    "profile": {
+     "id": "nominal-1x12",
+     "actualWidthIn": 11.25,
+     "actualThicknessIn": 0.75,
+     "basis": "nominal 1x12 lumber (actual 3/4 x 11-1/4 in.); AOS standard until a product with a listed fascia is selected"
+    },
+    "runs": 3,
+    "deckLF": 45.14,
+    "landingLF": 0,
+    "lf": 45.14,
+    "boards12ft": 5,
+    "ripToIn": {
+     "deck": 9.25
+    },
+    "overhang": "1.5 in. picture-frame overhang past the rim face",
+    "wastePct": 10,
+    "orderLF": 50
+   },
    "counts": {
     "fieldBoards": 31,
     "borderBoards": 7,
@@ -1790,7 +2421,26 @@
    "stairBalusters": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "b3c-short-wall-window": {
-   "decking": "45f96786780444bb2ad3414795eb407b0f472af73513c1f45310f431c968c066",
+   "decking": "1469b7cea8b5e64439ee484e9e58239c96a439c245bd75fdbb07790749900942",
+   "fasciaTakeoff": {
+    "profile": {
+     "id": "nominal-1x12",
+     "actualWidthIn": 11.25,
+     "actualThicknessIn": 0.75,
+     "basis": "nominal 1x12 lumber (actual 3/4 x 11-1/4 in.); AOS standard until a product with a listed fascia is selected"
+    },
+    "runs": 3,
+    "deckLF": 44.11,
+    "landingLF": 0,
+    "lf": 44.11,
+    "boards12ft": 6,
+    "ripToIn": {
+     "deck": 9.25
+    },
+    "overhang": "1.5 in. picture-frame overhang past the rim face",
+    "wastePct": 10,
+    "orderLF": 49
+   },
    "counts": {
     "fieldBoards": 31,
     "borderBoards": 8,
@@ -1839,7 +2489,26 @@
    "stairBalusters": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "rails-custom-finish": {
-   "decking": "bccac83efdc21985259749bc0fa57180aa29d3beed506f70ac17fec25f396be9",
+   "decking": "8dff1da7a3ec4a5860c00a1d6f81911c3bd28ec0c198f07fbe1bce7a3e892dcc",
+   "fasciaTakeoff": {
+    "profile": {
+     "id": "nominal-1x12",
+     "actualWidthIn": 11.25,
+     "actualThicknessIn": 0.75,
+     "basis": "nominal 1x12 lumber (actual 3/4 x 11-1/4 in.); AOS standard until a product with a listed fascia is selected"
+    },
+    "runs": 4,
+    "deckLF": 38.11,
+    "landingLF": 0,
+    "lf": 38.11,
+    "boards12ft": 6,
+    "ripToIn": {
+     "deck": 9.25
+    },
+    "overhang": "1.5 in. picture-frame overhang past the rim face",
+    "wastePct": 10,
+    "orderLF": 42
+   },
    "counts": {
     "fieldBoards": 27,
     "borderBoards": 5,
@@ -1884,7 +2553,26 @@
    "stairBalusters": "fdebc02c57385c1792c5e7fc65f3438cbb8a132f2725462d33d50ae6011ccc91"
   },
   "freestanding-flush": {
-   "decking": "203eb77e62fa6dc7b6280490cfe126bd5e3af8287e603073f3459e2439a7bb62",
+   "decking": "8e3e6164e3f8cf6aaeb240fcc448954b04fab383eb3c844205c9dd4487fb82f8",
+   "fasciaTakeoff": {
+    "profile": {
+     "id": "nominal-1x12",
+     "actualWidthIn": 11.25,
+     "actualThicknessIn": 0.75,
+     "basis": "nominal 1x12 lumber (actual 3/4 x 11-1/4 in.); AOS standard until a product with a listed fascia is selected"
+    },
+    "runs": 4,
+    "deckLF": 56.22,
+    "landingLF": 0,
+    "lf": 56.22,
+    "boards12ft": 8,
+    "ripToIn": {
+     "deck": 9.25
+    },
+    "overhang": "1.5 in. picture-frame overhang past the rim face",
+    "wastePct": 10,
+    "orderLF": 62
+   },
    "counts": {
     "fieldBoards": 27,
     "borderBoards": 6,

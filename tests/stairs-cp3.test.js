@@ -100,7 +100,10 @@ test('CP3-2 landing inherits product, color, picture frame and direction; an ove
 test('CP3-3 picture frame on different landing sizes: mitered corners, one board wide, field inset by the frame', () => {
   for (const W of [3, 4]) for (const LW of [W, W + 2.5, W + 8]) for (const LD of [3, 5, 8.5, 12]) for (const bc of [1, 2]) {
     const m = build(deck({ height: 8, borderCount: bc, staircases: [stair({ width: W, landing: { width: LW, depth: LD, elevation: 4 } })] }));
-    const g = m.geometry.stairs[0], toL = local(g), L = g.landing;
+    const g = m.geometry.stairs[0], toL = local(g), L0 = g.landing;
+    // Final overhang & fascia corrections (5 Dec 2026): a picture-framed landing's finished surface overhangs its rim faces
+    // by 1.5 in. on the open sides and far edge (not where the upper flight arrives); the frame is laid out from that edge.
+    const OV = core.FRAME_OVERHANG_IN / 12, L = { ...L0, width: L0.width + 2 * OV, depth: L0.depth + OV };
     const frames = kinds(m, /^landing-frame$/).map(p => p.footprint.map(toL));
     assert.equal(frames.length, 4 * bc);
     for (const f of frames) {
@@ -140,7 +143,10 @@ test('CP3-4 landing decking quantities and waste; colors do not change counts; n
     assert.equal(D.fieldWastePct, waste); assert.equal(D.frameWastePct, 10);
     assert.equal(D.fieldOrderLF, Math.ceil(D.fieldLF * (1 + waste / 100)));
     assert.equal(D.frameOrderLF, Math.ceil(D.frameLF * 1.1));
-    assert.ok(Math.abs(D.frameLF - 2 * (7 + 6)) < 1e-9, 'single frame: one board per side at its long point');
+    // Final corrections: the frame is laid on the finished landing edge, 1.5 in. past the rim faces on the open sides and
+    // far edge (long points: two sides 6 ft + 1.5 in., top and far 7 ft + 3 in.).
+    const OV = core.FRAME_OVERHANG_IN / 12;
+    assert.ok(Math.abs(D.frameLF - 2 * ((7 + 2 * OV) + (6 + OV))) < 1e-9, 'single frame: one board per side at its long point');
     assert.equal(m.counts.landingFieldBoards, D.fieldBoards); assert.equal(m.counts.landingFrameBoards, 4);
     // Changing colors never changes quantities.
     const recolored = build({ ...q, decking: 'Stone Ash', border: 'Brown Oak' });

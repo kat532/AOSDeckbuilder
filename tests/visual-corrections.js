@@ -8,10 +8,15 @@
 //       them (rim, joists, blocking, beams, posts, footings), the stairs and the railings must stay identical.
 //   C4 stair balusters (tests/visual-corrections-c4.test.js): the y/h of sloped-flight balusters (connect 'stair-guard');
 //     their positions, count and every rail and post stay identical.
+//   Final overhang & fascia corrections (5 Dec 2026; tests/visual-corrections-final.test.js): the overhang applies only
+//     with a picture frame (unframed decks: decking flush with the rim face), picture-framed landings get the same 1.5 in.
+//     overhang, and fascia is a nominal 12 in. board ripped to the framing depth. So the landing decking surface (landing
+//     field/frame/fascia parts and the landing decking takeoff) and the new fascia takeoff (materials.fascia) are excepted
+//     as well; landing size, framing, posts, footings, stairs and railings stay identical.
 //   C1, C2 and C5 do not change the engine model (presentation only).
 'use strict';
-const C3_KINDS = new Set(['field-board', 'picture-frame', 'divider-board', 'fascia']);
-const C3_COUNTS = ['fieldBoards', 'borderBoards', 'dividers'];
+const C3_KINDS = new Set(['field-board', 'picture-frame', 'divider-board', 'fascia', 'landing-board', 'landing-frame', 'landing-fascia']);
+const C3_COUNTS = ['fieldBoards', 'borderBoards', 'dividers', 'landingFieldBoards', 'landingFrameBoards', 'landingFieldLF', 'landingFrameLF', 'landingFieldOrderLF', 'landingFrameOrderLF', 'landingFascia'];
 const C3_STATS = ['boardCourseWidthsFt', 'boardCourseCount', 'boardCoverageFt', 'boardCourses', 'estimatedPhysicalFieldBoards', 'fieldBoardFragments', 'partCount'];
 const drop = (o, keys) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => !keys.includes(k)));
 const c4 = (p) => (p.kind === 'stair-baluster' && p.connect === 'stair-guard' ? { ...p, y: 0, h: 0 } : p);
@@ -21,7 +26,10 @@ function withoutVisualCorrections(m) {
   if (o.parts) o.parts = o.parts.filter(p => !C3_KINDS.has(p.kind)).map(({ id, ...p }) => c4(p));
   if (o.counts) o.counts = drop(o.counts, C3_COUNTS);
   if (o.stats) o.stats = drop(o.stats, C3_STATS);
-  if (o.materials && o.materials.decking) o.materials = drop(o.materials, ['decking']);
+  if (o.materials) o.materials = drop(o.materials, ['decking', 'fascia']);
+  if (o.stats && Array.isArray(o.stats.landings)) o.stats.landings = o.stats.landings.map(l => drop(l, ['decking']));
+  const g = o.geometry;
+  if (g) { if (g.stair && g.stair.landing) g.stair = { ...g.stair, landing: drop(g.stair.landing, ['decking']) }; if (Array.isArray(g.stairs)) g.stairs = g.stairs.map(st => (st && st.landing ? { ...st, landing: drop(st.landing, ['decking']) } : st)); }
   return o;
 }
 // engine.js snapshot() form.
@@ -31,7 +39,8 @@ function snapshotWithoutVisualCorrections(s) {
   if (typeof o.partCount === 'number') o.partCount -= n;
   if (o.counts) o.counts = drop(o.counts, C3_COUNTS);
   if (o.stats) o.stats = drop(o.stats, C3_STATS);
-  if (o.materials && o.materials.decking) o.materials = drop(o.materials, ['decking']);
+  if (o.materials) o.materials = drop(o.materials, ['decking', 'fascia']);
+  if (o.stats && Array.isArray(o.stats.landings)) o.stats.landings = o.stats.landings.map(l => drop(l, ['decking']));
   for (const key of ['parts', 'partList']) if (Array.isArray(o[key])) o[key] = o[key].filter(p => !C3_KINDS.has(p.kind)).map(c4);
   return o;
 }
