@@ -172,6 +172,10 @@ async function toRailingFinish(page) {
   await page.locator('[data-path="railTab"][data-value="finish"]').click();
 }
 const customCount = (page) => page.locator('#stepContent .rail-custom').count();
+// Railing system improvements (5 Dec 2026): railing choices are saved as catalog products (catalogRailing); custom edges
+// are catalogRailing.edges. These read the saved finish per custom edge and the deck-wide finish.
+const edgeFinishes = (d) => Object.fromEntries(Object.entries(d.catalogRailing?.edges || {}).map(([k, v]) => [k, v.finishId]));
+const railCard = (page) => page.locator('#stepContent .rail-current').innerText();
 async function saveFile(page) {
   const [d] = await Promise.all([page.waitForEvent('download'), downloadViaProjects(page)]);
   const f = path.join(os.tmpdir(), `aos-rail-${Date.now()}-${Math.random().toString(36).slice(2)}.json`);
@@ -184,20 +188,18 @@ test('railing finish: one edge gets its own color, others keep theirs', async ()
   await toRailingFinish(page);
   const chips = page.locator('#stepContent [data-action="rail-target"]');
   assert.equal(await chips.count(), 4, 'All + 3 railed edges');
-  assert.match(await chips.first().innerText(), /All railed edges/);
+  assert.match(await chips.first().innerText(), /All railings/);
 
   await page.locator('[data-action="rail-target"][data-edge="2"]').click();
-  assert.match(await page.locator('#stepContent .compact-status').innerText(), /Only Edge 3 changes/);
-  await page.locator('[data-path="railColor"][data-value="Bronze"]').click();
+  assert.match(await railCard(page), /Edge 3 only/i);
+  await page.locator('[data-rail-finish="westbury--bronze-fine-texture"]').click();
   assert.equal(await customCount(page), 1);
-  assert.match(await page.locator('[data-path="railColor"][data-value="Bronze"]').getAttribute('class'), /\bselected\b/);
+  assert.match(await page.locator('[data-rail-finish="westbury--bronze-fine-texture"]').getAttribute('class'), /\bselected\b/);
 
   const { data } = await saveFile(page);
-  assert.deepEqual(data.design.railOverrides, { 2: { railColor: 'Bronze' } });
-  assert.equal(data.design.railColor, 'Textured Black');
-  const segs = Object.fromEntries(data.design.perimeter.segments.map(s => [s.edge, s]));
-  assert.equal(segs[2].color, 'Bronze');
-  assert.equal(segs[1].color, 'Textured Black');
+  assert.deepEqual(edgeFinishes(data.design), { 2: 'westbury--bronze-fine-texture' });
+  assert.equal(data.design.catalogRailing.finishId, 'westbury--black-fine-texture', 'the other edges keep the saved Textured Black (Black Fine Texture)');
+  assert.equal(data.design.railColor, 'Textured Black', 'legacy stored value untouched');
 
   await page.locator('#mode3d').click();
   await page.waitForTimeout(800);
@@ -213,7 +215,7 @@ test('railing finish: undo and redo cover per-edge changes', async () => {
   const { ctx, page, errors } = await openApp();
   await toRailingFinish(page);
   await page.locator('[data-action="rail-target"][data-edge="1"]').click();
-  await page.locator('[data-path="railColor"][data-value="White"]').click();
+  await page.locator('[data-rail-finish="westbury--white-fine-texture"]').click();
   assert.equal(await customCount(page), 1);
   await page.locator('#undoBtn').click();
   assert.equal(await customCount(page), 0);
@@ -223,22 +225,28 @@ test('railing finish: undo and redo cover per-edge changes', async () => {
   await ctx.close();
 });
 
-test('railing finish: whole-deck color clears color overrides but keeps product overrides', async () => {
+test('railing finish: a whole-deck change asks before replacing custom edges (Westbury W14); keep or replace', async () => {
   const { ctx, page, errors } = await openApp();
   await toRailingFinish(page);
   await page.locator('[data-action="rail-target"][data-edge="2"]').click();
-  await page.locator('[data-path="railColor"][data-value="Bronze"]').click();
+  await page.locator('[data-rail-finish="westbury--bronze-fine-texture"]').click();
   await page.locator('[data-action="rail-target"][data-edge="3"]').click();
-  await page.locator('[data-path="railStyle"][data-value="No rail product selected"]').click();
+  await page.locator('[data-rail-model="westbury-tuscany--c101"]').click();
   assert.equal(await customCount(page), 2);
-  assert.match(await page.locator('#stepContent .compact-status').innerText(), /Only Edge 4 changes/);
-
+  assert.match(await railCard(page), /Edge 4 only/i);
   await page.locator('[data-action="rail-target"][data-edge="all"]').click();
-  assert.match(await page.locator('#stepContent .compact-status').innerText(), /including 2 edges with a custom finish/);
-  await page.locator('[data-path="railColor"][data-value="White"]').click();
-  const { data } = await saveFile(page);
-  assert.equal(data.design.railColor, 'White');
-  assert.deepEqual(data.design.railOverrides, { 3: { railStyle: 'No rail product selected' } });
+  await page.locator('[data-rail-finish="westbury--white-fine-texture"]').click();
+  assert.match(await page.locator('#dividerConfirmMessage').innerText(), /2 edges or stairs have its own railing/);
+  await page.locator('#dividerConfirmCancel').click(); // Keep Custom
+  let { data } = await saveFile(page);
+  assert.equal(data.design.catalogRailing.finishId, 'westbury--white-fine-texture');
+  assert.deepEqual(edgeFinishes(data.design), { 2: 'westbury--bronze-fine-texture', 3: 'westbury--black-fine-texture' }, 'custom edges kept');
+  assert.equal(data.design.catalogRailing.edges[3].modelId, 'westbury-tuscany--c101');
+  await page.locator('[data-rail-finish="westbury--bronze-fine-texture"]').click();
+  await page.locator('#dividerConfirmAccept').click(); // Apply to All
+  ({ data } = await saveFile(page));
+  assert.equal(data.design.catalogRailing.finishId, 'westbury--bronze-fine-texture');
+  assert.deepEqual(edgeFinishes(data.design), {}, 'custom edges replaced');
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -247,16 +255,16 @@ test('railing finish: "Use on all edges" and "Match other edges"', async () => {
   const { ctx, page, errors } = await openApp();
   await toRailingFinish(page);
   await page.locator('[data-action="rail-target"][data-edge="2"]').click();
-  await page.locator('[data-path="railColor"][data-value="Bronze"]').click();
+  await page.locator('[data-rail-finish="westbury--bronze-fine-texture"]').click();
   await page.locator('[data-action="rail-match"]').click();
   assert.equal(await customCount(page), 0);
 
-  await page.locator('[data-path="railColor"][data-value="Bronze"]').click(); // still Edge 3
+  await page.locator('[data-rail-finish="westbury--bronze-fine-texture"]').click(); // still Edge 3
   await page.locator('[data-action="rail-everywhere"]').click();
   assert.equal(await customCount(page), 0);
   const { data } = await saveFile(page);
-  assert.equal(data.design.railColor, 'Bronze');
-  assert.deepEqual(data.design.railOverrides, {});
+  assert.equal(data.design.catalogRailing.finishId, 'westbury--bronze-fine-texture');
+  assert.deepEqual(edgeFinishes(data.design), {});
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -265,9 +273,9 @@ test('railing finish: removing an edge railing drops its finish; save -> open re
   const { ctx, page, errors } = await openApp();
   await toRailingFinish(page);
   await page.locator('[data-action="rail-target"][data-edge="1"]').click();
-  await page.locator('[data-path="railColor"][data-value="White"]').click();
+  await page.locator('[data-rail-finish="westbury--white-fine-texture"]').click();
   await page.locator('[data-action="rail-target"][data-edge="3"]').click();
-  await page.locator('[data-path="railColor"][data-value="Bronze"]').click();
+  await page.locator('[data-rail-finish="westbury--bronze-fine-texture"]').click();
   const { file } = await saveFile(page);
 
   const fresh = await openApp();
@@ -283,9 +291,10 @@ test('railing finish: removing an edge railing drops its finish; save -> open re
   await fresh.page.locator('#dividerConfirmAccept').click(); // C6: removal now asks first
   await fresh.page.locator('[data-path="railTab"][data-value="finish"]').click();
   assert.equal(await fresh.page.locator('#stepContent [data-action="rail-target"]').count(), 0);
-  assert.match(await fresh.page.locator('#stepContent').innerText(), /No deck edges have railings yet/);
+  assert.match(await fresh.page.locator("#stepContent").innerText(), /No deck edges or stairs have railings yet/);
   const { data } = await saveFile(fresh.page);
-  assert.deepEqual(data.design.railOverrides, {});
+  assert.deepEqual(data.design.railEdges, [], 'no railed edges');
+  assert.deepEqual(edgeFinishes(data.design), {}, 'their custom railings are dropped with them');
   assert.deepEqual([...errors, ...fresh.errors], []);
   await ctx.close(); await fresh.ctx.close();
 });
@@ -466,7 +475,7 @@ test('steps: fix the deck size from Railings and come back without losing railin
   await stepBtn(page, 'Railings').click();
   await page.locator('[data-path="railTab"][data-value="finish"]').click();
   await page.locator('[data-action="rail-target"][data-edge="2"]').click();
-  await page.locator('[data-path="railColor"][data-value="Bronze"]').click();
+  await page.locator('[data-rail-finish="westbury--bronze-fine-texture"]').click();
 
   await stepBtn(page, 'Shape').click();
   const width = page.locator('#stepContent input[data-field="width"]').first();
@@ -477,7 +486,7 @@ test('steps: fix the deck size from Railings and come back without losing railin
   assert.equal((await page.locator('#stepTitle').innerText()).trim(), 'Railings');
   const { data } = await saveFile(page);
   assert.equal(data.design.width, 20);
-  assert.deepEqual(data.design.railOverrides, { 2: { railColor: 'Bronze' } });
+  assert.deepEqual(edgeFinishes(data.design), { 2: 'westbury--bronze-fine-texture' });
   assert.deepEqual(data.design.railEdges, [1, 2, 3]);
   assert.deepEqual(errors, []);
   await ctx.close();
@@ -604,7 +613,7 @@ async function makeProject(page, name) {
   await stepBtn(page, 'Railings').click();
   await page.locator('[data-path="railTab"][data-value="finish"]').click();
   await page.locator('[data-action="rail-target"][data-edge="1"]').click();
-  await page.locator('[data-path="railColor"][data-value="White"]').click();
+  await page.locator('[data-rail-finish="westbury--white-fine-texture"]').click();
   await waitSaved(page);
 }
 
@@ -624,7 +633,7 @@ test('projects: autosave, close and reopen from Recent projects keeps stairs, ra
   const { data: after } = await saveFile(again);
   assert.deepEqual(after.design, before.design);
   assert.equal(after.design.staircases.length, 1);
-  assert.deepEqual(after.design.railOverrides, { 1: { railColor: 'White' } });
+  assert.deepEqual(edgeFinishes(after.design), { 1: 'westbury--white-fine-texture' });
   assert.equal(await again.locator('#undoBtn').isDisabled(), true, 'opening starts a fresh undo history');
   assert.deepEqual(errors, []);
   await ctx.close();
@@ -881,7 +890,7 @@ test('corrections: Change Deck Shape confirms, can be kept, and undo restores st
   await chooseShape(page, 'rectangle');
   await stepBtn(page, 'Stairs').click(); await page.locator('[data-action="stair-add"]').click();
   await stepBtn(page, 'Railings').click(); await page.locator('[data-path="railTab"][data-value="finish"]').click();
-  await page.locator('[data-action="rail-target"][data-edge="2"]').click(); await page.locator('[data-path="railColor"][data-value="Bronze"]').click();
+  await page.locator('[data-action="rail-target"][data-edge="2"]').click(); await page.locator('[data-rail-finish="westbury--bronze-fine-texture"]').click();
   await stepBtn(page, 'Shape').click();
   const btn = page.locator('#stepContent [data-action="choose-shape"]');
   assert.equal((await btn.innerText()).trim(), 'Change Deck Shape');
@@ -898,7 +907,7 @@ test('corrections: Change Deck Shape confirms, can be kept, and undo restores st
   assert.equal(await area(page), 192);
   const { data } = await saveFile(page);
   assert.equal(data.design.staircases.length, 1);
-  assert.deepEqual(data.design.railOverrides, { 2: { railColor: 'Bronze' } });
+  assert.deepEqual(edgeFinishes(data.design), { 2: 'westbury--bronze-fine-texture' });
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -967,7 +976,7 @@ test('framing timing: cosmetic changes reuse the cached framing; structural ones
   const c0 = await page.evaluate(() => window.AOSDeckStudioTest.framingCache());
   await stepBtn(page, 'Railings').click();
   await page.locator('[data-path="railTab"][data-value="finish"]').click();
-  await page.locator('[data-path="railColor"][data-value="Bronze"]').click();
+  await page.locator('[data-rail-finish="westbury--bronze-fine-texture"]').click();
   const c1 = await page.evaluate(() => window.AOSDeckStudioTest.framingCache());
   assert.equal(c1.misses, c0.misses, 'railing color did not recalculate framing');
   assert.ok(c1.hits > c0.hits);

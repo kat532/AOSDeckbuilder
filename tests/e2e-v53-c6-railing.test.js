@@ -17,88 +17,84 @@ const DESIGN = { shape: 'rectangle', width: 20, depth: 14, height: 5, houseEdges
 const sanitize = (d) => JSON.parse(JSON.stringify(CORE.sanitize(structuredClone(d))));
 const hexes = (...names) => [...new Set(names.map(n => CORE.RAILS[n]))].sort();
 
-// Only the railing finish fields may change; the model may differ only in railing names/colors.
-function assertOnlyFinishChanged(before, after, msg) {
-  const keys = ['railStyle', 'railColor', 'railOverrides', 'perimeter'];
+// Railing system improvements (owner, 5 Dec 2026): the Railing style panel saves catalog railing products (catalogRailing:
+// deck-wide product, per-edge and per-stair customizations); the earlier concept product/color controls are removed. These
+// tests keep the C6 guarantees for that flow: only the railing selection changes, per-edge choices stay per edge, repeated
+// switching, undo/redo, 2D = 3D, save/reopen, readable finish card and touch targets.
+const W = { b: 'westbury--black-fine-texture', z: 'westbury--bronze-fine-texture', w: 'westbury--white-fine-texture' };
+const fin = (I, k) => (k === 'all' ? I.catalogRailing.finishId : (I.catalogRailing.edges[k] || I.catalogRailing).finishId);
+function assertOnlyRailingChanged(before, after, msg) {
+  const keys = ['railStyle', 'railColor', 'railOverrides', 'perimeter', 'catalogRailing'];
   assert.deepEqual(without(after, keys), without(before, keys), `${msg}: railing edges, stairs (incl. stair rails), shape and decking unchanged`);
-  // perimeter is derived: each edge records its railing product/color; only those names may differ.
-  const seg = (p) => ({ ...p, segments: p.segments.map(x => ({ ...x, product: x.product && '§', color: x.color && '§', custom: '§' })) });
-  assert.deepEqual(seg(after.perimeter), seg(before.perimeter), `${msg}: derived perimeter differs only in each edge's finish`);
   const mb = model(before), ma = model(after);
-  assert.equal(ma.parts.length, mb.parts.length, `${msg}: same parts`);
-  assert.deepEqual(canon(without(ma, ['intent']), RAIL_NAMES, [CORE.RAILS]), canon(without(mb, ['intent']), RAIL_NAMES, [CORE.RAILS]), `${msg}: railing geometry, posts, spans and materials unchanged`);
+  assert.deepEqual(ma.parts.filter(p => p.group !== 'rail').map(p => without(p, ['id'])), mb.parts.filter(p => p.group !== 'rail').map(p => without(p, ['id'])), `${msg}: everything but the railing unchanged`);
 }
 async function toFinish(page) { await step(page, 5); await click(page, '#stepContent [data-path="railTab"][data-value="finish"]'); }
 const target = (page, v) => click(page, `#stepContent [data-action="rail-target"][data-edge="${v}"]`);
 const card = (page) => page.locator('#stepContent .rail-current').textContent();
+const finish = (page, id) => click(page, `#stepContent [data-rail-finish="${id}"]`);
 
 test('C6 railing: global product and color changes; per-edge custom finish; repeated switching; Undo/Redo', async () => {
   const { ctx, page, errors } = await h.newPage();
   await openDesign(page, DESIGN); await toFinish(page);
   const I0 = await intent(page); assert.deepEqual(I0, sanitize(DESIGN));
-  assert.match(await card(page), /All railed edges/); assert.match(await card(page), /Westbury Tuscany C10 · Bronze Fine Texture/);
-  // Global product change keeps the Edge 3 custom color.
-  await click(page, '#stepContent [data-path="railStyle"][data-value="No rail product selected"]');
-  let I = await intent(page); assert.equal(I.railStyle, 'No rail product selected'); assert.deepEqual(I.railOverrides, { 2: { railColor: 'White' } }, 'per-edge color kept on a product change');
-  assertOnlyFinishChanged(I0, I, 'global product');
-  assert.match(await card(page), /Product not selected · Bronze Fine Texture/);
-  await click(page, '#stepContent [data-path="railStyle"][data-value="Westbury Tuscany"]');
-  // Per-edge: give Edge 2 (index 1) its own color.
+  assert.match(await card(page), /All railings/); assert.match(await card(page), /Westbury Tuscany C10 · Bronze Fine Texture/);
+  // Per-edge: give Edge 2 (index 1) its own color; Edge 3's saved custom White is carried into the catalog selection.
   await target(page, 1);
   assert.match(await card(page), /Edge 2 only/);
-  await click(page, '#stepContent [data-path="railColor"][data-value="Textured Black"]');
-  I = await intent(page); assert.deepEqual(I.railOverrides, { 1: { railColor: 'Textured Black' }, 2: { railColor: 'White' } }); assert.equal(I.railColor, 'Bronze', 'global color unchanged by an edge choice');
-  assert.match(await card(page), /Edge 2 only · custom/); assert.match(await card(page), /Black Fine Texture/); assert.doesNotMatch(await card(page), /Textured Black/);
-  assertOnlyFinishChanged(I0, I, 'per-edge color');
+  await finish(page, W.b);
+  let I = await intent(page);
+  assert.equal(fin(I, 1), W.b); assert.equal(fin(I, 2), W.w, 'saved custom White kept'); assert.equal(fin(I, 'all'), W.z, 'deck-wide color unchanged by an edge choice');
+  assert.match(await card(page), /Edge 2 only · custom/); assert.match(await card(page), /Black Fine Texture/);
+  assertOnlyRailingChanged(I0, I, 'per-edge color');
   const Iedge = I;
-  // Switch the edge color repeatedly; only that edge changes each time.
-  for (const c of ['White', 'Bronze', 'Textured Black', 'White', 'Textured Black']) {
-    await click(page, `#stepContent [data-path="railColor"][data-value="${c}"]`);
-    I = await intent(page); assert.equal(CORE.railFinish(I, 1).railColor, c); assert.equal(CORE.railFinish(I, 2).railColor, 'White'); assert.equal(CORE.railFinish(I, 3).railColor, 'Bronze');
-  }
+  for (const c of [W.w, W.z, W.b, W.w, W.b]) { await finish(page, c); I = await intent(page); assert.equal(fin(I, 1), c); assert.equal(fin(I, 2), W.w); assert.equal(fin(I, 3), W.z); }
   assert.deepEqual(I, Iedge);
-  // Global color change: the documented rule — an all-edges choice applies to every railed edge (warning shown first).
-  await target(page, 'all');
-  assert.match(await page.locator('#stepContent').innerText(), /including 2 edges with a custom finish/);
-  await click(page, '#stepContent [data-path="railColor"][data-value="White"]');
-  I = await intent(page); assert.equal(I.railColor, 'White'); assert.deepEqual(I.railOverrides, {}, 'all-edges color applies to every edge (existing V5.1 rule)');
-  assertOnlyFinishChanged(I0, I, 'global color');
-  // Undo restores the two custom edges; Redo re-applies.
-  await undo(page); assert.deepEqual(await intent(page), Iedge, 'undo restores per-edge custom finishes');
-  await redo(page); assert.deepEqual((await intent(page)).railOverrides, {});
+  // Per-edge product change (round balusters) on Edge 2 only.
+  await click(page, '#stepContent [data-rail-model="westbury-tuscany--c101"]');
+  I = await intent(page); assert.equal(I.catalogRailing.edges[1].modelId, 'westbury-tuscany--c101'); assert.equal(I.catalogRailing.modelId, 'westbury-tuscany--c10');
+  // Deck-wide color with custom edges: Westbury asks (owner W14); Apply to All replaces them.
+  await target(page, 'all'); await finish(page, W.w);
+  assert.match(await page.locator('#dividerConfirmMessage').innerText(), /2 edges or stairs have its own railing/);
+  await page.locator('#dividerConfirmAccept').click(); await H.settle(page);
+  I = await intent(page); assert.equal(fin(I, 'all'), W.w); assert.deepEqual(I.catalogRailing.edges, {});
+  assertOnlyRailingChanged(I0, I, 'global color');
+  await undo(page); assert.equal((await intent(page)).catalogRailing.edges[1].modelId, 'westbury-tuscany--c101', 'undo restores per-edge customizations');
+  await redo(page); assert.deepEqual((await intent(page)).catalogRailing.edges, {});
   while (!(await page.locator('#undoBtn').isDisabled())) await undo(page);
   assert.deepEqual(await intent(page), I0, 'undo all the way returns to the opened design');
   assert.deepEqual(errors, []); await ctx.close();
 });
 
-test('C6 railing: product-only overrides survive a global color change; color-only overrides survive a global product change', async () => {
+test('C6 railing: custom edges survive a deck-wide change when James keeps them; the other system changes only the chosen section', async () => {
   const { ctx, page, errors } = await h.newPage();
-  await openDesign(page, { ...DESIGN, railOverrides: { 1: { railStyle: 'No rail product selected' }, 2: { railColor: 'White' } } }); await toFinish(page);
-  await click(page, '#stepContent [data-path="railColor"][data-value="Textured Black"]');
-  assert.deepEqual((await intent(page)).railOverrides, { 1: { railStyle: 'No rail product selected' } });
+  await openDesign(page, DESIGN); await toFinish(page);
+  await target(page, 1); await click(page, '#stepContent [data-rail-featured="rdi-avalon"]');
+  let I = await intent(page); assert.equal(I.catalogRailing.edges[1].systemId, 'rdi-avalon'); assert.equal(I.catalogRailing.systemId, 'westbury-tuscany', 'only Edge 2 changed system');
+  await target(page, 'all'); await finish(page, W.b);
+  await page.locator('#dividerConfirmCancel').click(); await H.settle(page); // Keep Custom
+  I = await intent(page);
+  assert.equal(fin(I, 'all'), W.b); assert.equal(I.catalogRailing.edges[1].systemId, 'rdi-avalon', 'RDI edge kept'); assert.equal(fin(I, 2), W.w, 'White edge kept');
+  // A staircase can be customized on its own.
+  await target(page, 'stair:b'); await click(page, '#stepContent [data-rail-featured="aos-wood-railing"]');
+  I = await intent(page); assert.equal(I.catalogRailing.stairs.b.systemId, 'aos-wood-railing'); assert.equal(I.catalogRailing.stairs.a, undefined, 'the other stair is untouched');
   assert.deepEqual(errors, []); await ctx.close();
 });
 
 test('C6 railing: 3D draws each edge and stair railing in its finish; 2D and 3D agree; save and reopen keep everything', async () => {
   const { ctx, page, errors } = await h.newPage();
   await openDesign(page, DESIGN); await toFinish(page);
-  await target(page, 1); await click(page, '#stepContent [data-path="railColor"][data-value="Textured Black"]');
+  await target(page, 1); await finish(page, W.b);
   const I1 = await intent(page);
   await page.locator('#mode3d').click(); await page.waitForTimeout(500);
   const c = await colors(page);
   assert.deepEqual(c.view3d, c.plan, '3D receives the same railing parts and colors as the plan model');
-  const m = model(I1);
-  for (const k of RAIL_KINDS) {
-    const parts = m.parts.filter(p => p.kind === k); if (!parts.length) continue;
-    assert.equal(c.view3d[k].count, parts.length, `${k} count`);
-  }
-  assert.deepEqual(c.view3d['top-rail'].colors, hexes('Bronze', 'Textured Black', 'White'), 'three deck-edge finishes drawn');
-  // Both stairs are on Edge 3 (custom White) → every stair railing part is White.
-  for (const k of ['stair-top-rail', 'stair-baluster', 'stair-rail-post']) assert.deepEqual(c.view3d[k].colors, hexes('White'), `${k} follows Edge 3`);
-  assert.equal(c.view3d['stair-top-rail'].count, model(DESIGN).parts.filter(p => p.kind === 'stair-top-rail').length, 'three stair railings (2 + 1 sides) unchanged');
+  const hx = (id) => H.CATALOG_RAIL_HEX(id);
+  assert.deepEqual(c.view3d['top-rail'].colors, [hx(W.z), hx(W.b), hx(W.w)].sort(), 'three deck-edge finishes drawn');
+  for (const k of ['stair-top-rail', 'stair-baluster', 'stair-rail-post']) assert.deepEqual(c.view3d[k].colors, [hx(W.w)], `${k} follows Edge 3`);
   await page.screenshot({ path: H.path.join(H.SHOTS, 'c6-step7-rail-3d.png') });
   const { file, data } = await saveFile(page);
-  assert.deepEqual(data.design.railOverrides, { 1: { railColor: 'Textured Black' }, 2: { railColor: 'White' } });
+  assert.equal(data.design.catalogRailing.edges[1].finishId, W.b); assert.equal(data.design.catalogRailing.edges[2].finishId, W.w);
   const r = await reopen(h, file);
   assert.deepEqual(await r.page.evaluate(() => window.AOSDeckStudioTest.intent()), I1);
   assert.deepEqual([...errors, ...r.errors], []); await ctx.close(); await r.ctx.close();
@@ -123,15 +119,15 @@ for (const vp of ['desktop', 'tablet', 'phone']) {
     const { ctx, page, errors, press } = await h.newPage(VIEWPORTS[vp]);
     await openDesign(page, DESIGN); await step(page, 5);
     await click(page, '#stepContent [data-path="railTab"][data-value="finish"]', press);
-    await click(page, '#stepContent [data-path="railColor"][data-value="White"]', press);
+    await click(page, `#stepContent [data-rail-finish="${W.w}"]`, press);
+    if (await page.locator('#dividerConfirm').isVisible()) { await page.locator('#dividerConfirmAccept').click(); await H.settle(page); }
     assert.equal(await page.locator('#stepContent .rail-current').isVisible(), true);
     assert.equal(await page.locator('#stepContent .rail-current svg.rail-preview').count(), 1);
     const fill = await page.locator('#stepContent .rail-current svg.rail-preview rect').first().getAttribute('fill');
-    assert.equal(fill, CORE.RAILS.White, 'preview uses the catalog color');
-    assert.match(await page.locator('#stepContent').innerText(), /Approximate color preview/);
-    const sel = page.locator('#stepContent [data-path="railColor"][aria-pressed="true"]');
-    assert.equal(await sel.count(), 1); assert.equal(await sel.getAttribute('data-value'), 'White');
-    for (const b of await page.locator('#stepContent [data-path="railColor"]').all()) { const box = await b.boundingBox(); assert.ok(box.height >= 44, 'swatch touch target'); }
+    assert.equal(fill, H.CATALOG_RAIL_HEX(W.w), 'preview uses the catalog color');
+    const sel = page.locator('#stepContent [data-rail-finish][aria-pressed="true"]');
+    assert.equal(await sel.count(), 1); assert.equal(await sel.getAttribute('data-rail-finish'), W.w);
+    for (const b of await page.locator('#stepContent [data-rail-finish], #stepContent [data-rail-featured], #stepContent [data-rail-model]').all()) { const box = await b.boundingBox(); assert.ok(box.height >= 44, 'touch target'); }
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
     await page.screenshot({ path: H.path.join(H.SHOTS, `c6-step7-railing-${vp}.png`) });
     assert.deepEqual(errors, []); await ctx.close();

@@ -52,17 +52,20 @@ test('B1/B2: Decking and Railing steps show concept decking and Westbury Tuscany
   let q = await intent(page); assert.equal(q.collection, 'TimberTech Terrain'); assert.equal(q.decking, 'Brown Oak', 'stored value unchanged'); assert.equal(q.catalogDecking, undefined);
   await page.screenshot({ path: path.join(SHOTS, 'rf-b1-decking-step.png') });
   await step(page, 5); await page.locator('#stepContent [data-path="railTab"][data-value="finish"]').click(); await page.waitForTimeout(150);
-  t = await panel(page); assert.match(t, /Westbury Tuscany C10 · Black Fine Texture/); assert.match(t, /Railing finish/i); assert.doesNotMatch(t, /Textured Black|Westbury Tuscany ·/);
-  for (const [stored, shown] of Object.entries(L.RAIL_COLOR_LABEL)) assert.equal(await page.locator(`#stepContent [data-path="railColor"][data-value="${stored}"]`).getAttribute('aria-label'), shown);
+  // Railing system improvements (5 Dec 2026): the Railing style panel names the mapped catalog product (Westbury Tuscany C10
+  // with the saved finish shown by its Westbury name) and saves a choice as a catalog railing; legacy stored values stay.
+  t = await panel(page); assert.match(t, /Westbury Tuscany C10 · Black Fine Texture/); assert.match(t, /Railing style/i); assert.doesNotMatch(t, /Textured Black|Westbury Tuscany ·/);
+  for (const [id, shown] of [['westbury--black-fine-texture', 'Black Fine Texture'], ['westbury--bronze-fine-texture', 'Bronze Fine Texture'], ['westbury--white-fine-texture', 'White Fine Texture']]) assert.match(await page.locator(`#stepContent [data-rail-finish="${id}"]`).innerText(), new RegExp(shown));
   const before = await page.evaluate(() => window.AOSDeckStudioTest.colors());
-  await page.locator('#stepContent [data-path="railColor"][data-value="Bronze"]').click(); await settle(page);
-  q = await intent(page); assert.equal(q.railColor, 'Bronze'); assert.equal(q.railStyle, 'Westbury Tuscany');
+  await page.locator('#stepContent [data-rail-finish="westbury--bronze-fine-texture"]').click(); await settle(page);
+  q = await intent(page); assert.equal(q.catalogRailing.finishId, 'westbury--bronze-fine-texture'); assert.equal(q.railStyle, 'Westbury Tuscany');
   assert.match(await panel(page), /Westbury Tuscany C10 · Bronze Fine Texture/);
   await page.screenshot({ path: path.join(SHOTS, 'rf-b2-railing-step.png') });
   const { data } = await saveFile(page);
-  for (const [k, v] of [['collection', 'TimberTech Terrain'], ['decking', 'Brown Oak'], ['border', 'Stone Ash'], ['railStyle', 'Westbury Tuscany'], ['railColor', 'Bronze']]) assert.equal(data.design[k], v, `saved ${k}`);
+  for (const [k, v] of [['collection', 'TimberTech Terrain'], ['decking', 'Brown Oak'], ['border', 'Stone Ash'], ['railStyle', 'Westbury Tuscany'], ['railColor', 'Textured Black']]) assert.equal(data.design[k], v, `saved ${k}`);
+  assert.equal(data.design.catalogRailing.finishId, 'westbury--bronze-fine-texture', 'the railing choice is saved as the Westbury product');
   assert.equal(data.design.catalogDecking, undefined, 'no decking product written');
-  // Railing geometry is the engine's (identical to Gate C3, tests/c7-release-fixes.test.js); the drawn colors follow it.
+  // The railing layout is the engine's (tests/c7-release-fixes.test.js); the drawn railing follows the selected product.
   const after = await page.evaluate(() => window.AOSDeckStudioTest.colors());
   assert.notDeepEqual(after, before); assert.deepEqual(errors, []); await ctx.close();
 });

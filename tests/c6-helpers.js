@@ -66,4 +66,7 @@ function canon(obj, names, palettes) {
 // Remove fields from a plain object (top level).
 const without = (o, keys) => Object.fromEntries(Object.entries(o).filter(([k]) => !keys.includes(k)));
 
-module.exports = { assert, fs, os, path, ROOT, SHOTS, CORE, ALL, VIEWPORTS, harness, openDesign, step, intent, colors, settle, click, saveFile, reopen, undo, redo, model, canon, without };
+// Railing system improvements: approximate catalog color of a railing finish id.
+const RAIL_CAT = JSON.parse(fs.readFileSync(path.join(ROOT, 'catalog', 'aos-product-catalog.json'), 'utf8')).railing;
+const CATALOG_RAIL_HEX = (id) => { for (const b of RAIL_CAT) if (b.finishes[id]) return b.finishes[id].look.hex; throw Error(id); };
+module.exports = { CATALOG_RAIL_HEX, assert, fs, os, path, ROOT, SHOTS, CORE, ALL, VIEWPORTS, harness, openDesign, step, intent, colors, settle, click, saveFile, reopen, undo, redo, model, canon, without };

@@ -16,13 +16,25 @@
 const { expectedR1 } = require('./r1-expected');
 const BRANDS = ['deckorators', 'moistureshield', 'timbertech', 'treated-wood', 'trex'].map(id => `button data-catalog-brand=${id}`);
 const CUT = 'button data-action=cut-corner-mode', FIX = 'button data-action=fix-design data-check=stair-guard-b-right', BETA = 'button data-action=beta-finish';
+// Railing system improvements (owner, 5 Dec 2026): the Railing style tab is one simple panel for every design: stair targets,
+// three featured systems (Westbury Tuscany, RDI Avalon, AOS wood), the system's styles, AOS stock colors (all colors on
+// request), and Westbury two-tone on request. The earlier concept product/finish controls are owner-approved removals.
+const RAIL_NEW = ['stair:a', 'stair:b'].map(v => `button data-action=rail-target data-edge=${v}`).concat(
+  ['westbury-tuscany', 'rdi-avalon', 'aos-wood-railing'].map(v => `button data-rail-featured=${v}`),
+  ['westbury-tuscany--c10', 'westbury-tuscany--c101'].map(v => `button data-rail-model=${v}`),
+  ['white-fine-texture', 'bronze-fine-texture', 'black-fine-texture'].map(v => `button data-rail-finish=westbury--${v}`),
+  ['button data-action=rail-all-colors', 'button data-action=rail-two-tone']);
+const RAIL_OLD = ['button data-path=railStyle data-value=Westbury Tuscany', 'button data-path=railStyle data-value=No rail product selected',
+  ...['Textured Black', 'Bronze', 'White'].map(v => `button data-path=railColor data-value=${v}`)];
 const ADD = {
+  '7 Railings · finish, all edges': RAIL_NEW, '7 Railings · finish, custom edge': RAIL_NEW,
   '6 Decking Selection · Main decking': BRANDS,
   '1 Shape & Size': [CUT], '1 Shape & Size · edge selected': [CUT], '1 Shape & Size · corner selected': [CUT], '1 Shape & Size · opened from Review': [CUT],
   '3 Framing & Ledger': [FIX], '4 Stairs · second stair': [FIX], '9 Review & Present': [BETA], '9 Review & Present · Internal · Materials': [FIX, BETA], '9 Review & Present · Internal · Framing': [FIX, BETA],
 };
 const CONCEPT_COLORS = ['Brown Oak', 'Rustic Elm', 'Sandy Birch', 'Silver Maple', 'Stone Ash'];
 const REMOVE = {
+  '7 Railings · finish, all edges': RAIL_OLD, '7 Railings · finish, custom edge': RAIL_OLD,
   '6 Decking Selection · Main decking': [...['TimberTech Terrain', 'TimberTech Advanced PVC'].map(v => `button data-path=collection data-value=${v}`), ...CONCEPT_COLORS.map(v => `button data-path=decking data-value=${v}`)],
   '6 Decking Selection · Border / stair accent': CONCEPT_COLORS.map(v => `button data-path=border data-value=${v}`),
 };

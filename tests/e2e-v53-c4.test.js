@@ -258,7 +258,7 @@ test('C4 previewing and downloading change nothing: project data, schema 6, undo
   await openDesign(page, CENSUS_DESIGN); await step(page, 7);
   // One real edit first (railing color), so undo has something to undo.
   await page.locator('#stepContent [data-action="adjust"][data-adjust="5"]').click(); await page.locator('#stepContent [data-path="railTab"][data-value="finish"]').click();
-  await page.locator('#stepContent [data-path="railColor"][data-value="Bronze"]').click(); await page.waitForTimeout(250); await page.locator('#stepContent [data-action="return-review"]').click(); await page.waitForTimeout(300);
+  await page.locator('#stepContent [data-rail-finish="westbury--bronze-fine-texture"]').click(); await page.waitForTimeout(250); if (await page.locator('#dividerConfirm').isVisible()) { await page.locator('#dividerConfirmAccept').click(); await page.waitForTimeout(250); } await page.locator('#stepContent [data-action="return-review"]').click(); await page.waitForTimeout(300);
   const d0 = await designFile(page), s0 = await editorState(page), ls0 = await page.evaluate(() => JSON.stringify(Object.keys(localStorage).sort().map(k => [k, k.startsWith('aosDeckStudio.projects') ? null : localStorage.getItem(k)])));
   for (let k = 0; k < 2; k++) { await openPreview(page); await getPdf(page); await page.locator('#pdfZoomBtn').click(); await page.locator('#pdfCloseBtn').click(); await page.waitForTimeout(150); }
   // Live beta (9aa2933): footer Finish opens the beta form; opening and cancelling it must change nothing either.
@@ -270,8 +270,8 @@ test('C4 previewing and downloading change nothing: project data, schema 6, undo
   assert.deepEqual(await editorState(page), s0, 'editor state unchanged');
   assert.equal(await page.evaluate(() => JSON.stringify(Object.keys(localStorage).sort().map(k => [k, k.startsWith('aosDeckStudio.projects') ? null : localStorage.getItem(k)]))), ls0, 'no new stored settings');
   // Undo still undoes the railing edit (nothing was added to the history); redo re-applies it.
-  await page.locator('#undoBtn').click(); await page.waitForTimeout(250); assert.equal((await designFile(page)).design.railColor, 'Textured Black');
-  await page.locator('#redoBtn').click(); await page.waitForTimeout(250); assert.equal((await designFile(page)).design.railColor, 'Bronze');
+  await page.locator('#undoBtn').click(); await page.waitForTimeout(250); assert.equal((await designFile(page)).design.catalogRailing, undefined, 'undo returns to the saved legacy railing');
+  await page.locator('#redoBtn').click(); await page.waitForTimeout(250); assert.equal((await designFile(page)).design.catalogRailing.finishId, 'westbury--bronze-fine-texture');
   assert.equal(await page.locator('#redoBtn').isDisabled(), true, 'nothing else in the history');
   assert.deepEqual(errors, []); await ctx.close();
 });

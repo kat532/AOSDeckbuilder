@@ -323,6 +323,14 @@ body.pdf-open{overflow:hidden}
 .cat-status{font-size:11.5px;color:#475569;line-height:1.4;margin:0 0 6px}.cat-status b{color:#152b3c}
 .cat-label{margin:8px 0 5px;font-size:11px;font-weight:800;color:#344255}
 .cat-grid{display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+/* Railing system improvements: featured railing systems and simple options */
+.rail-cards{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.rail-card{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:64px;padding:8px 9px;border:1px solid #d9dde3;border-radius:10px;background:#fff;text-align:left;font-size:12px;color:#18202b;cursor:pointer}
+.rail-card small{font-size:10.5px;color:#5d6673;line-height:1.25}.rail-card em{font-style:normal;font-size:9.5px;font-weight:800;color:#a9303d;text-transform:uppercase;letter-spacing:.04em}
+.rail-card.selected{border-color:#ba3444;box-shadow:0 0 0 1px #ba3444 inset;background:#fff4f5}
+.rail-opts{display:flex;flex-wrap:wrap;gap:6px}.rail-opts button{min-height:44px;flex:1 1 auto}.rail-opts button small{display:block;font-size:10px;color:#5d6673}
+.rail-quick .cat-label{margin-top:10px}.rail-fidelity{margin-top:8px}
+@media (max-width:420px){.rail-cards{grid-template-columns:1fr}.rail-card{min-height:48px}}
 .cat-option{min-height:44px;border:1px solid #bdcbd7;border-radius:8px;background:white;color:#273a4b;padding:7px 5px;font-size:11px;font-weight:750;line-height:1.25;text-align:center;overflow-wrap:anywhere}
 .cat-option.selected,.cat-chip.selected{border-color:#ba3444;box-shadow:0 0 0 1px #ba3444 inset;background:#fff4f5}
 .cat-option:disabled,.cat-chip:disabled{opacity:.6;color:#657789;background:#f2f3f5;cursor:not-allowed}
@@ -494,6 +502,59 @@ function create(cat){
   const s=ref&&ref.stair,own=s&&r.stairs&&r.stairs[s.id];const edge=s?s.edge:ref&&ref.edge;
   return own||(Number.isInteger(edge)&&r.edges&&r.edges[edge])||r;}
  function rail(q,ref){const p=railPick(q,ref);const f=p&&finishes.get(p.finishId);return f?f.look.hex:null;}
+ // ---- Railing system improvements (V5.3 R, 5 Dec 2026): product railing GEOMETRY profiles -----------------------------
+ // The engine keeps one railing LAYOUT (post positions, rail lines, openings, stair runs) for every product; a profile
+ // only describes what is drawn on that layout for the selected system/model: post size, rail profiles, infill type and
+ // spacing, caps, wood T-top/standard caps, stair handrails, and separate post/infill finishes. Dimensions in inches.
+ // fidelity: 'manufacturer' = dimensions from the product library (manufacturer documents); 'aos' = owner-approved AOS
+ // wood specification; 'approximate' = representative profile, not the exact manufacturer part (listed for the owner).
+ // No profile (null) -> the engine draws its original generic railing unchanged.
+ const ALU={archetype:'picket',postW:2.5,capStyle:'flat',topW:1.75,topH:1.375,botW:1.75,botH:1.25,inShape:'square',inW:.75};
+ const PROFILE={
+  'westbury-tuscany':{...ALU,fidelity:'manufacturer',dims:'Tuscany top rail 1-3/4 x 1-3/8 in., bottom rail 1-3/4 x 1-1/4 in., 3/4 in. balusters (Westbury). Post size: 2-1/2 in. shown; 2 in. where approved (owner W07).',
+   models:{'westbury-tuscany--c101':{inShape:'round'}},separatePostFinish:true,separateInfillFinish:'verify'},
+  'westbury-riviera':{...ALU,fidelity:'approximate',midRail:{w:1.75,h:1.25,drop:5},dims:'Three-rail Riviera: rail sizes from Westbury; mid-rail position and the R/I/II/III/IV pattern differences are approximate (manufacturer images needed).',
+   models:Object.fromEntries(['c301','c301r','c311','c321','c331','c341'].map(m=>['westbury-riviera--'+m,{inShape:'round'}])),separatePostFinish:true,separateInfillFinish:'verify'},
+  'westbury-montego':{...ALU,fidelity:'approximate',dims:'Montego curved architectural balusters drawn as straight balusters (held from sales, owner W04).'},
+  'westbury-verticable':{...ALU,archetype:'cable-v',fidelity:'approximate',cableOC:3.875,dims:'VertiCable: vertical 1/8 in. cables with 5/8 in. round balusters, drawn as evenly spaced vertical cables.'},
+  'westbury-bella-cavo':{...ALU,archetype:'cable-h',fidelity:'approximate',cableOC:3,dims:'Bella Cavo: horizontal 1/8 in. cables at 3 in. on center (Westbury); post and rail profiles approximate.'},
+  'westbury-veranda':{...ALU,archetype:'glass',fidelity:'approximate',dims:'Veranda: 1/4 in. tempered glass panel between rails (Westbury); clips and rail profiles approximate.'},
+  'westbury-sorrento':{...ALU,archetype:'mesh',fidelity:'approximate',dims:'Sorrento: welded stainless mesh panel drawn as a see-through panel; mesh pattern not drawn. No matching stair section (owner W11).'},
+  'rdi-avalon':{...ALU,topW:2.25,topH:1.75,botW:1.5,botH:1.25,fidelity:'approximate',dims:'Avalon: 2-1/2 in. posts and 3/4 in. square balusters (RDI). Top rail (Pellinore or Tristan) and bottom rail profiles are approximate until AOS confirms the top rail.',
+   models:{'rdi-avalon--cable-rail':{archetype:'cable-h',cableOC:3},'rdi-avalon--horizontal-rod-matte-bla':{archetype:'rod-h',rodW:.5,cableOC:3.5},'rdi-avalon--square-balusters-2-to-3':{midRail:{w:1.5,h:1.25,drop:4.5}}}},
+  'rdi-excalibur':{...ALU,postW:3,topW:1.5,topH:1.25,botW:1.5,botH:1.25,fidelity:'approximate',dims:'MetalWorks Excalibur steel: welded panel profiles approximate.',models:{'rdi-excalibur--latitudes-horizontal-wel':{archetype:'rod-h',rodW:.5,cableOC:4}}},
+  'rdi-elevation':{...ALU,archetype:'cable-h',postW:2,postD:4,topW:2.5,topH:1.5,cableOC:3,fidelity:'approximate',dims:'Elevation cable rail: 2 x 4 in. posts (RDI); flat top rail and cable spacing approximate.'},
+  'rdi-fusion':{archetype:'picket',postW:3,capStyle:'flat',topW:3.5,topH:2.25,botW:2.5,botH:1.75,inShape:'square',inW:1.25,fidelity:'approximate',dims:'Fusion composite: 3 x 3 in. post kits (RDI); rail and baluster profiles approximate.'},
+  'rdi-transform':{archetype:'picket',postW:4,capStyle:'flat',topW:3.5,topH:2.5,botW:2.5,botH:1.75,inShape:'square',inW:1.25,fidelity:'approximate',dims:'Transform composite: post sleeve, top rail (Presence/Emerge/Aspire) and baluster profiles approximate.',
+   models:{'rdi-transform--black-round-aluminum-bal':{inShape:'round',inW:.75,infillHex:'#1d1d1f'},'rdi-transform--cable-rail':{archetype:'cable-h',cableOC:3}}},
+  'rdi-overlook':{archetype:'picket',postW:4,capStyle:'flat',topW:3.5,topH:2.5,botW:2.5,botH:1.75,inShape:'square',inW:1.25,tTop:{w:5.5,h:1},fidelity:'approximate',dims:'Overlook T-top: 4 x 4 in. post sleeves (RDI); T-top board and rail profiles approximate.',
+   models:{'rdi-overlook--black-round-aluminum-bal':{inShape:'round',inW:.75,infillHex:'#1d1d1f'}}},
+  'rdi-bella-premier':{archetype:'picket',postW:4,capStyle:'flat',topW:3.5,topH:2.5,botW:2.5,botH:1.75,inShape:'square',inW:1.25,fidelity:'approximate',dims:'Bella Premier composite: profiles approximate.',
+   models:{'rdi-bella-premier--black-round-aluminum-bal':{inShape:'round',inW:.75,infillHex:'#1d1d1f'}}},
+  'rdi-endurance':{archetype:'picket',postW:4,capStyle:'flat',topW:3.5,topH:3.5,botW:3.5,botH:2.5,inShape:'square',inW:1.5,fidelity:'approximate',dims:'Endurance vinyl: post sleeve, rail and baluster profiles approximate.',
+   models:{'rdi-endurance--black-round-aluminum-bal':{inShape:'round',inW:.75,infillHex:'#1d1d1f'},'rdi-endurance--turned-balusters':{inShape:'square',fidelity:'approximate'},'rdi-endurance--glass-slats-level-only':{archetype:'glass'}}},
+  'rdi-finyl-line':{archetype:'picket',postW:4,capStyle:'flat',topW:3.5,topH:3.5,botW:3.5,botH:2.5,inShape:'square',inW:1.5,fidelity:'approximate',dims:'Finyl Line vinyl: profiles approximate; Chippendale, Freeport and screen panels are not drawn (shown as balusters).',
+   models:{'rdi-finyl-line--black-round-aluminum-bal':{inShape:'round',inW:.75,infillHex:'#1d1d1f'}}},
+  // AOS wood railing (owner D4): 4x4 posts; T-top = flat 2x6 cap over a vertical 2x4 upper rail; standard = flat 2x4 cap over
+  // a vertical 2x4 upper rail; vertical 2x4 lower rail 3 in. above the decking; 2x2 wood balusters face-mounted outside the
+  // rails (default) or between them, or round black aluminum balusters between the rails; continuous cap over the posts
+  // (default) or exposed post tops with flat (default) or pyramid wood caps; stairs: sloped cap of the same style and a
+  // separate 1-1/2 in. round satin-black handrail on stand-off brackets on the inside post faces, 36 in. above the nosings.
+  'aos-wood-railing':{archetype:'wood',postW:3.5,fidelity:'aos',dims:'AOS wood railing per owner D4: 4x4 posts, 2x6 (T-top) or 2x4 (standard) flat cap over a vertical 2x4 upper rail, vertical 2x4 lower rail 3 in. above the decking, 2x2 wood or round black aluminum balusters at 3-3/4 in. clear, 36 in. to the top of the cap. Aluminum baluster diameter (3/4 in. shown) and handrail bracket product to be identified.',
+   topW:1.5,topH:3.5,botW:1.5,botH:3.5,botGap:3,inShape:'square',inW:1.5,
+   models:{'aos-wood-railing--ttop-wood':{cap:{w:5.5,h:1.5}},'aos-wood-railing--std-wood':{cap:{w:3.5,h:1.5}},
+    'aos-wood-railing--ttop-alum':{cap:{w:5.5,h:1.5},inShape:'round',inW:.75,mountIn:'between',infillHex:'#1d1d1f'},'aos-wood-railing--std-alum':{cap:{w:3.5,h:1.5},inShape:'round',inW:.75,mountIn:'between',infillHex:'#1d1d1f'}},
+   handrail:{dia:1.5,hex:'#26272a',heightIn:36,standoffIn:1.5}},
+ };
+ function railProfile(q,ref){const p=railPick(q,ref);if(!p||!p.systemId)return null;const base=PROFILE[p.systemId];if(!base)return null;
+  const s=systems.get(p.systemId),m=base.models&&base.models[p.modelId]||{},f=finishes.get(p.finishId),hex=f?f.look.hex:null;if(!hex)return null;
+  const out={...base,...m,systemId:p.systemId,modelId:p.modelId||null,finishId:p.finishId,models:undefined};
+  out.render=(s&&(s.models.find(x=>x.id===p.modelId)||{}).render)||(s&&s.render)||'approximate';
+  if(out.render==='placeholder'&&out.fidelity==='manufacturer')out.fidelity='approximate';
+  const pf=p.postFinishId&&base.separatePostFinish&&finishes.get(p.postFinishId),inf=p.infillFinishId&&base.separateInfillFinish&&finishes.get(p.infillFinishId);
+  out.colors={rail:hex,post:pf?pf.look.hex:hex,infill:out.infillHex||(inf?inf.look.hex:hex),cap:hex,handrail:base.handrail?base.handrail.hex:hex};
+  if(out.archetype==='wood'){out.mount=out.mountIn||(p.balusterMount==='between'?'between':'face');out.postTop=['flat','pyramid'].includes(p.postTop)?p.postTop:'continuous';out.capStyle=out.postTop==='continuous'?'none':out.postTop;}
+  return out;}
  // Subtle deterministic board-to-board variation for decking (3D only). Owner visual corrections C2 (4 Dec 2026): the
  // renderer passes one value h in [0,1) per PHYSICAL board (all clipped pieces of a board share it), so a board is one
  // tone end to end; each color has four variants toward its catalog hi/lo tones, amplitude from the dataset's
@@ -517,7 +578,7 @@ function create(cat){
  // width and thickness) for the engine's fascia geometry; null (engine default: nominal 1x12 lumber) when no product is
  // selected or the collection lists no fascia. Geometry of the deck itself never depends on this.
  function fascia(q){const p=deckPick(q);if(!p)return null;const l=deckLine.get(p.lineId);return l&&l.fasciaProfile?{...l.fasciaProfile,lineId:l.id}:null;}
- return {deck,rail,shade,style,fascia,deckPick,deckUnchosen,NEUTRAL,railPick,deckColor:id=>deckColor.get(id)||null,line:id=>deckLine.get(id)||null,brandOfLine:id=>deckBrand.get(id)||null,
+ return {deck,rail,railProfile,PROFILE,shade,style,fascia,deckPick,deckUnchosen,NEUTRAL,railPick,deckColor:id=>deckColor.get(id)||null,line:id=>deckLine.get(id)||null,brandOfLine:id=>deckBrand.get(id)||null,
   finish:id=>finishes.get(id)||null,system:id=>systems.get(id)||null,railBrand:id=>railBrand.get(id)||null};
 }
 global.AOSAppearance={create};
@@ -1935,6 +1996,12 @@ function sanitize(s){const b=baseIntent(),x=s||{};const q={...b,...x,stairs:{...
    if(Object.keys(o).length)ro[i]=o;
  }
  q.railOverrides=ro;
+ // Railing system improvements (5 Dec 2026): a catalog railing customization belongs to a railed edge or an existing
+ // staircase; one left on an edge without a railing (or a removed stair) is dropped, as legacy overrides are.
+ if(q.catalogRailing&&typeof q.catalogRailing==='object'&&!Array.isArray(q.catalogRailing)){const cr=q.catalogRailing,ids=new Set((q.staircases||[]).map(s=>String(s.id)));
+   const ed=cr.edges&&typeof cr.edges==='object'?Object.fromEntries(Object.entries(cr.edges).filter(([k])=>q.railEdges.includes(Number(k)))):cr.edges;
+   const st=cr.stairs&&typeof cr.stairs==='object'?Object.fromEntries(Object.entries(cr.stairs).filter(([k])=>ids.has(k))):cr.stairs;
+   if(JSON.stringify(ed)!==JSON.stringify(cr.edges)||JSON.stringify(st)!==JSON.stringify(cr.stairs))q.catalogRailing={...cr,...(ed!==undefined?{edges:ed}:{}),...(st!==undefined?{stairs:st}:{})};}
  q.supportMode=['ledger','freestanding'].includes(q.supportMode)?q.supportMode:'ledger';
  q.beamStyle=['dropped','flush'].includes(q.beamStyle)?q.beamStyle:'dropped';
  // Keep the original house-wall direction for decking/joist orientation even
@@ -3032,7 +3099,77 @@ function make(raw){if(!raw)return {intent:null,parts:[],counts:{},alerts:[],stat
    flights:[{v0:0,run:upper.run,top:H,risers:L.upperRisers,pitchRise:upper.stairPitchRise},
      turn?{v0:0,run:lower.run,top:E,risers:L.lowerRisers,pitchRise:lower.stairPitchRise,base:lowerFrame.base,tt:lowerFrame.tt,nn:lowerFrame.nn}:{v0:v1,run:lower.run,top:E,risers:L.lowerRisers,pitchRise:lower.stairPitchRise}]});
  }
- const deckGuardPostCenters=[];
+ // ---- Railing system improvements (V5.3 R, 5 Dec 2026) ------------------------------------------------------------------
+ // The railing LAYOUT above (post positions, rail lines, bays, openings, stair and landing runs) is the same for every
+ // product. When a catalog railing product is selected (presentation hook DeckAppearance.railProfile), each rail run is
+ // then drawn as that product: post size and caps, top/bottom (and mid) rail profiles, T-top boards, AOS wood caps and
+ // 2x4 rails, the product's infill (square or round balusters, 2x2 wood balusters face-mounted or between the rails, cables,
+ // rods, glass or mesh panels) re-spaced between the posts actually there, separate post/infill finishes where the product
+ // supports them, and the AOS wood stair handrail. With no product (and in every saved design without one) nothing here
+ // runs, so the original railing is unchanged. Post positions, rail lines, openings and stair geometry never move.
+ function dressRailing(){
+  if(!RAIL_TAG.size||!(APP&&APP.railProfile))return;
+  const I=x=>x/12,del=new Set(),postTop=new Map(),runs=[];
+  for(const [T,tag] of RAIL_TAG){if(!T)continue;const P=APP.railProfile(q,tag.ref);if(P)runs.push({T,tag,P});}
+  if(!runs.length)return;
+  const posts=parts.filter(p=>p.kind==='railing-post'||p.kind==='stair-rail-post'),caps=parts.filter(p=>p.kind==='post-cap');
+  for(const {T,tag,P} of runs){
+   const d=[Math.cos(T.yaw||0),-Math.sin(T.yaw||0)],nrm=[-d[1],d[0]],tz=Math.tan(T.rz||0),cosS=Math.cos(T.rz||0),hL=T.w*cosS/2;
+   const sOf=p=>(p.x-T.x)*d[0]+(p.z-T.z)*d[1],off=p=>Math.abs((p.x-T.x)*nrm[0]+(p.z-T.z)*nrm[1]),on=(p,ext=.06)=>off(p)<.06&&Math.abs(sOf(p))<=hL+ext;
+   const y0=T.y,base=sv=>y0-(tag.level?3.02:2.78)+sv*tz,wood=P.archetype==='wood',out=tag.out,at=(sv,o=0)=>[T.x+d[0]*sv+out[0]*o,T.z+d[1]*sv+out[1]*o];
+   const guardTop=wood?3.0:tag.level?3.0:2.85,top=sv=>base(sv)+guardTop,C=P.colors,metal=wood?'wood':'metal',kindOf=k=>tag.level&&!String(T.kind).startsWith('stair')?k:'stair-'+k;
+   const cn=T.connect,mk=(kind,sv,y,len,h,dd,color,extra={})=>add(kind,'rail',at(sv,extra.o||0)[0],y,at(sv,extra.o||0)[1],len,h,dd,color,{yaw:T.yaw,rz:extra.flat?0:T.rz,mat:extra.mat||metal,connect:cn,label:extra.label||kind});
+   const runPosts=posts.filter(p=>on(p)).sort((a,b)=>sOf(a)-sOf(b)),B=parts.find(p=>/^(stair-)?bottom-rail$/.test(p.kind)&&off(p)<.06&&Math.abs(sOf(p))<.06);
+   for(const b of parts)if(/^(stair-)?baluster$/.test(b.kind)&&on(b,0))del.add(b);
+   // rails
+   let capH=0,upperTop=top(0);
+   if(wood){const cap=P.cap||{w:5.5,h:1.5};capH=I(cap.h);const ext=I(P.postW)/2/cosS;
+    mk(kindOf('rail-cap'),0,top(0)-capH/(2*cosS),T.w+2*ext,capH,I(cap.w),C.cap,{mat:'wood',label:`${cap.w>4?'2x6 T-top':'2x4'} flat wood cap`});upperTop=top(0)-capH/cosS;}
+   else if(P.tTop){const h=I(P.tTop.h);mk(kindOf('rail-cap'),0,top(0)-h/(2*cosS),T.w,h,I(P.tTop.w),C.rail,{label:'T-top board'});upperTop=top(0)-h/cosS;}
+   Object.assign(T,{h:I(P.topH),d:I(P.topW),y:upperTop-I(P.topH)/(2*cosS),color:wood?C.cap:C.rail,mat:metal,label:wood?'vertical 2x4 upper rail':T.label});
+   const gap=tag.level?I(P.botGap??3):STAIR_RAIL_BOTTOM_GAP;
+   if(B)Object.assign(B,{h:I(P.botH),d:I(P.botW),y:base(0)+gap+I(P.botH)/(2*cosS),color:wood?C.cap:C.rail,mat:metal,label:wood?'vertical 2x4 lower rail':B.label});
+   const upperBot=T.y-T.h/(2*cosS),lowerTop=B?B.y+B.h/(2*cosS):base(0)+gap;
+   if(P.midRail){const h=I(P.midRail.h);mk(kindOf('mid-rail'),0,upperBot-I(P.midRail.drop)-h/(2*cosS),T.w,h,I(P.midRail.w),C.rail,{label:'mid rail'});}
+   // posts and caps (position never changes)
+   for(const p of runPosts){Object.assign(p,{w:I(P.postW),d:I(P.postD||P.postW),yaw:P.postD?T.yaw:p.yaw,color:wood?C.cap:C.post,mat:metal});
+    const sv=sOf(p),want=wood&&P.postTop==='continuous'?top(sv)-capH/cosS:wood?top(sv)+I(3):null;
+    if(want!==null){const prev=postTop.get(p);postTop.set(p,prev===undefined?want:Math.max(prev,want));}}
+   // infill, re-spaced between the posts actually on this run (bays)
+   const stops=runPosts.map(sOf);if(!stops.length||stops[0]>-hL+.3)stops.unshift(-hL);if(stops[stops.length-1]<hL-.3)stops.push(hL);
+   const pw=I(P.postW),inW=I(P.inW||.75),face=wood&&P.mount==='face';
+   for(let i=0;i+1<stops.length;i++){const s0=stops[i],s1=stops[i+1],clear0=s0+pw/2,clear1=s1-pw/2,S=clear1-clear0;if(S<=.05)continue;
+    const yLo=sv=>face?base(sv)+gap:B?base(sv)+gap+B.h/(2*cosS)*(wood?2:1):base(sv)+gap,yHi=sv=>face?top(sv)-capH/cosS:wood?upperBot+sv*tz:T.y+sv*tz;
+    if(P.archetype==='picket'||wood){
+     const n=S<=RAIL_MAX_CLEAR+1e-9?0:Math.ceil((S-RAIL_MAX_CLEAR)/(RAIL_MAX_CLEAR+inW)-1e-9),g=(S-n*inW)/(n+1);
+     for(let k=0;k<n;k++){const sv=clear0+g*(k+1)+inW*k+inW/2,y0=yLo(sv),y1=yHi(sv),o=face?I(1.5)/2+inW/2:0;
+      const b=add(kindOf('baluster'),'rail',at(sv,o)[0],(y0+y1)/2,at(sv,o)[1],inW,y1-y0,inW,C.infill,{yaw:T.yaw,mat:wood&&P.inShape==='square'?'wood':'metal',connect:cn,label:wood?(P.inShape==='round'?'round black aluminum baluster':`2x2 wood baluster, ${face?'face-mounted outside the rails':'between the rails'}`):`${P.inShape==='round'?'round':'square'} ${P.inW} in. baluster`});
+      if(b&&P.inShape==='round')b.shape='round';}}
+    else if(P.archetype==='cable-h'||P.archetype==='rod-h'){const oc=I(P.cableOC||3),dia=I(P.archetype==='rod-h'?(P.rodW||.5):.2),mid=(s0+s1)/2,lo=lowerTop-base(0),hi=upperBot-base(0),n=Math.max(1,Math.floor((hi-lo)/oc));
+     for(let k=1;k<=n;k++){const yy=base(mid)+lo+(hi-lo)*k/(n+1),c=add(kindOf(P.archetype==='rod-h'?'rail-rod':'rail-cable'),'rail',at(mid)[0],yy,at(mid)[1],S/cosS,dia,dia,P.archetype==='rod-h'?C.infill:'#b9bcbf',{yaw:T.yaw,rz:T.rz,mat:'metal',connect:cn,label:P.archetype==='rod-h'?'horizontal rod':'horizontal cable'});if(c){c.shape='round';c.roundAxis='x';}}}
+    else if(P.archetype==='cable-v'){const oc=I(P.cableOC||3.875),n=Math.max(1,Math.floor(S/oc));
+     for(let k=1;k<=n;k++){const sv=clear0+S*k/(n+1),y0=lowerTop+sv*tz,y1=upperBot+sv*tz,c=add(kindOf('rail-cable'),'rail',at(sv)[0],(y0+y1)/2,at(sv)[1],I(.2),y1-y0,I(.2),'#b9bcbf',{yaw:T.yaw,mat:'metal',connect:cn,label:'vertical cable'});if(c)c.shape='round';}}
+    else if(P.archetype==='glass'||P.archetype==='mesh'){const h=(upperBot-lowerTop)-I(.5),L=S-I(.5),nSl=tag.level?1:Math.max(1,Math.ceil(L/.5)),w=L/nSl;
+     // one panel per bay on level runs; on a stair, vertical-edged slices so the panel follows the slope (a parallelogram)
+     for(let k=0;k<nSl;k++){const sv=clear0+I(.25)+w*(k+.5);
+      add(kindOf(P.archetype==='glass'?'glass-panel':'mesh-panel'),'rail',at(sv)[0],(upperBot+lowerTop)/2+sv*tz,at(sv)[1],w+(nSl>1?.002:0),h,I(P.archetype==='glass'?.25:.2),P.archetype==='glass'?'#cfe3e8':C.infill,{yaw:T.yaw,mat:'glass',connect:cn,label:P.archetype==='glass'?'1/4 in. tempered glass panel':'welded mesh panel (pattern not drawn)'});}}
+   }
+   // AOS wood stair handrail: 1-1/2 in. round satin black, 36 in. above the nosings, on stand-off brackets on the inside post faces.
+   if(wood&&!tag.level&&P.handrail&&runPosts.length>=2){const hr=P.handrail,inset=-(pw/2+I(hr.standoffIn)+I(hr.dia)/2),sA=sOf(runPosts[0]),sB=sOf(runPosts[runPosts.length-1]),mid=(sA+sB)/2,dia=I(hr.dia);
+    const h=add('stair-handrail','rail',at(mid,inset)[0],base(mid)+I(hr.heightIn)-dia/2,at(mid,inset)[1],(sB-sA)/cosS,dia,dia,C.handrail,{yaw:T.yaw,rz:T.rz,mat:'metal',connect:cn,label:'1-1/2 in. round graspable handrail (satin black), separate from the guard'});if(h){h.shape='round';h.roundAxis='x';}
+    for(const p of runPosts){const sv=sOf(p),len=I(hr.standoffIn)+dia/2;add('handrail-bracket','rail',at(sv,-(pw/2+len/2))[0],base(sv)+I(hr.heightIn)-dia,at(sv,-(pw/2+len/2))[1],I(.75),I(.75),len,C.handrail,{yaw:T.yaw,mat:'metal',connect:cn,label:'handrail stand-off bracket'});}}
+   // exposed-post caps / cap style
+   for(const p of runPosts){const cp=caps.find(c=>Math.hypot(c.x-p.x,c.z-p.z)<.02);
+    if(P.capStyle==='none'){if(cp)del.add(cp);continue;}
+    const w=wood?I(5.5):I(P.postW)+.09,cc=cp||add('post-cap','rail',p.x,0,p.z,w,.1,w,C.post,{mat:metal,connect:cn});if(!cc)continue;
+    Object.assign(cc,{w,d:wood?w:I(P.postD||P.postW)+.09,yaw:P.postD?T.yaw:0,h:wood?I(P.capStyle==='pyramid'?2:1):.11,color:wood?C.cap:C.post,mat:metal,label:wood?`${P.capStyle} wood post cap`:'post cap'});
+    if(P.capStyle==='pyramid')cc.shape='pyramid';cc._capOf=p;}
+  }
+  for(const [p,t] of postTop){const bot=p.y-p.h/2;p.h=Math.max(.3,t-bot);p.y=(t+bot)/2;}
+  for(const c of parts)if(c._capOf){const p=c._capOf;c.y=p.y+p.h/2+c.h/2;delete c._capOf;}
+  for(let i=parts.length-1;i>=0;i--)if(del.has(parts[i]))parts.splice(i,1);
+ }
+ const deckGuardPostCenters=[],RAIL_TAG=new Map();
  // R1 rail inset (owner, 11 Nov 2026): the outside face of every railing post is 1½ in. inside the finished
  // outside edge (the deck outline the plan dimensions measure to), so post centres sit 1½ in. + half a post
  // (2.52 in. post) = 0.23 ft in. Rails and balusters run on the same line. Corners: where two inset lines meet.
@@ -3049,7 +3186,7 @@ function make(raw){if(!raw)return {intent:null,parts:[],counts:{},alerts:[],stat
      for(let k=0;k<2;k++){if(bay>0&&k===0)continue;let p=point(k?b:a);// V5.1: two railed edges meeting at a corner share ONE post (the first edge placed owns it).
        // Previously each edge added its own post ~0.1 ft apart, doubling corner posts and caps.
        if(deckGuardPostCenters.some(x=>Math.hypot(x[0]-p[0],x[1]-p[1])<.30))continue;deckGuardPostCenters.push(p);add('railing-post','rail',p[0],H+1.52,p[1],.21,3.05,.21,col,{mat:'metal',connect:connection});add('post-cap','rail',p[0],H+3.10,p[1],.30,.11,.30,col,{mat:'metal',connect:connection});}
-     let p=point((a+b)/2),L=b-a;add('top-rail','rail',p[0],H+3.02,p[1],L,.14,.15,col,{yaw,mat:'metal',connect:connection});add('bottom-rail','rail',p[0],H+RAIL_BOTTOM_GAP+BOTTOM_RAIL_H/2,p[1],L,BOTTOM_RAIL_H,.1,col,{yaw,mat:'metal',connect:connection});
+     let p=point((a+b)/2),L=b-a;RAIL_TAG.set(add('top-rail','rail',p[0],H+3.02,p[1],L,.14,.15,col,{yaw,mat:'metal',connect:connection}),{ref:{edge:e.i},out:e.n,level:true});add('bottom-rail','rail',p[0],H+RAIL_BOTTOM_GAP+BOTTOM_RAIL_H/2,p[1],L,BOTTOM_RAIL_H,.1,col,{yaw,mat:'metal',connect:connection});
      // Gate C: balusters spaced for at most 3¾ in. clear between posts, from the bottom rail up to the top rail.
      const b0=H+RAIL_BOTTOM_GAP+BOTTOM_RAIL_H+.025,b1=H+2.97;for(const s of infill(a,b)){let sp=point(s);add('baluster','rail',sp[0],(b0+b1)/2,sp[1],BALUSTER_W,b1-b0,BALUSTER_W,col,{mat:'metal',connect:connection});}
    }
@@ -3085,7 +3222,8 @@ function make(raw){if(!raw)return {intent:null,parts:[],counts:{},alerts:[],stat
    const t=[(b[0]-a[0])/len,(b[1]-a[1])/len],yaw=-Math.atan2(t[1],t[0]),nr=Math.max(1,Math.ceil(len/5.5)),P=x=>[a[0]+t[0]*x,a[1]+t[1]*x];
    for(let bay=0;bay<nr;bay++){const s0=len*bay/nr,s1=len*(bay+1)/nr;
      for(const x of bay?[s1]:[s0,s1])placePost(P(x),E,3.05,'landing-guard');
-     const m=P((s0+s1)/2),Lb=s1-s0;add('stair-top-rail','rail',m[0],E+3.02,m[1],Lb,.14,.12,stairCol,{yaw,mat:'metal',connect:'landing-guard'});
+     const m=P((s0+s1)/2),Lb=s1-s0,lc=toW(0,(v0+v1)/2);let on=[-t[1],t[0]];if((m[0]-lc[0])*on[0]+(m[1]-lc[1])*on[1]<0)on=[-on[0],-on[1]];
+     RAIL_TAG.set(add('stair-top-rail','rail',m[0],E+3.02,m[1],Lb,.14,.12,stairCol,{yaw,mat:'metal',connect:'landing-guard'}),{ref:{stair},out:on,level:true});
      add('stair-bottom-rail','rail',m[0],E+RAIL_BOTTOM_GAP+BOTTOM_RAIL_H/2,m[1],Lb,BOTTOM_RAIL_H,.10,stairCol,{yaw,mat:'metal',connect:'landing-guard'});
      const b0=E+RAIL_BOTTOM_GAP+BOTTOM_RAIL_H+.025,b1=E+2.97;for(const s of infill(s0,s1)){const sp=P(s);add('stair-baluster','rail',sp[0],(b0+b1)/2,sp[1],BALUSTER_W,b1-b0,BALUSTER_W,stairCol,{mat:'metal',connect:'landing-guard'});}
    }guardLF+=len;LG.guards.push({a:[ua,va],b:[ub,vb]});}
@@ -3125,7 +3263,7 @@ function make(raw){if(!raw)return {intent:null,parts:[],counts:{},alerts:[],stat
    for(const side of [-1,1]){const key=side<0?'left':'right';if(!stair.rails[key])continue;
      const o=side*Wr,T=transition(fi,side),xa=fi===0?(deckGuardPostCenters.some(z=>{const t=toWorld(o,-RAIL_LINE);return Math.hypot(z[0]-t[0],z[1]-t[1])<.05;})?-RAIL_LINE:0):T.x,xb=fi===0?T.x:run,len=xb-xa,pitch=slope*len;
      const yaw=-Math.atan2(fr.nn[1],fr.nn[0]),rz=-Math.atan2(pitch,len),mid=toWorld(o,(xa+xb)/2),my=nose((xa+xb)/2);
-     add('stair-top-rail','rail',mid[0],my+2.78,mid[1],Math.hypot(len,pitch),.14,.12,stairCol,{yaw,rz,mat:'metal',connect:'stair-guard'});
+     RAIL_TAG.set(add('stair-top-rail','rail',mid[0],my+2.78,mid[1],Math.hypot(len,pitch),.14,.12,stairCol,{yaw,rz,mat:'metal',connect:'stair-guard'}),{ref:{stair},out:[side*fr.tt[0],side*fr.tt[1]],level:false});
      const cosS=len/Math.hypot(len,pitch);add('stair-bottom-rail','rail',mid[0],my+STAIR_RAIL_BOTTOM_GAP+BOTTOM_RAIL_H/(2*cosS),mid[1],Math.hypot(len,pitch),BOTTOM_RAIL_H,.10,stairCol,{yaw,rz,mat:'metal',connect:'stair-guard'});
      const count=Math.max(2,Math.ceil(len/5.4)+1);
      for(let i=0;i<count;i++){const x=xa+len*i/(count-1),p=toWorld(o,x);
@@ -3158,7 +3296,7 @@ function make(raw){if(!raw)return {intent:null,parts:[],counts:{},alerts:[],stat
      const v0r=!fl||fl.v0===0?([...deckGuardPostCenters].some(x=>{const t=toWorld(u,-RAIL_LINE);return Math.hypot(x[0]-t[0],x[1]-t[1])<.05;})?-RAIL_LINE:0):0;
      const rl=run-v0r,rp=stairPitchRise*rl/run,slope=-Math.atan2(rp,rl),pt=toWorld(u,v0r+rl/2);
      const railMidElevation=noseElevationAt(v0r+rl/2);
-     add('stair-top-rail','rail',pt[0],railMidElevation+2.78,pt[1],Math.hypot(rl,rp),.14,.12,stairCol,{yaw,rz:slope,mat:'metal',connect:'stair-guard'});
+     RAIL_TAG.set(add('stair-top-rail','rail',pt[0],railMidElevation+2.78,pt[1],Math.hypot(rl,rp),.14,.12,stairCol,{yaw,rz:slope,mat:'metal',connect:'stair-guard'}),{ref:{stair},out:[side*tt[0],side*tt[1]],level:false});
      const cosS=rl/Math.hypot(rl,rp);add('stair-bottom-rail','rail',pt[0],railMidElevation+STAIR_RAIL_BOTTOM_GAP+BOTTOM_RAIL_H/(2*cosS),pt[1],Math.hypot(rl,rp),BOTTOM_RAIL_H,.10,stairCol,{yaw,rz:slope,mat:'metal',connect:'stair-guard'});
      const count=Math.max(2,Math.ceil(run/5.4)+1);
      for(let i=0;i<count;i++){
@@ -3197,6 +3335,7 @@ function make(raw){if(!raw)return {intent:null,parts:[],counts:{},alerts:[],stat
    if(H>2.5+1e-9)for(const k of ['left','right'])if(!stair.rails[k])alerts.push({level:'warning',code:'stair-guard-required',message:`Stair on edge ${stair.edge+1}: its ${k} side has no railing, but the stair starts ${fmtFt(H)} above grade. Open sides of stairs more than 30 in. above grade need a guard (Minnesota Residential Code R312.1.1, Minn. R. ch. 1309); turn the ${k} stair railing on or confirm the condition in AOS production review.`});}
  if(H>2.5+1e-9){const open=es.filter(e=>!q.houseEdges.includes(e.i)&&!q.railEdges.includes(e.i)&&e.len-q.staircases.filter(s=>s.edge===e.i).reduce((t,s)=>t+s.width,0)>.5).map(e=>e.i+1);
    if(open.length)alerts.push({level:'warning',code:'guard-required',message:`The deck is ${fmtFt(H)} above grade (over 30 in.), but edge${open.length>1?'s':''} ${open.join(', ')} ${open.length>1?'have':'has'} no railing. Open sides more than 30 in. above grade need a guard (Minnesota Residential Code R312.1.1, Minn. R. ch. 1309); add the railing or confirm the condition (for example a wall or bench) in AOS production review.`});}
+ dressRailing();
  if(parts.some(p=>p.kind==='railing-post'||p.kind==='stair-rail-post'))alerts.push({level:'review',code:'rail-post-mounting',message:'Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review.'});
  if(q.staircases.length)alerts.push({level:'review',message:'All modeled staircases require field verification of stringers, connections, railings and lower landings.'});
  if(q.supportMode==='ledger'&&!ledgerEdges.length)alerts.push({level:'review',message:'No ledger edges selected. Framing must use independent bearing; select a house edge on the ledger step to enable one.'});
@@ -3428,7 +3567,7 @@ function buildSeamGeometry(seams){const data=[];
 const SIDING_CODE={lap:5,'board-batten':6,shake:7,brick:8};
 // Product library: subtle board-to-board variation for selected catalog decking colors only (3D only).
 const partColor=p=>(global.DeckAppearance&&global.DeckAppearance.shade&&global.DeckAppearance.shade(p))||p.color;
-function matCode(p){if(p.kind==='opening-glass')return 9;if(p.mat==='siding')return SIDING_CODE[p.siding]??5;
+function matCode(p){if(p.kind==='opening-glass'||p.mat==='glass')return 9;if(p.mat==='siding')return SIDING_CODE[p.siding]??5;
  return p.mat==='wood'?0:p.mat==='metal'?1:p.mat==='ground'?2:p.mat==='concrete'?3:4;}
 const SHADOW_KINDS=/^(post-6x6|landing-post|railing-post|post-cap|top-rail|bottom-rail|baluster|stair-(tread|riser|stringer|skirt|rail-post|top-rail|bottom-rail|baluster)|landing-(board|frame|fascia))$/;
 function buildShadowGeometry(model,parts){const poly=model.geometry?.poly||[],H=model.intent?.height||0,out=[];
@@ -3545,6 +3684,16 @@ for(let p of parts){
  const cosx=Math.cos(p.rx||0),sinx=Math.sin(p.rx||0),cosy=Math.cos(p.yaw||0),siny=Math.sin(p.yaw||0),cosz=Math.cos(p.rz||0),sinz=Math.sin(p.rz||0);
  function rot(t){const xx=t[0]*cosz-t[1]*sinz,yy0=t[0]*sinz+t[1]*cosz;const yy=yy0*cosx-t[2]*sinx,zz=yy0*sinx+t[2]*cosx;return [xx*cosy+zz*siny,yy,-xx*siny+zz*cosy];}
  const transformed=v.map(t=>{let a=rot(t);return [a[0]+p.x,a[1]+p.y,a[2]+p.z];});
+ // Railing system improvements: round members (balusters, cables, rods, handrails) as 12-sided cylinders along their
+ // local axis, and pyramid post caps; same placement and rotation as the box they replace.
+ if(p.shape==='round'||p.shape==='pyramid'){const col=rgb(partColor(p)),mt=p.mat==='wood'&&!boxWood(p)?0:matCode(p),put=(t,n)=>{const a=rot(t),nn=rot(n);out.push(a[0]+p.x,a[1]+p.y,a[2]+p.z,...nn,...col,0,0,mt);};
+  if(p.shape==='pyramid'){const tip=[0,y,0],b0=[[-x,-y,-z],[x,-y,-z],[x,-y,z],[-x,-y,z]];
+   for(let i=0;i<4;i++){const a=b0[i],b=b0[(i+1)%4],e1=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],e2=[tip[0]-a[0],tip[1]-a[1],tip[2]-a[2]],n=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]],l=Math.hypot(...n)||1,nn=n.map(c=>-c/l);put(a,nn);put(tip,nn);put(b,nn);}
+   continue;}
+  const N=12,ax=p.roundAxis==='x',r=ax?Math.min(y,z):Math.min(x,z),L=ax?x:y,pt=(k,e)=>{const t=2*Math.PI*k/N,c=Math.cos(t)*r,s2=Math.sin(t)*r;return ax?[e*L,c,s2]:[c,e*L,s2];},nm=k=>{const t=2*Math.PI*k/N;return ax?[0,Math.cos(t),Math.sin(t)]:[Math.cos(t),0,Math.sin(t)];};
+  for(let k=0;k<N;k++){for(const [kk,e] of [[k,-1],[k,1],[k+1,1],[k,-1],[k+1,1],[k+1,-1]])put(pt(kk,e),nm(kk));
+   const cap=ax?[1,0,0]:[0,1,0];put(pt(k,1),cap);put(pt(k+1,1),cap);put(ax?[L,0,0]:[0,L,0],cap);}
+  continue;}
  const bw=boxWood(p),color=rgb(bw?partShade(p,bw.h):partColor(p)),mat=bw?woodMat(p):matCode(p),longX=p.w>=p.d;
  for(const face of faces){
   const norm=rot(face.n);
@@ -4117,6 +4266,10 @@ function remap(q,oldPoly,newPoly,keepIndex=false){
  if(q.railOverrides&&typeof q.railOverrides==='object'){const next={};
    for(const [k,v] of Object.entries(q.railOverrides))for(const e of projected(Number(k)))if(!next[e.i])next[e.i]={...v};
    q.railOverrides=next;}
+ // Railing system improvements: catalog per-edge railings follow their edge the same way.
+ if(q.catalogRailing?.edges&&typeof q.catalogRailing.edges==='object'){const next={};
+   for(const [k,v] of Object.entries(q.catalogRailing.edges))for(const e of projected(Number(k)))if(!next[e.i])next[e.i]={...v};
+   q.catalogRailing={...q.catalogRailing,edges:next};}
  q.houseEdges=wall;q.ledgerEdges=ledger.filter(i=>wall.includes(i));q.railEdges=rail.filter(i=>!wall.includes(i));
  q.staircases=stairs;
  // V5.2 B1: doors/windows stay at the same spot on the wall line; one whose wall disappears is kept hidden.
@@ -4206,7 +4359,7 @@ const nextStep=id=>STEP_FLOW[Math.min(STEP_FLOW.length-1,flowPosition(id)+1)];
 const previousStep=id=>STEP_FLOW[Math.max(0,flowPosition(id)-1)];
 const titles=['Shape & Size','House & Height','Stairs & Landings','Decking Layout','Decking Selection','Railings','Framing & Ledger','Review & Present','Patio & Walkway'];
 const hints=['Choose and shape','Tap house edges','Tap an edge to add','Choose board pattern','Choose finish colors','Tap to add/remove','Choose beams and support early','Present the design','Concrete around the deck'];
-const state={catalogDraft:null,railDraft:null,railMore:false,dimensionLabels:[],intent:null,model:null,step:0,view:'2d',houseTab:'walls',surfaceSelected:null,layoutTab:'direction',finishTab:'field',railTab:'locations',railTarget:'all',reviewMode:'customer',reviewTab:'materials',reviewReturn:false,openingRef:'left',stairRef:'left',posError:null,edgeError:null,dividerSelected:0,stairSelected:0,selectedCorner:null,previewPoly:null,cornerPreview:null,cornerPreviewError:'',cornerKey:null,cornerSize:1,cornerAngle:45,cornerOrientation:'first',shapeTool:null,featureDraft:{kind:'bump',width:4,depth:2,fraction:.5},featureSelected:null,shapePicker:false,freeDraw:false,freePts:[],freeHover:null,freeRedo:[],measure:'all',drawSnap:true,drawMode:'auto',selectedEdge:null,framingDetails:false,history:[null],historyAt:0,plan:{scale:18,panX:0,panY:0,targetZ:6,pointers:new Map(),drag:null,tap:null},toastTimeout:0};
+const state={catalogDraft:null,railDraft:null,railMore:false,railAllColors:false,railTwoTone:false,dimensionLabels:[],intent:null,model:null,step:0,view:'2d',houseTab:'walls',surfaceSelected:null,layoutTab:'direction',finishTab:'field',railTab:'locations',railTarget:'all',reviewMode:'customer',reviewTab:'materials',reviewReturn:false,openingRef:'left',stairRef:'left',posError:null,edgeError:null,dividerSelected:0,stairSelected:0,selectedCorner:null,previewPoly:null,cornerPreview:null,cornerPreviewError:'',cornerKey:null,cornerSize:1,cornerAngle:45,cornerOrientation:'first',shapeTool:null,featureDraft:{kind:'bump',width:4,depth:2,fraction:.5},featureSelected:null,shapePicker:false,freeDraw:false,freePts:[],freeHover:null,freeRedo:[],measure:'all',drawSnap:true,drawMode:'auto',selectedEdge:null,framingDetails:false,history:[null],historyAt:0,plan:{scale:18,panX:0,panY:0,targetZ:6,pointers:new Map(),drag:null,tap:null},toastTimeout:0};
 const planCanvas=$('planCanvas'),ctx=planCanvas.getContext('2d'),glCanvas=$('glCanvas'),renderer3d=new window.Deck3D(glCanvas);
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 // Construction-style lengths (display only; geometry keeps its exact values): 21.25 -> 21′ 3″, 16 -> 16′ 0″.
@@ -4452,13 +4605,17 @@ function carryHouseWalls(oldQ,newQ){
    const x=ne[best];return {...o,edge:best,offset:+d([pt[0]-x.mid[0],pt[1]-x.mid[1]],x.t).toFixed(4)};}):undefined;
  return {house:map(oldQ.houseEdges),ledger:map(oldQ.ledgerEdges),primary:prim[0],openings};
 }
+// Railing system improvements: custom railings are per edge (legacy railOverrides or catalogRailing.edges) and per stair
+// (catalogRailing.stairs). A new outline renumbers the edges and removes the stairs, so both kinds are counted and cleared.
+const customRailCount=q=>Object.keys(q.railOverrides||{}).length+Object.keys(q.catalogRailing?.edges||{}).length+Object.keys(q.catalogRailing?.stairs||{}).length;
+const clearCustomRails=q=>{if(q.catalogRailing&&typeof q.catalogRailing==='object')q.catalogRailing={...q.catalogRailing,edges:{},stairs:{}};};
 function selectShape(shape){
  // V5.3 R1: a new design starts only once the plan has a name.
  // R1 hotfix 1: a valid name already typed in the Plan name field counts, whichever start route is used
  // (choosing a shape directly, or Start Designing / Enter). Blank or whitespace-only names are still refused.
  if(!state.intent&&!state.pendingPlanName){const typed=String($('newPlanName')?.value??state.draftPlanName??'').trim().slice(0,90);if(typed){state.pendingPlanName=typed;state.draftPlanName='';state.newPlanError='';$('projectName').value=typed;}}
  if(!state.intent&&!state.pendingPlanName){state.shapePicker=false;showOverlay();setPlanError('Enter a plan name first, then choose a shape.');$('newPlanName')?.focus();toast('Enter a plan name first.');return;}
- if(state.intent&&!state._shapeConfirmed){const q=state.intent,stairs=q.staircases.length,custom=Object.keys(q.railOverrides||{}).length,
+ if(state.intent&&!state._shapeConfirmed){const q=state.intent,stairs=q.staircases.length,custom=customRailCount(q),
    name=shape==='free'?'a new hand-drawn outline':shape==='rectangle'?'a rectangle':shape==='square'?'a square':`a ${shape}-shape`,
    lost=[stairs?`${stairs} staircase${stairs>1?'s':''}`:'',custom?`${custom} custom railing finish${custom>1?'es':''}`:'',shape==='free'&&q.houseEdges.length?'house walls (tap them again after drawing)':'',q.features?.length||q.bevels?.length?'bump-outs and angled cuts':'',Array.isArray(q.points)&&q.shape!==shape&&q.shape!=='free'?'custom edge lengths and moved corners':''].filter(Boolean);
    state.shapePicker=false;showOverlay();
@@ -4472,7 +4629,7 @@ function selectShape(shape){
  // shape, so a house wall on the right stays on the right; only the main wall was kept before.
  const carried=state.intent?carryHouseWalls(state.intent,q):null,house=carried?.house.length?carried.house:[0];
  const ledgers=carried?.house.length?carried.ledger.filter(i=>house.includes(i)):(state.intent&&!state.intent.ledgerEdges?.length?[]:[0]);
- q.railOverrides={};state.railTarget='all';q.houseEdges=house;q.ledgerEdges=ledgers;q.railEdges=Array.from({length:core.polygon(q).length},(_,i)=>i).filter(i=>!house.includes(i));
+ q.railOverrides={};clearCustomRails(q);state.railTarget='all';q.houseEdges=house;q.ledgerEdges=ledgers;q.railEdges=Array.from({length:core.polygon(q).length},(_,i)=>i).filter(i=>!house.includes(i));
  if(q.primaryLedgerEdge!==undefined)q.primaryLedgerEdge=ledgers.includes(carried?.primary)?carried.primary:(ledgers[0]??house[0]);q.staircases=[];q.stairs.enabled=false;q.stairs.edge=Math.min(2,q.railEdges.length-1);
  if(carried?.openings)q.openings=carried.openings;
  state.view='2d';setProject(q);fit2d();
@@ -4487,7 +4644,7 @@ function finishFreeDraw(){if(state.freePts.length<3){toast('Tap at least three c
  const adjust=closing.how==='slide'?`The last corner moves ${fmtInches(closing.moved)} along its edge so the closing edge lines up. `:closing.how==='corner'?'One corner is added so every edge keeps an allowed angle. ':'';
  const complete=()=>{
    const xmin=Math.min(...xs),xmax=Math.max(...xs),zmin=Math.min(...zs),zmax=Math.max(...zs),W=xmax-xmin,D=zmax-zmin;
-   const q=state.intent?structuredClone(state.intent):newPlanIntent();q.shape='free';q.startShape='free';q.flipL=false;q.features=[];q.bevels=[];q.railOverrides={};state.railTarget='all';q.width=W;q.depth=D;q.originX=(xmin+xmax)/2;q.originZ=zmin;
+   const q=state.intent?structuredClone(state.intent):newPlanIntent();q.shape='free';q.startShape='free';q.flipL=false;q.features=[];q.bevels=[];q.railOverrides={};clearCustomRails(q);state.railTarget='all';q.width=W;q.depth=D;q.originX=(xmin+xmax)/2;q.originZ=zmin;
    q.points=pp.map(p=>[(p[0]-xmin)/W,(p[1]-zmin)/D]);q.houseEdges=[];q.ledgerEdges=[];
    if(Array.isArray(q.openings))q.openings=q.openings.map(o=>({...o,edge:-1})); // kept, to be placed on a new house wall
    q.railEdges=Array.from({length:pp.length},(_,i)=>i);q.staircases=[];
@@ -4601,7 +4758,10 @@ const RAIL_CAT=productCatalog.railing,railBrandById=id=>RAIL_CAT.find(b=>b.id===
 const LEGACY_RAIL_FINISH={'Textured Black':'westbury--black-fine-texture','Bronze':'westbury--bronze-fine-texture','White':'westbury--white-fine-texture'};
 const legacyRailSel=(style,color)=>style==='Westbury Tuscany'?{brandId:'westbury',systemId:'westbury-tuscany',modelId:'westbury-tuscany--c10',finishId:LEGACY_RAIL_FINISH[color]||null}:{};
 const railCatalog=q=>q&&q.catalogRailing&&typeof q.catalogRailing==='object'?q.catalogRailing:null;
-const pickRail=o=>o&&o.systemId?{brandId:o.brandId,systemId:o.systemId,modelId:o.modelId||null,finishId:o.finishId||null,...(o.mounting?{mounting:o.mounting}:{})}:{};
+// Railing system improvements (5 Dec 2026): optional per-selection details are kept with the selection they belong to —
+// AOS wood post tops (continuous cap / flat / pyramid caps) and 2x2 baluster mounting, Westbury post and baluster finishes.
+const RAIL_DETAIL_KEYS=['mounting','postTop','balusterMount','postFinishId','infillFinishId'];
+const pickRail=o=>o&&o.systemId?{brandId:o.brandId,systemId:o.systemId,modelId:o.modelId||null,finishId:o.finishId||null,...Object.fromEntries(RAIL_DETAIL_KEYS.filter(k=>o[k]).map(k=>[k,o[k]]))}:{};
 // Effective railing for a target: 'all', an edge index, or 'stair:<id>' (stair override, else its edge, else deck-wide).
 function railSel(q,t){const r=railCatalog(q),sid=typeof t==='string'&&t.startsWith('stair:')?t.slice(6):null,st=sid&&q.staircases.find(s=>s.id===sid);
  if(r){if(st)return pickRail(r.stairs?.[sid]||r.edges?.[st.edge]||r);if(Number.isInteger(t))return pickRail(r.edges?.[t]||r);return pickRail(r);}
@@ -4609,9 +4769,10 @@ function railSel(q,t){const r=railCatalog(q),sid=typeof t==='string'&&t.startsWi
 function railInfo(sel){const b=railBrandById(sel?.brandId),s=b?.systems.find(x=>x.id===sel.systemId),m=s?.models.find(x=>x.id===sel.modelId)||null,f=b?.finishes[sel.finishId]||null;return s?{b,s,m,f}:null;}
 const railLabelOf=sel=>{const i=railInfo(sel);if(!i)return sel?.systemId?'Previously selected railing product (to be confirmed by AOS)':'No rail product selected';const sys=i.s.name.toLowerCase().startsWith(i.b.short.toLowerCase())?i.s.name:`${i.b.short} ${i.s.name}`,code=i.m?.code&&/^[A-Z]/.test(i.m.code)?i.m.code:'';
  return `${sys}${code?' '+code:i.m?' · '+i.m.name:''} · ${i.f?i.f.name:'finish to choose'}`;};
-const railRenderNote=sel=>{const i=railInfo(sel);if(!i)return '';const r=i.m?.render||i.s.render;
- if(r==='placeholder')return `Not drawn accurately yet: the 2D/3D view shows a generic picket railing in this finish, not ${i.s.id==='aos-wood-railing'?'the AOS wood railing (4×4 posts, 2×6 cap)':'the '+(i.m?.name||i.s.name).toLowerCase()+' infill'}.`;
- return r==='approximate'?'Drawn approximately with the standard picket railing.':'';};
+// Railing system improvements: every catalog railing is now drawn from its product profile; the note says how exact it is.
+const railRenderNote=sel=>{const i=railInfo(sel);if(!i)return '';const fd=railFidelity(sel);
+ if(!fd)return 'Not drawn accurately yet: the 3D view shows the generic picket railing in this finish.';
+ return fd.fidelity==='approximate'?`3D shown approximately: ${fd.dims}`:'';};
 const railHex=sel=>{const i=railInfo(sel);return i?.f?.look.hex||core.RAILS['Textured Black'];};
 // Category default when James switches brand (owner hierarchy); wood lumber follows treated decking, else brown.
 function railBrandDefault(q,brandId){const b=railBrandById(brandId),d={brandId,...b.defaults};
@@ -4629,7 +4790,9 @@ function railCatalogPanel(q,t){const cur=railSel(q,t),i=railInfo(cur),d=state.ra
  let out=`<section class="cat-picker" data-catalog="railing"><p class="cat-label">1. Railing brand</p><div class="cat-grid">${RAIL_CAT.map(x=>catOpt('data-rail-brand',x.id,x.name,x.id===bId,false,x.id===RAIL_CAT[0].id?'AOS default':'')).join('')}</div>`;
  if(b){const groups=[...new Set(b.systems.map(x=>x.material||''))];
   out+=`<p class="cat-label">2. Family</p><div class="cat-grid">${b.systems.map(x=>catOpt('data-rail-system',x.id,x.name,x.id===sId,!x.selectable,[groups.length>1?x.material:'',x.listing==='hold'?'Not for new sales':x.listing==='listed-with-notice'?'See note':'',x.render==='placeholder'?'not drawn yet':''].filter(Boolean).join(' · '))).join('')}</div>`;}
- if(s){if(s.models.length>1)out+=`<p class="cat-label">3. Style / infill</p><div class="cat-grid">${s.models.map(m=>catOpt('data-rail-model',m.id,m.code?`${m.code} · ${m.name}`:m.name,m.id===(d?.modelId||cur.modelId),false,m.render==='placeholder'?'not drawn yet':m.render==='approximate'?'drawn approximately':'')).join('')}</div>`;
+ // Featured systems keep their style, color and post choices in the simple panel above (no duplicate controls here).
+ if(s&&RAIL_FEATURED.some(f=>f.systemId===s.id)&&!d)out+=`<p class="cat-status">${esc(s.name)}: choose its style and color above.</p>`;
+ else if(s){if(s.models.length>1)out+=`<p class="cat-label">3. Style / infill</p><div class="cat-grid">${s.models.map(m=>catOpt('data-rail-model',m.id,m.code?`${m.code} · ${m.name}`:m.name,m.id===(d?.modelId||cur.modelId),false,m.render==='placeholder'?'not drawn yet':m.render==='approximate'?'drawn approximately':'')).join('')}</div>`;
   const fins=s.finishIds.map(id=>({id,...b.finishes[id]})).filter(f=>bId!=='aos-wood-railing'||f.group==='lumber').sort((x,y)=>(y.stock?1:0)-(x.stock?1:0));
   out+=`<p class="cat-label">${s.models.length>1?'4':'3'}. ${bId==='aos-wood-railing'?'Railing lumber (all AOS wood railing)':'Finish'}</p><div class="cat-chips">${fins.map(f=>catChip('data-rail-finish',f.id,f.name,f.look.hex,!d&&f.id===cur.finishId&&s.id===cur.systemId,false,[f.stock?'AOS stock':'',f.look.tier==='C'?'sample pending':''].filter(Boolean).join(' · '))).join('')}</div>`;
   if(d&&!d.finishId)out+=`<p class="cat-note"><b>Choose a finish</b> to apply ${esc(s.name)}; no default finish is published for this family.</p>`;
@@ -4638,6 +4801,39 @@ function railCatalogPanel(q,t){const cur=railSel(q,t),i=railInfo(cur),d=state.ra
   if(s.id==='rdi-avalon'&&b.defaults.assemblyStatus)out+=`<p class="cat-note">Avalon top rail (Pellinore or Tristan) is confirmed by AOS; RDI names no standard top rail.</p>`;}
  const rn=railRenderNote(cur);if(rn)out+=`<p class="cat-note rail-render-note"><b>${esc(rn)}</b></p>`;
  return out+'<div class="approx-note">Finish colors are approximate previews. Confirm with a physical sample.</div></section>';}
+// ---- Railing system improvements (V5.3 R, 5 Dec 2026): simple railing selection for consultations -------------------------
+// Three featured systems first (Westbury Tuscany C10 = AOS default, RDI Avalon, AOS wood railing), each with its own short
+// style and color choices; every other supported family stays in the full library under "More railing products".
+const RAIL_FEATURED=[{brandId:'westbury',systemId:'westbury-tuscany',title:'Westbury Tuscany',sub:'Aluminum · square or round balusters',badge:'AOS default'},
+ {brandId:'rdi-railing',systemId:'rdi-avalon',title:'RDI Avalon',sub:'Aluminum · balusters, cable or rod',badge:''},
+ {brandId:'aos-wood-railing',systemId:'aos-wood-railing',title:'AOS wood railing',sub:'Treated wood · T-top or standard',badge:''}];
+const railFidelity=sel=>{const P=appearance.railProfile({catalogRailing:sel},null);return P?{fidelity:P.fidelity,dims:P.dims}:null;};
+function railQuickPanel(q,t){const cur=railSel(q,t),i=railInfo(cur),feat=RAIL_FEATURED.find(f=>f.systemId===cur.systemId);
+ const card=f=>`<button type="button" class="rail-card${f.systemId===cur.systemId?' selected':''}" data-rail-featured="${f.systemId}" aria-pressed="${f.systemId===cur.systemId}"><b>${esc(f.title)}</b><small>${esc(f.sub)}</small>${f.badge?`<em>${esc(f.badge)}</em>`:''}</button>`;
+ let out=`<section class="rail-quick" data-catalog="railing-quick"><p class="cat-label">Railing system</p><div class="rail-cards">${RAIL_FEATURED.map(card).join('')}</div>`;
+ if(!feat&&i)out+=`<p class="cat-status">Using <b>${esc(railLabelOf(cur))}</b> from the full product library (below).</p>`;
+ if(feat&&i){const b=i.b,s=i.s,opt=(k,v,label,on,note='')=>`<button type="button" data-rail-opt="${k}|${v}" class="${on?'selected':''}" aria-pressed="${on}">${esc(label)}${note?`<small>${esc(note)}</small>`:''}</button>`;
+  if(s.id==='aos-wood-railing'){const [top,inf]=(cur.modelId||'aos-wood-railing--ttop-alum').replace('aos-wood-railing--','').split('-');
+   out+=`<p class="cat-label">Top</p><div class="seg rail-opts">${opt('woodTop','ttop','T-top (2×6 cap)',top==='ttop')}${opt('woodTop','std','Standard (2×4 cap)',top==='std')}</div>`;
+   out+=`<p class="cat-label">Balusters</p><div class="seg rail-opts">${opt('woodInfill','alum','Round black aluminum',inf==='alum')}${opt('woodInfill','wood','2×2 wood',inf==='wood')}</div>`;
+   if(inf==='wood')out+=`<div class="seg rail-opts">${opt('balusterMount','face','Face-mounted',(cur.balusterMount||'face')==='face')}${opt('balusterMount','between','Between rails',cur.balusterMount==='between')}</div>`;
+   out+=`<p class="cat-label">Post tops</p><div class="seg rail-opts">${opt('postTop','continuous','Continuous cap',(cur.postTop||'continuous')==='continuous')}${opt('postTop','flat','Flat post caps',cur.postTop==='flat')}${opt('postTop','pyramid','Pyramid caps',cur.postTop==='pyramid')}</div>`;
+   const lum=s.finishIds.map(id=>({id,...b.finishes[id]})).filter(f=>f.group==='lumber');
+   out+=`<p class="cat-label">Lumber (all AOS wood railing)</p><div class="cat-chips">${lum.map(f=>catChip('data-rail-finish',f.id,f.name.replace(' (railing lumber)',''),f.look.hex,f.id===cur.finishId,false,'')).join('')}</div>`;
+   const mnt=cur.mounting||b.defaults.mounting;out+=`<p class="cat-label">Posts</p><div class="seg rail-opts">${[['in-deck','In-deck 4×4'],['face-mount','Face-mounted']].map(([v,l])=>`<button type="button" data-rail-mount="${v}" class="${mnt===v?'selected':''}" aria-pressed="${mnt===v}">${l}</button>`).join('')}</div>`;}
+  else{const models=s.models;if(models.length>1)out+=`<p class="cat-label">Style</p><div class="seg rail-opts">${models.map(m=>`<button type="button" data-rail-model="${m.id}" class="${m.id===cur.modelId?'selected':''}" aria-pressed="${m.id===cur.modelId}">${esc(m.code&&/^[A-Z]/.test(m.code)?m.code+' · '+m.name:m.name)}</button>`).join('')}</div>`;
+   // Colors: AOS stock colors first (owner: white, black, bronze); the rest of the product's finishes on request.
+   const fins=s.finishIds.map(id=>({id,...b.finishes[id]})).sort((x,y)=>(y.stock?1:0)-(x.stock?1:0)),stock=fins.filter(f=>f.stock),showAll=state.railAllColors||!stock.length||!stock.some(f=>f.id===cur.finishId);
+   const shown=showAll?fins:stock;
+   out+=`<p class="cat-label">${s.id==='westbury-tuscany'?'Rail & baluster color':'Color'}</p><div class="cat-chips">${shown.map(f=>catChip('data-rail-finish',f.id,f.name,f.look.hex,f.id===cur.finishId,false,f.stock?'AOS stock':'')).join('')}</div>`;
+   if(stock.length&&fins.length>stock.length)out+=`<div class="action-row"><button type="button" data-action="rail-all-colors">${showAll?'Show AOS stock colors only':`All ${fins.length} colors`}</button></div>`;
+   if(s.id==='westbury-tuscany'){const two=Boolean(cur.postFinishId||cur.infillFinishId)||state.railTwoTone;
+    out+=`<div class="action-row"><button type="button" data-action="rail-two-tone" aria-expanded="${two}">${two?'Two-tone colors':'Two-tone: different post or baluster color'}</button></div>`;
+    if(two){out+=`<p class="cat-note">Westbury posts are a separate kit and can be ordered in another finish. A baluster color different from the rails needs supplier confirmation.</p>`;
+     out+=`<p class="cat-label">Post color</p><div class="cat-chips">${opt('postFinish','same','Same as rails',!cur.postFinishId)}${shown.map(f=>catChip('data-rail-opt',`postFinish|${f.id}`,f.name,f.look.hex,f.id===cur.postFinishId,false,'')).join('')}</div>`;
+     out+=`<p class="cat-label">Baluster color</p><div class="cat-chips">${opt('infillFinish','same','Same as rails',!cur.infillFinishId)}${shown.map(f=>catChip('data-rail-opt',`infillFinish|${f.id}`,f.name,f.look.hex,f.id===cur.infillFinishId,false,'')).join('')}</div>`;}}}
+  const fd=railFidelity(cur);if(fd)out+=`<p class="cat-note rail-fidelity" data-fidelity="${fd.fidelity}"><b>${fd.fidelity==='approximate'?'3D shown approximately':fd.fidelity==='aos'?'AOS wood railing (owner specification)':'3D from manufacturer dimensions'}:</b> ${esc(fd.dims)}</p>`;}
+ return out+'</section>';}
 // Writes a railing choice for a target, following each brand's approved switching behaviour.
 function applyRail(t,sel,msg){const q=structuredClone(state.intent);let r=railCatalog(q);
  if(!r){const es=core.edges(core.polygon(q));r={libraryVersion:productCatalog.libraryVersion,...legacyRailSel(q.railStyle,q.railColor),edges:{},stairs:{}};
@@ -5018,7 +5214,7 @@ function renderShapePanel(q){
  const es=state.model.geometry.edges,corner=state.selectedCorner,edge=state.selectedEdge,poly=state.model.geometry.poly;
  // V5.3 R1: Change Deck Shape is always available on this step (it used to disappear while a measurement or
  // corner was selected). When the plan has work in it, say up front that a change asks first.
- const worked=[q.staircases.length?'stairs':'',Object.keys(q.railOverrides||{}).length?'custom railing finishes':'',q.openings?.length?'doors and windows':'',q.bevels?.length||q.features?.length?'angled cuts':'',q.surfaces?.length?'patios or walkways':''].filter(Boolean);
+ const worked=[q.staircases.length?'stairs':'',customRailCount(q)?'custom railing finishes':'',q.openings?.length?'doors and windows':'',q.bevels?.length||q.features?.length?'angled cuts':'',q.surfaces?.length?'patios or walkways':''].filter(Boolean);
  let html=`<div class="shape-inline"><span><b>${q.shape==='free'?'Custom':q.shape==='rectangle'?'Rectangle':q.shape==='square'?'Square':q.shape+'-Shape'}</b> · ${poly.length} corners</span><button data-action="choose-shape" class="change-shape">Change Deck Shape</button></div>${worked.length?`<div class="editor-tip shape-change-tip">This plan has ${worked.join(', ')}. Changing the shape shows what is kept and what is removed before anything changes; Keep Current Shape cancels. To start over instead, use ＋ New Plan.</div>`:''}`;
  {const oc=designChecks().filter(c=>c.key==='outline');if(oc.length)html+=`<div class="framing-checks" data-section="shape-checks">${designCheckHtml(oc)}</div>`;} // C7 UX: an invalid outline is fixed here
  // C7 UX corrections: Cut Corner is a visible tool, not something found by tapping a corner by accident.
@@ -5931,13 +6127,12 @@ function renderPanelNow(){const s=state.step,q=state.intent;{const pn=$('product
    if(state.finishTab==='field')html+=deckCatalogPanel(q);
    else html+=sel?deckRolesPanel(q):`<p class="cat-note" data-note="choose-decking-first">Choose a decking product on the Main decking tab first. Picture frame, divider, fascia and stair colors are then chosen from the same collection.</p>`;
  }
- if(s===5&&q){html=`${seg('railTab',[['locations','Railing locations'],['finish','Railing finish']],state.railTab)}`;
+ if(s===5&&q){html=`${seg('railTab',[['locations','Railing locations'],['finish','Railing style']],state.railTab)}`;
    if(state.railTab==='locations')html+=`<div class="compact-intro">Tap deck edges to add or remove railings. Tap either stair side to toggle its railing.</div><div class="rail-summary">${q.railEdges.length} deck edges selected</div><div class="action-row"><button data-action="rails-all">Rail exposed edges</button><button data-action="rails-none">Remove deck rails</button></div>${q.staircases.length?`<div class="stair-picker"><button data-action="stair-prev" ${state.stairSelected<1?'disabled':''}>‹</button><strong>Stair ${state.stairSelected+1} of ${q.staircases.length}</strong><button data-action="stair-next" ${state.stairSelected>=q.staircases.length-1?'disabled':''}>›</button></div><div class="stair-rails"><button data-action="stair-rail" data-side="left" class="${currentStair()?.rails.left?'selected':''}">Left stair rail ${currentStair()?.rails.left?'✓':'+'}</button><button data-action="stair-rail" data-side="right" class="${currentStair()?.rails.right?'selected':''}">Right stair rail ${currentStair()?.rails.right?'✓':'+'}</button></div><div class="rail-side-note">Left/right as you walk down the stairs. Tap ✓ / + beside the stair on the plan to toggle a side.</div>`:''}`;
    else{
-     // Product library v1.2: designs without a catalog railing keep the C6/C7 controls exactly (Westbury Tuscany C10 concept
-     // finishes, per-edge overrides); the catalog section below adds the other products and per-stair choices. Once James picks a
-     // catalog railing, or edits a staircase, the catalog layout is used.
-     if(railCatalog(q)||(typeof state.railTarget==='string'&&state.railTarget.startsWith('stair:'))){
+     // Railing system improvements (5 Dec 2026): one simple railing panel for every design (the earlier concept-finish controls
+     // are replaced; a design without a catalog railing shows its saved Westbury Tuscany finish as the current selection).
+     {
      // Product library v1.2: Westbury, RDI and AOS wood railing
      // for all railings, one deck edge or one staircase. Existing designs show their mapped library product.
      const {edges:railed,stairs:stairT}=railTargets(q),r=railCatalog(q),ro=q.railOverrides||{};
@@ -5949,22 +6144,9 @@ function renderPanelNow(){const s=state.step,q=state.intent;{const pn=$('product
      html+=(railed.length||stairT.length)?`<p class="group-title">Apply to</p><div class="rail-targets" role="group" aria-label="Railing edges and stairs">${chip('all','All railings')}${railed.map(e=>chip(e.i,`Edge ${e.i+1} · ${fmt(e.len)}`)).join('')}${stairT.map(x=>chip('stair:'+x.s.id,`Stair ${x.i+1}`)).join('')}</div>`:`<div class="compact-intro">No deck edges or stairs have railings yet. Add them under Railing locations.</div>`;
      const where=t==='all'?'All railings':Number.isInteger(t)?`Edge ${t+1} only`:`Stair ${stairT.findIndex(x=>'stair:'+x.s.id===t)+1} only`;
      html+=`<div class="finish-current rail-current" role="status"><div class="finish-row">${railPreview(railHex(cur),cur.systemId?'catalog':'No rail product selected')}<span class="finish-text"><small>${where}${t!=='all'&&isCustom(t)?' · custom':''}</small><b>${esc(railLabelOf(cur))}</b><em>${t==='all'?'Stairs follow their deck edge unless changed':Number.isInteger(t)?(q.staircases.some(x=>x.edge===t)?'Stairs on this edge follow it unless changed':'Deck railing'):'This staircase only'}</em></span></div></div>`;
-     html+=railCatalogPanel(q,t);
+     html+=railQuickPanel(q,t);
+     html+=`<details class="cat-preview rail-more"${state.railMore?' open':''}><summary data-action="rail-more">More railing products (full library)</summary>${state.railMore?railCatalogPanel(q,t):''}</details>`;
      if(t!=='all'&&isCustom(t))html+=`<div class="action-row"><button type="button" data-action="rail-match">Match the other railings</button><button type="button" data-action="rail-everywhere">Use on all railings</button></div>`;
-     }else{
-     // V5.1 per-edge finish: choose "All railed edges" or one edge, then a product/color.
-     const es=core.edges(core.polygon(q)),railed=es.filter(e=>q.railEdges.includes(e.i)),ro=q.railOverrides||{};
-     if(state.railTarget!=='all'&&!q.railEdges.includes(state.railTarget))state.railTarget='all';
-     const t=state.railTarget,f=t==='all'?{railStyle:q.railStyle,railColor:q.railColor}:core.railFinish(q,t),nCustom=Object.keys(ro).length;
-     const chip=(val,label,colorName,custom)=>`<button type="button" data-action="rail-target" data-edge="${val}" class="${String(val)===String(t)?'selected':''}" aria-pressed="${String(val)===String(t)}"><span class="rail-dot" style="background-color:${core.RAILS[colorName]}"></span>${label}${custom?'<span class="rail-custom">Custom</span>':''}</button>`;
-     html+=railed.length?`<p class="group-title">Apply to</p><div class="rail-targets" role="group" aria-label="Railing edges">${chip('all','All railed edges',q.railColor,false)}${railed.map(e=>chip(e.i,`Edge ${e.i+1} · ${fmt(e.len)}`,core.railFinish(q,e.i).railColor,Boolean(ro[e.i]))).join('')}</div><div class="compact-status">${t==='all'?(nCustom?`Your choice applies to every railed edge, including ${nCustom===1?'1 edge':nCustom+' edges'} with a custom finish.`:'Tap an edge here or on the plan to give it its own finish.'):`Only Edge ${t+1} changes${q.staircases.some(s=>s.edge===t)?', including stair railings on this edge':''}.`}</div>`:`<div class="compact-intro">No deck edges have railings yet. Add them under Railing locations.</div>`;
-     // V5.3 C6: name the finish being edited and show an approximate picture of it (presentation only).
-     const stairsHere=t==='all'?q.staircases.length:q.staircases.filter(s=>s.edge===t).length;
-     html+=`<div class="finish-current rail-current" role="status"><div class="finish-row">${railPreview(core.RAILS[f.railColor],f.railStyle)}<span class="finish-text"><small>${t==='all'?'All railed edges':`Edge ${t+1} only`}${t!=='all'&&ro[t]?' · custom':''}</small><b>${esc(f.railStyle==='No rail product selected'?'Product not selected':railSty(f.railStyle))} · ${esc(railCol(f.railColor))}</b><em>${stairsHere?`Stair railings ${t==='all'?'follow their deck edge':'on this edge match'}`:'Deck railing'}</em></span></div></div>`;
-     html+=`<p class="group-title">Railing product</p>${seg('railStyle',[['Westbury Tuscany',RAIL_STYLE_LABEL['Westbury Tuscany']],['No rail product selected','Unspecified']],f.railStyle)}<p class="group-title">Railing finish</p>${swatches('railColor',core.RAILS,f.railColor,true,true,railCol)}<div class="approx-note">Approximate color preview, not a photo of the product. Confirm with a physical sample.</div>`;
-     if(t!=='all'&&ro[t])html+=`<div class="action-row"><button type="button" data-action="rail-match">Match other edges</button><button type="button" data-action="rail-everywhere">Use on all edges</button></div>`;
-       if(!state.railMore)html+=`<details class="cat-preview rail-more"><summary data-action="rail-more">More railing products: Westbury, RDI, AOS wood</summary></details>`;
-       else{const st=railTargets(q).stairs;html+=`<details class="cat-preview rail-more"${state.railMore?' open':''}><summary data-action="rail-more">More railing products: Westbury, RDI, AOS wood</summary><section class="cat-picker" data-catalog="railing-more"><p class="cat-status">Westbury, RDI and AOS wood railing for ${state.railTarget==='all'?'all railings':'Edge '+(state.railTarget+1)}${st.length?', or one staircase':''}.</p>${st.length?`<div class="rail-targets rail-stair-targets" role="group" aria-label="Stair railings">${st.map(x=>`<button type="button" data-action="rail-target" data-edge="stair:${x.s.id}">Stair ${x.i+1}</button>`).join('')}</div>`:''}</section>`+railCatalogPanel(q,state.railTarget)+'</details>';}
      }
    }
  }
@@ -6154,6 +6336,19 @@ $('stepContent').addEventListener('click',e=>{const b=e.target.closest('button')
   const q=structuredClone(state.intent);if(id===sel.color.id)delete q.catalogDecking[key];else q.catalogDecking[key]=id;setProject(q);return;}
  if(b.hasAttribute('data-stair-finish')){const [sid,part,v]=b.dataset.stairFinish.split('|');if(!deckSel(state.intent)||!['tread','riser'].includes(part))return;
   const q=structuredClone(state.intent),p=q.catalogDecking;p.stairs=p.stairs||{};p.stairs[sid]={...(p.stairs[sid]||{}),[part]:v==='frame'?'frame':'main'};setProject(q);return;}
+ if(b.hasAttribute('data-rail-featured')||b.hasAttribute('data-rail-opt')){
+  // Railing system improvements: featured systems and their simple options (written for the selected target only).
+  const q=state.intent,t=state.railTarget,cur=railSel(q,t);
+  if(b.hasAttribute('data-rail-featured')){const f=RAIL_FEATURED.find(x=>x.systemId===b.dataset.railFeatured);if(!f||cur.systemId===f.systemId)return;
+   const sel=f.brandId==='aos-wood-railing'?railBrandDefault(q,f.brandId):railSystemDefault(q,f.brandId,f.systemId,cur.brandId===f.brandId?cur:null);
+   const fin=sel.finishId?sel:{...sel,finishId:railBrandById(f.brandId).defaults.finishId};applyRail(t,pickRail(fin),`${railLabelOf(fin)} selected.`);return;}
+  const [k,v]=b.dataset.railOpt.split('|');let sel={...cur};
+  if(k==='woodTop'||k==='woodInfill'){if(cur.brandId!=='aos-wood-railing')return;const [top,inf]=(cur.modelId||'aos-wood-railing--ttop-alum').replace('aos-wood-railing--','').split('-');
+   sel.modelId=`aos-wood-railing--${k==='woodTop'?v:top}-${k==='woodInfill'?v:inf}`;}
+  else if(k==='postTop'||k==='balusterMount'){if(cur.brandId!=='aos-wood-railing')return;sel[k]=v;}
+  else if(k==='postFinish'||k==='infillFinish'){if(cur.systemId!=='westbury-tuscany')return;const key=k+'Id';if(v==='same')delete sel[key];else sel[key]=v;}
+  else return;
+  applyRail(t,pickRail(sel),`${railLabelOf(sel)} updated.`);return;}
  if(b.hasAttribute('data-rail-brand')||b.hasAttribute('data-rail-system')||b.hasAttribute('data-rail-model')||b.hasAttribute('data-rail-finish')||b.hasAttribute('data-rail-mount')){
   const q=state.intent,t=state.railTarget,cur=railSel(q,t),d=state.railDraft&&state.railDraft.target===String(t)?state.railDraft:null,base={...cur,...(d||{})};delete base.target;
   if(b.hasAttribute('data-rail-brand')){const id=b.dataset.railBrand;if(id===cur.brandId&&!d)return;const sel=railBrandDefault(q,id);applyRail(t,sel,`${railLabelOf(sel)} (${railBrandById(id).short} default).`);return;}
@@ -6327,10 +6522,12 @@ $('stepContent').addEventListener('click',e=>{const b=e.target.closest('button')
    if(applyOutline(shapeOps.removeFeature(core.polygon(state.intent),f),{removeFeature:f})){state.shapeTool=null;renderPanel();toast('Section removed; original edge restored.');}return;
  }
  if(act==='rails-all'){const q=structuredClone(state.intent);q.railEdges=core.edges(core.polygon(q)).filter(x=>!q.houseEdges.includes(x.i)).map(x=>x.i);setProject(q);return;}
- if(act==='rails-none'){const n=state.intent.railEdges.length,c=Object.keys(state.intent.railOverrides||{}).map(Number).filter(k=>state.intent.railEdges.includes(k)).length;
+ if(act==='rails-none'){const n=state.intent.railEdges.length,c=[...new Set([...Object.keys(state.intent.railOverrides||{}),...Object.keys(state.intent.catalogRailing?.edges||{})])].map(Number).filter(k=>state.intent.railEdges.includes(k)).length;
   if(!n){toast('No deck edges have railings to remove.');return;}
   askDividerConfirmation('Remove all deck railings?',`This removes railings from all ${n} deck edge${n>1?'s':''}.${c?` Custom finishes on ${c} edge${c>1?'s':''} are cleared too.`:''} Stair railings and your railing product and color stay as they are.`,'Remove Railings',()=>patch('railEdges',[]),'Keep Railings');return;}
  if(act==='rail-target'){const v=b.dataset.edge;state.railTarget=v==='all'?'all':v.startsWith('stair:')?v:Number(v);state.railDraft=null;renderPanel();planDraw();return;}
+ if(act==='rail-all-colors'){state.railAllColors=!state.railAllColors;renderPanel();return;}
+ if(act==='rail-two-tone'){const cur=railSel(state.intent,state.railTarget);if(cur.postFinishId||cur.infillFinishId)return;state.railTwoTone=!state.railTwoTone;renderPanel();return;}
  if(act==='rail-match'&&(railCatalog(state.intent)||typeof state.railTarget==='string')){const t=state.railTarget,q=structuredClone(state.intent),r=q.catalogRailing;if(!r)return;
   if(Number.isInteger(t))delete r.edges?.[t];else delete r.stairs?.[String(t).slice(6)];setProject(q);toast('This railing now matches the others.');return;}
  if(act==='rail-everywhere'&&(railCatalog(state.intent)||typeof state.railTarget==='string')){const t=state.railTarget,sel=railSel(state.intent,t),q=structuredClone(state.intent),r=q.catalogRailing;if(!r)return;

@@ -217,12 +217,12 @@ test('C3 changes made through quick adjustments persist: railing color and deck 
   // Railings → Railing finish → Bronze for every railed edge → Return to Review.
   await page.locator('#stepContent [data-action="adjust"][data-adjust="5"]').click(); await page.waitForTimeout(250);
   await page.locator('#stepContent [data-path="railTab"][data-value="finish"]').click(); await page.waitForTimeout(150);
-  await page.locator('#stepContent [data-path="railColor"][data-value="Bronze"]').click(); await page.waitForTimeout(250);
+  await page.locator('#stepContent [data-rail-finish="westbury--bronze-fine-texture"]').click(); await page.waitForTimeout(250); if (await page.locator('#dividerConfirm').isVisible()) { await page.locator('#dividerConfirmAccept').click(); await page.waitForTimeout(250); }
   await page.screenshot({ path: path.join(SHOTS, 'c3-desktop-adjust-railings-bronze.png') });
   await page.locator('#stepContent [data-action="return-review"]').click(); await page.waitForTimeout(400);
   assert.equal(await mode(page), 'customer'); assert.match(await rowText(page, 'railing'), /Westbury Tuscany C10 · Bronze Fine Texture/); // C7 release fixes B2 display names
   const rails = await page.evaluate(() => window.AOSDeckStudioTest.scene3d().parts.filter(p => /^stair-(top-rail|bottom-rail|baluster|rail-post)$/.test(p.kind)).map(p => p.color));
-  assert.ok(rails.length && rails.every(c => c === '#635849'), '3D stair railings are Bronze');
+  assert.ok(rails.length && rails.every(c => c === '#4d4035'), '3D stair railings are Bronze (Westbury Bronze Fine Texture)');
   await clearToast(page); await page.screenshot({ path: path.join(SHOTS, 'c3-desktop-returned-to-review.png') });
   // Shape & Size → width 22 → Return: metrics follow the model.
   await page.locator('#stepContent [data-action="adjust"][data-adjust="0"]').click(); await page.waitForTimeout(250);
@@ -231,7 +231,7 @@ test('C3 changes made through quick adjustments persist: railing color and deck 
   assert.equal(await page.locator('#stepContent [data-action="return-review"]').count(), 1, 'the way back is still offered after an edit');
   await page.locator('#stepContent [data-action="return-review"]').click(); await page.waitForTimeout(400);
   const d1 = (await saveFile(page)).design, m1 = await model(page, d1);
-  assert.equal(d1.width, 22); assert.equal(d1.railColor, 'Bronze');
+  assert.equal(d1.width, 22); assert.equal(d1.catalogRailing.finishId, 'westbury--bronze-fine-texture');
   assert.equal(await page.locator('#stepContent [data-metric="deckArea"] b').innerText(), m1.stats.deckArea.toFixed(1)); assert.equal(m1.stats.deckArea, 308);
   // Undo from Review: width back (Review stays in Customer mode and shows the restored figure); redo.
   await page.locator('#undoBtn').click(); await page.waitForTimeout(300);

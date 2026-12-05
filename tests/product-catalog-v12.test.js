@@ -97,12 +97,18 @@ test('Stage B: a catalog selection changes colors only; geometry, counts, stats 
   for (const [name, raw] of Object.entries(samples).filter(([, x]) => x)) {
     core.make(raw);
     const a = plain(core.make(raw)), b = plain(withHook(() => core.make({ ...raw, catalogDecking: pick, catalogRailing: rail })));
-    assert.deepEqual(geom(b), geom(a), `${name} parts`);
+    // Railing system improvements (owner, 5 Dec 2026): a selected railing product is DRAWN as that product (its posts, rails,
+    // infill and caps), so railing parts follow the product; the railing layout (post positions) and every other part do not.
+    const nonRail = (m) => geom(m).filter((p) => p.group !== 'rail'), postsAt = (m) => m.parts.filter((p) => /^(railing-post|stair-rail-post)$/.test(p.kind)).map((p) => [p.x, p.z]);
+    assert.deepEqual(nonRail(b), nonRail(a), `${name} parts`);
+    assert.deepEqual(postsAt(b), postsAt(a), `${name}: railing post positions unchanged`);
     assert.deepEqual(fasciaBack(b), fasciaBack(a), `${name}: fascia height and position unchanged`);
     assert.equal(b.materials.fascia.profile.id, 'trex-fascia-1x12'); assert.equal(a.materials.fascia.profile.id, 'nominal-1x12');
     assert.deepEqual({ ...b.materials, fascia: undefined }, { ...a.materials, fascia: undefined }, `${name} materials (fascia profile apart)`);
     assert.deepEqual([b.materials.fascia.runs, b.materials.fascia.boards12ft], [a.materials.fascia.runs, a.materials.fascia.boards12ft], `${name}: fascia runs and boards`);
-    assert.deepEqual(b.counts, a.counts, `${name} counts`); assert.deepEqual(b.stats, a.stats, `${name} stats`); assert.deepEqual(b.alerts, a.alerts, `${name} alerts`);
+    const RC = ['balusters', 'railPosts'];const drop = (o, ks) => Object.fromEntries(Object.entries(o).filter(([k]) => !ks.includes(k)));
+    assert.deepEqual(drop(b.counts, RC), drop(a.counts, RC), `${name} counts`); assert.deepEqual(b.counts.railPosts, a.counts.railPosts, `${name}: same posts`);
+    assert.deepEqual(drop(b.stats, ['partCount']), drop(a.stats, ['partCount']), `${name} stats`); assert.deepEqual(b.alerts, a.alerts, `${name} alerts`);
     const field = b.parts.find((p) => p.kind === 'field-board'); if (field) { assert.equal(field.color, '#6a4630'); changed++; }
     const post = b.parts.find((p) => p.kind === 'railing-post'); if (post) assert.equal(post.color, '#4d4035');
   }

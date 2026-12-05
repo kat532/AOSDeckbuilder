@@ -6,6 +6,10 @@ const { assert, ALL, harness, openDesign, step, intent, colors, settle, saveFile
 const h = harness(test);
 const RAIL_STEP = 5;
 const geomOf = (m) => m.parts.map((p) => without(p, ['color']));
+// Railing system improvements (5 Dec 2026): a catalog railing is now DRAWN as its product (post size, rails, infill, caps),
+// so its rail parts differ by design. The layout must not move: post positions, every non-railing part and the deck.
+const layoutOf = (m) => ({ posts: m.parts.filter((p) => /^(railing-post|stair-rail-post)$/.test(p.kind)).map((p) => [+p.x.toFixed(6), +p.z.toFixed(6)]),
+  other: m.parts.filter((p) => p.group !== 'rail').map((p) => without(p, ['color', 'id'])) });
 const pick = async (page, sel) => { const l = page.locator(sel); assert.equal(await l.count(), 1, sel); await l.click(); await settle(page); };
 const panelText = (page) => page.locator('#stepContent').innerText();
 const finishTab = async (page) => { await step(page, RAIL_STEP); await pick(page, '[data-path="railTab"][data-value="finish"]');
@@ -30,14 +34,14 @@ test('Stage D: switching to RDI applies Avalon · square balusters · Matte Blac
   await pick(page, '[data-rail-brand="rdi-railing"]');
   let q = await intent(page);
   assert.equal(q.catalogRailing.systemId, 'rdi-avalon'); assert.equal(q.catalogRailing.modelId, 'rdi-avalon--square-balusters'); assert.equal(q.catalogRailing.finishId, 'rdi--matte-black');
-  assert.deepEqual(geomOf(model(q)), geomOf(model(q0)), 'railing placement and geometry unchanged');
+  assert.deepEqual(layoutOf(model(q)), layoutOf(model(q0)), 'railing placement (posts) and all other geometry unchanged');
   for (const k of ['railing-post', 'top-rail', 'baluster']) assert.deepEqual((await colors(page)).plan[k].colors, ['#1e1e1f'], k);
-  assert.match(await panelText(page), /Avalon top rail/);
+  assert.match(await panelText(page), /Pellinore or Tristan/);
   await pick(page, '[data-rail-finish="rdi--matte-bronze"]');
   assert.deepEqual((await colors(page)).view3d['railing-post'].colors, ['#4a3d32']);
-  // Cable infill is selectable but clearly marked as not drawn accurately.
+  // Cable infill is selectable and drawn as cables, clearly marked as approximate.
   await pick(page, '[data-rail-model="rdi-avalon--cable-rail"]');
-  assert.match(await panelText(page), /Not drawn accurately yet/);
+  assert.match(await panelText(page), /3D shown approximately/);
   // Families with no black and no published standard ask for a finish before applying.
   await pick(page, '[data-rail-system="rdi-bella-premier"]');
   assert.match(await panelText(page), /Choose a finish/);
@@ -74,7 +78,7 @@ test('Stage D: per-edge and per-stair railings; Westbury asks before replacing c
   const r = await reopen(h, saved.file);
   assert.deepEqual((await intent(r.page)).catalogRailing, (await intent(page)).catalogRailing);
   assert.deepEqual((await colors(r.page)).plan, (await colors(page)).plan);
-  assert.deepEqual(geomOf(model(await intent(page))), geomOf(model(q0)));
+  assert.deepEqual(layoutOf(model(await intent(page))), layoutOf(model(q0)));
   assert.deepEqual(errors, []); assert.deepEqual(r.errors, []);
 });
 
@@ -91,7 +95,7 @@ test('Stage D: AOS wood railing defaults (T-top + black aluminum, in-deck posts)
   assert.equal(q.catalogRailing.modelId, 'aos-wood-railing--ttop-alum'); assert.equal(q.catalogRailing.mounting, 'in-deck');
   assert.equal(q.catalogRailing.finishId, 'aos-wood--brown-treated', 'composite/concept decking → brown treated lumber');
   assert.equal(q.catalogRailing.edges[edge].finishId, 'westbury--bronze-fine-texture', 'custom edge kept');
-  assert.match(await panelText(page), /Not drawn accurately yet/);
+  assert.match(await panelText(page), /AOS wood railing \(owner specification\)/);
   await pick(page, '[data-rail-mount="face-mount"]');
   assert.equal((await intent(page)).catalogRailing.mounting, 'face-mount');
   await step(page, 7);

@@ -37,6 +37,59 @@ function create(cat){
   const s=ref&&ref.stair,own=s&&r.stairs&&r.stairs[s.id];const edge=s?s.edge:ref&&ref.edge;
   return own||(Number.isInteger(edge)&&r.edges&&r.edges[edge])||r;}
  function rail(q,ref){const p=railPick(q,ref);const f=p&&finishes.get(p.finishId);return f?f.look.hex:null;}
+ // ---- Railing system improvements (V5.3 R, 5 Dec 2026): product railing GEOMETRY profiles -----------------------------
+ // The engine keeps one railing LAYOUT (post positions, rail lines, openings, stair runs) for every product; a profile
+ // only describes what is drawn on that layout for the selected system/model: post size, rail profiles, infill type and
+ // spacing, caps, wood T-top/standard caps, stair handrails, and separate post/infill finishes. Dimensions in inches.
+ // fidelity: 'manufacturer' = dimensions from the product library (manufacturer documents); 'aos' = owner-approved AOS
+ // wood specification; 'approximate' = representative profile, not the exact manufacturer part (listed for the owner).
+ // No profile (null) -> the engine draws its original generic railing unchanged.
+ const ALU={archetype:'picket',postW:2.5,capStyle:'flat',topW:1.75,topH:1.375,botW:1.75,botH:1.25,inShape:'square',inW:.75};
+ const PROFILE={
+  'westbury-tuscany':{...ALU,fidelity:'manufacturer',dims:'Tuscany top rail 1-3/4 x 1-3/8 in., bottom rail 1-3/4 x 1-1/4 in., 3/4 in. balusters (Westbury). Post size: 2-1/2 in. shown; 2 in. where approved (owner W07).',
+   models:{'westbury-tuscany--c101':{inShape:'round'}},separatePostFinish:true,separateInfillFinish:'verify'},
+  'westbury-riviera':{...ALU,fidelity:'approximate',midRail:{w:1.75,h:1.25,drop:5},dims:'Three-rail Riviera: rail sizes from Westbury; mid-rail position and the R/I/II/III/IV pattern differences are approximate (manufacturer images needed).',
+   models:Object.fromEntries(['c301','c301r','c311','c321','c331','c341'].map(m=>['westbury-riviera--'+m,{inShape:'round'}])),separatePostFinish:true,separateInfillFinish:'verify'},
+  'westbury-montego':{...ALU,fidelity:'approximate',dims:'Montego curved architectural balusters drawn as straight balusters (held from sales, owner W04).'},
+  'westbury-verticable':{...ALU,archetype:'cable-v',fidelity:'approximate',cableOC:3.875,dims:'VertiCable: vertical 1/8 in. cables with 5/8 in. round balusters, drawn as evenly spaced vertical cables.'},
+  'westbury-bella-cavo':{...ALU,archetype:'cable-h',fidelity:'approximate',cableOC:3,dims:'Bella Cavo: horizontal 1/8 in. cables at 3 in. on center (Westbury); post and rail profiles approximate.'},
+  'westbury-veranda':{...ALU,archetype:'glass',fidelity:'approximate',dims:'Veranda: 1/4 in. tempered glass panel between rails (Westbury); clips and rail profiles approximate.'},
+  'westbury-sorrento':{...ALU,archetype:'mesh',fidelity:'approximate',dims:'Sorrento: welded stainless mesh panel drawn as a see-through panel; mesh pattern not drawn. No matching stair section (owner W11).'},
+  'rdi-avalon':{...ALU,topW:2.25,topH:1.75,botW:1.5,botH:1.25,fidelity:'approximate',dims:'Avalon: 2-1/2 in. posts and 3/4 in. square balusters (RDI). Top rail (Pellinore or Tristan) and bottom rail profiles are approximate until AOS confirms the top rail.',
+   models:{'rdi-avalon--cable-rail':{archetype:'cable-h',cableOC:3},'rdi-avalon--horizontal-rod-matte-bla':{archetype:'rod-h',rodW:.5,cableOC:3.5},'rdi-avalon--square-balusters-2-to-3':{midRail:{w:1.5,h:1.25,drop:4.5}}}},
+  'rdi-excalibur':{...ALU,postW:3,topW:1.5,topH:1.25,botW:1.5,botH:1.25,fidelity:'approximate',dims:'MetalWorks Excalibur steel: welded panel profiles approximate.',models:{'rdi-excalibur--latitudes-horizontal-wel':{archetype:'rod-h',rodW:.5,cableOC:4}}},
+  'rdi-elevation':{...ALU,archetype:'cable-h',postW:2,postD:4,topW:2.5,topH:1.5,cableOC:3,fidelity:'approximate',dims:'Elevation cable rail: 2 x 4 in. posts (RDI); flat top rail and cable spacing approximate.'},
+  'rdi-fusion':{archetype:'picket',postW:3,capStyle:'flat',topW:3.5,topH:2.25,botW:2.5,botH:1.75,inShape:'square',inW:1.25,fidelity:'approximate',dims:'Fusion composite: 3 x 3 in. post kits (RDI); rail and baluster profiles approximate.'},
+  'rdi-transform':{archetype:'picket',postW:4,capStyle:'flat',topW:3.5,topH:2.5,botW:2.5,botH:1.75,inShape:'square',inW:1.25,fidelity:'approximate',dims:'Transform composite: post sleeve, top rail (Presence/Emerge/Aspire) and baluster profiles approximate.',
+   models:{'rdi-transform--black-round-aluminum-bal':{inShape:'round',inW:.75,infillHex:'#1d1d1f'},'rdi-transform--cable-rail':{archetype:'cable-h',cableOC:3}}},
+  'rdi-overlook':{archetype:'picket',postW:4,capStyle:'flat',topW:3.5,topH:2.5,botW:2.5,botH:1.75,inShape:'square',inW:1.25,tTop:{w:5.5,h:1},fidelity:'approximate',dims:'Overlook T-top: 4 x 4 in. post sleeves (RDI); T-top board and rail profiles approximate.',
+   models:{'rdi-overlook--black-round-aluminum-bal':{inShape:'round',inW:.75,infillHex:'#1d1d1f'}}},
+  'rdi-bella-premier':{archetype:'picket',postW:4,capStyle:'flat',topW:3.5,topH:2.5,botW:2.5,botH:1.75,inShape:'square',inW:1.25,fidelity:'approximate',dims:'Bella Premier composite: profiles approximate.',
+   models:{'rdi-bella-premier--black-round-aluminum-bal':{inShape:'round',inW:.75,infillHex:'#1d1d1f'}}},
+  'rdi-endurance':{archetype:'picket',postW:4,capStyle:'flat',topW:3.5,topH:3.5,botW:3.5,botH:2.5,inShape:'square',inW:1.5,fidelity:'approximate',dims:'Endurance vinyl: post sleeve, rail and baluster profiles approximate.',
+   models:{'rdi-endurance--black-round-aluminum-bal':{inShape:'round',inW:.75,infillHex:'#1d1d1f'},'rdi-endurance--turned-balusters':{inShape:'square',fidelity:'approximate'},'rdi-endurance--glass-slats-level-only':{archetype:'glass'}}},
+  'rdi-finyl-line':{archetype:'picket',postW:4,capStyle:'flat',topW:3.5,topH:3.5,botW:3.5,botH:2.5,inShape:'square',inW:1.5,fidelity:'approximate',dims:'Finyl Line vinyl: profiles approximate; Chippendale, Freeport and screen panels are not drawn (shown as balusters).',
+   models:{'rdi-finyl-line--black-round-aluminum-bal':{inShape:'round',inW:.75,infillHex:'#1d1d1f'}}},
+  // AOS wood railing (owner D4): 4x4 posts; T-top = flat 2x6 cap over a vertical 2x4 upper rail; standard = flat 2x4 cap over
+  // a vertical 2x4 upper rail; vertical 2x4 lower rail 3 in. above the decking; 2x2 wood balusters face-mounted outside the
+  // rails (default) or between them, or round black aluminum balusters between the rails; continuous cap over the posts
+  // (default) or exposed post tops with flat (default) or pyramid wood caps; stairs: sloped cap of the same style and a
+  // separate 1-1/2 in. round satin-black handrail on stand-off brackets on the inside post faces, 36 in. above the nosings.
+  'aos-wood-railing':{archetype:'wood',postW:3.5,fidelity:'aos',dims:'AOS wood railing per owner D4: 4x4 posts, 2x6 (T-top) or 2x4 (standard) flat cap over a vertical 2x4 upper rail, vertical 2x4 lower rail 3 in. above the decking, 2x2 wood or round black aluminum balusters at 3-3/4 in. clear, 36 in. to the top of the cap. Aluminum baluster diameter (3/4 in. shown) and handrail bracket product to be identified.',
+   topW:1.5,topH:3.5,botW:1.5,botH:3.5,botGap:3,inShape:'square',inW:1.5,
+   models:{'aos-wood-railing--ttop-wood':{cap:{w:5.5,h:1.5}},'aos-wood-railing--std-wood':{cap:{w:3.5,h:1.5}},
+    'aos-wood-railing--ttop-alum':{cap:{w:5.5,h:1.5},inShape:'round',inW:.75,mountIn:'between',infillHex:'#1d1d1f'},'aos-wood-railing--std-alum':{cap:{w:3.5,h:1.5},inShape:'round',inW:.75,mountIn:'between',infillHex:'#1d1d1f'}},
+   handrail:{dia:1.5,hex:'#26272a',heightIn:36,standoffIn:1.5}},
+ };
+ function railProfile(q,ref){const p=railPick(q,ref);if(!p||!p.systemId)return null;const base=PROFILE[p.systemId];if(!base)return null;
+  const s=systems.get(p.systemId),m=base.models&&base.models[p.modelId]||{},f=finishes.get(p.finishId),hex=f?f.look.hex:null;if(!hex)return null;
+  const out={...base,...m,systemId:p.systemId,modelId:p.modelId||null,finishId:p.finishId,models:undefined};
+  out.render=(s&&(s.models.find(x=>x.id===p.modelId)||{}).render)||(s&&s.render)||'approximate';
+  if(out.render==='placeholder'&&out.fidelity==='manufacturer')out.fidelity='approximate';
+  const pf=p.postFinishId&&base.separatePostFinish&&finishes.get(p.postFinishId),inf=p.infillFinishId&&base.separateInfillFinish&&finishes.get(p.infillFinishId);
+  out.colors={rail:hex,post:pf?pf.look.hex:hex,infill:out.infillHex||(inf?inf.look.hex:hex),cap:hex,handrail:base.handrail?base.handrail.hex:hex};
+  if(out.archetype==='wood'){out.mount=out.mountIn||(p.balusterMount==='between'?'between':'face');out.postTop=['flat','pyramid'].includes(p.postTop)?p.postTop:'continuous';out.capStyle=out.postTop==='continuous'?'none':out.postTop;}
+  return out;}
  // Subtle deterministic board-to-board variation for decking (3D only). Owner visual corrections C2 (4 Dec 2026): the
  // renderer passes one value h in [0,1) per PHYSICAL board (all clipped pieces of a board share it), so a board is one
  // tone end to end; each color has four variants toward its catalog hi/lo tones, amplitude from the dataset's
@@ -60,7 +113,7 @@ function create(cat){
  // width and thickness) for the engine's fascia geometry; null (engine default: nominal 1x12 lumber) when no product is
  // selected or the collection lists no fascia. Geometry of the deck itself never depends on this.
  function fascia(q){const p=deckPick(q);if(!p)return null;const l=deckLine.get(p.lineId);return l&&l.fasciaProfile?{...l.fasciaProfile,lineId:l.id}:null;}
- return {deck,rail,shade,style,fascia,deckPick,deckUnchosen,NEUTRAL,railPick,deckColor:id=>deckColor.get(id)||null,line:id=>deckLine.get(id)||null,brandOfLine:id=>deckBrand.get(id)||null,
+ return {deck,rail,railProfile,PROFILE,shade,style,fascia,deckPick,deckUnchosen,NEUTRAL,railPick,deckColor:id=>deckColor.get(id)||null,line:id=>deckLine.get(id)||null,brandOfLine:id=>deckBrand.get(id)||null,
   finish:id=>finishes.get(id)||null,system:id=>systems.get(id)||null,railBrand:id=>railBrand.get(id)||null};
 }
 global.AOSAppearance={create};

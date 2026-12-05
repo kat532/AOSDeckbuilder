@@ -107,20 +107,23 @@ test('C1 the previously unreachable controls work on a phone: divider tools, rai
   assert.equal(await page.locator('#dividerConfirm').isVisible(), true, 'remove-all confirmation opened');
   await page.screenshot({ path: path.join(SHOTS, 'v53c1-phone-divider-remove-all-confirm.png') });
   await page.locator('#dividerConfirm .cancel').click(); await page.waitForTimeout(150);
-  // Railing finish: choose Bronze for every railed edge from the bottom of the panel, then undo/redo.
+  // Railing style (railing system improvements, 5 Dec 2026): choose Bronze Fine Texture for every railing from the bottom of
+  // the panel (Westbury asks whether the custom edge keeps its own color: keep it), then undo/redo.
   await stateFn('7 Railings · finish, all edges')(page); await swipeUp();
   await page.screenshot({ path: path.join(SHOTS, 'v53c1-phone-railing-finish-scrolled.png') });
-  await tapEl('[data-path="railColor"][data-value="Bronze"]');
-  assert.equal(await page.locator('#stepContent [data-path="railColor"][data-value="Bronze"]').getAttribute('class').then(c => /selected/.test(c)), true, 'Bronze selected');
+  const BZ = '[data-rail-finish="westbury--bronze-fine-texture"]', BK = '[data-rail-finish="westbury--black-fine-texture"]';
+  await page.locator(`#stepContent ${BZ}`).scrollIntoViewIfNeeded(); await tapEl(BZ); await page.waitForTimeout(300);
+  if (await page.locator('#dividerConfirm').isVisible()) { await page.locator('#dividerConfirm .cancel').click(); await page.waitForTimeout(250); }
+  assert.equal(await page.locator(`#stepContent ${BZ}`).getAttribute('class').then(c => /selected/.test(c)), true, 'Bronze selected');
   const sc = await page.evaluate(() => document.getElementById('stepContent').scrollTop); assert.ok(sc > 0, 'the panel keeps its scroll position after the change re-renders it');
   await page.locator('#undoBtn').click(); await page.waitForTimeout(250);
-  assert.equal(/selected/.test(await page.locator('#stepContent [data-path="railColor"][data-value="Textured Black"]').getAttribute('class')), true, 'undo restores Textured Black');
+  assert.equal(/selected/.test(await page.locator(`#stepContent ${BK}`).getAttribute('class')), true, 'undo restores Black Fine Texture (the saved Textured Black)');
   await page.locator('#redoBtn').click(); await page.waitForTimeout(250);
-  assert.equal(/selected/.test(await page.locator('#stepContent [data-path="railColor"][data-value="Bronze"]').getAttribute('class')), true, 'redo');
-  // The 3D view follows (rail parts take the new color).
+  assert.equal(/selected/.test(await page.locator(`#stepContent ${BZ}`).getAttribute('class')), true, 'redo');
+  // The 3D view follows (rail parts take the new color; stairs on the custom White edge keep White).
   await page.locator('#mode3d').click(); await page.waitForTimeout(400);
   const rails = await page.evaluate(() => window.AOSDeckStudioTest.scene3d().parts.filter(p => /^stair-(top-rail|bottom-rail|baluster|rail-post)$/.test(p.kind)).map(p => p.color));
-  assert.ok(rails.length && rails.includes('#635849') && !rails.includes('#20272c'), '3D stair railings follow: Bronze, no Textured Black left');
+  assert.ok(rails.length && rails.includes('#4d4035') && !rails.includes('#1c1c1d') && !rails.includes('#20272c'), '3D stair railings follow: Bronze, no black left');
   await page.locator('#mode2d').click();
   // Framing measurements button at the bottom of Framing & Ledger.
   await stateFn('3 Framing & Ledger')(page); await swipeUp(); await tapEl('[data-action="framing-details"]');

@@ -179,12 +179,12 @@ test('C2 step 8 opens in 2D Plan, can switch to 3D; add, select, move, resize, r
 test('C2 Undo/Redo works across step changes (patio in step 8, railing in step 7, height in step 2)', async () => {
   const { ctx, page, errors } = await newPage();
   await openDesign(page, { ...CENSUS_DESIGN, surfaces: [] });
-  const snap = async () => { const d = await page.evaluate(() => ({ s: window.AOSDeckStudioTest.property().surfaces })); const f = (await saveFile(page)).design; return { surfaces: d.s, railColor: f.railColor, height: f.height }; };
+  const snap = async () => { const d = await page.evaluate(() => ({ s: window.AOSDeckStudioTest.property().surfaces })); const f = (await saveFile(page)).design; return { surfaces: d.s, railFinish: f.catalogRailing ? f.catalogRailing.finishId : f.railColor, height: f.height }; };
   const s0 = await snap();
   await step(page, 8); await page.locator('#stepContent [data-action="surface-add"][data-value="patio"]').click(); await page.waitForTimeout(250); const s1 = await snap();
-  await step(page, 5); await page.locator('#stepContent [data-path="railTab"][data-value="finish"]').click(); await page.locator('#stepContent [data-path="railColor"][data-value="Bronze"]').click(); await page.waitForTimeout(250); const s2 = await snap();
+  await step(page, 5); await page.locator('#stepContent [data-path="railTab"][data-value="finish"]').click(); await page.locator('#stepContent [data-rail-finish="westbury--bronze-fine-texture"]').click(); await page.waitForTimeout(250); if (await page.locator('#dividerConfirm').isVisible()) { await page.locator('#dividerConfirmAccept').click(); await page.waitForTimeout(250); } const s2 = await snap();
   await step(page, 1); const hgt = page.locator('#stepContent input[data-field="height"]'); await hgt.fill('7'); await hgt.dispatchEvent('change'); await page.waitForTimeout(300); const s3 = await snap();
-  assert.equal(s1.surfaces.length, 1); assert.equal(s2.railColor, 'Bronze'); assert.equal(s3.height, 7);
+  assert.equal(s1.surfaces.length, 1); assert.equal(s2.railFinish, 'westbury--bronze-fine-texture'); assert.equal(s3.height, 7);
   for (const [want, label] of [[s2, 'height'], [s1, 'railing color'], [s0, 'patio']]) { await page.locator('#undoBtn').click(); await page.waitForTimeout(250); assert.deepEqual(await snap(), want, `undo ${label} (from step ${(await header(page)).counter})`); }
   await step(page, 8); assert.equal(await page.locator('#stepContent [data-action="surface-remove"]').count(), 0, 'step 8 shows no patio after undo');
   for (const [want, label] of [[s1, 'patio'], [s2, 'railing color'], [s3, 'height']]) { await page.locator('#redoBtn').click(); await page.waitForTimeout(250); assert.deepEqual(await snap(), want, `redo ${label}`); }
