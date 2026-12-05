@@ -287,10 +287,10 @@ test('C4 existing exports still work beside the PDF: customer concept (.html), d
   const pj = JSON.parse((await download(page, async () => { await page.locator('#openBtn').click(); await page.locator('#projectsDialog [data-action="project-download"]').click(); })).buf.toString()); await page.keyboard.press('Escape');
   delete pj.date; delete j.date; assert.deepEqual(pj, j);
   await page.locator('#saveBtn').click(); await page.waitForTimeout(300); assert.match(await page.locator('#toast').innerText(), /Saved/);
-  assert.equal(await page.locator('#stepContent [data-action="adjust"]').count(), 8);
+  assert.equal(await page.locator('#stepContent [data-action="adjust"]').count(), 9);
   await page.locator('#stepContent [data-path="reviewMode"][data-value="internal"]').click(); assert.equal(await page.locator('#stepContent [data-action="pdf-preview"]').count(), 1, 'the PDF preview is also offered in Internal mode');
   await page.locator('#stepContent [data-path="reviewMode"][data-value="customer"]').click();
   await page.locator('#stepContent [data-action="adjust"][data-adjust="8"]').click(); await page.locator('#stepContent [data-action="return-review"]').click(); await page.waitForTimeout(200);
-  assert.equal(await page.locator('#progressText').innerText(), 'Step 9 of 9');
+  assert.equal(await page.locator('#progressText').innerText(), 'Step 10 of 10');
   assert.deepEqual(errors, []); await ctx.close();
 });

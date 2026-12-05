@@ -122,9 +122,12 @@ const pr = pv.systems.find((s) => s.id === 'rdi-privacy-rail'), fs_ = pv.systems
 const privacy = {
   finishes: pFin, defaults: pcfg.defaults, workflow: pcfg.workflow,
   privacyRail: { id: pr.id, name: pr.name, listing: pr.salesListing, reason: pr.salesListingReason, moduleWidthFt: pr.moduleWidthFt, isGuard: pr.isGuard,
-    configurations: pr.configurations, frameFinishIds: pr.frameFinishIds, infillFinishIds: pr.infillFinishIds, placement: pr.aosPlacement },
+    configurations: pr.configurations, frameFinishIds: pr.frameFinishIds, infillFinishIds: pr.infillFinishIds, placement: pr.aosPlacement,
+    // Privacy & Screens step (owner, 5 Dec 2026): manufacturer dimensions, SKUs and install references the step draws and counts.
+    posts: pr.posts, infillBoardIn: pr.infillBoardIn, infillPackCount: pr.infillPackCount, installReference: pr.installReference, skus: pr.skus },
   freestyle: { id: fs_.id, name: fs_.name, listing: fs_.salesListing, reason: fs_.salesListingReason, isGuard: fs_.isGuard, frameFinish: fs_.frameFinish,
-    panels: fs_.panels.map((p) => ({ id: p.id, name: p.pattern, size: p.size, actualIn: p.actualIn, colors: Object.keys(p.colors || {}) })), placement: fs_.aosPlacement },
+    panels: fs_.panels.map((p) => ({ id: p.id, name: p.pattern, size: p.size, actualIn: p.actualIn, colors: Object.keys(p.colors || {}), skus: p.colors || {} })), placement: fs_.aosPlacement,
+    frames: fs_.frames, frameFacts: fs_.frameFacts },
 };
 
 const catalog = {

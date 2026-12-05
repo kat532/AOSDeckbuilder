@@ -64,18 +64,18 @@ for (const shape of ['rectangle', 'square', 'L', 'T', 'U']) {
 }
 
 // V5.3 C2: nine steps (Patio & Walkway added before Review; Stairs is titled Stairs & Landings).
-test('all 9 steps can be walked forward and back', async () => {
+test('all 10 steps can be walked forward and back', async () => {
   const { ctx, page, errors } = await openApp();
   await chooseShape(page, 'rectangle');
   const titles = [];
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < 10; i++) {
     titles.push(await page.locator('#stepTitle').innerText());
     await page.screenshot({ path: path.join(SHOTS, `step-${i + 1}.png`) });
-    if (i < 8) await page.locator('#nextBtn').click();
+    if (i < 9) await page.locator('#nextBtn').click();
   }
-  assert.deepEqual(titles.map(t => t.trim()), ['Shape & Size', 'House & Height', 'Framing & Ledger', 'Stairs & Landings', 'Decking Layout', 'Decking Selection', 'Railings', 'Patio & Walkway', 'Review & Present']);
-  for (let i = 0; i < 8; i++) await page.locator('#backBtn').click();
-  assert.match(await stepText(page), /Step 1 of 9/);
+  assert.deepEqual(titles.map(t => t.trim()), ['Shape & Size', 'House & Height', 'Framing & Ledger', 'Stairs & Landings', 'Decking Layout', 'Decking Selection', 'Railings', 'Privacy & Screens', 'Patio & Walkway', 'Review & Present']);
+  for (let i = 0; i < 9; i++) await page.locator('#backBtn').click();
+  assert.match(await stepText(page), /Step 1 of 10/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -156,8 +156,8 @@ test('V5.0 files saved before this change still open', async () => {
 test('phone viewport: app loads and every step renders', async () => {
   const { ctx, page, errors } = await openApp({ width: 390, height: 844 });
   await chooseShape(page, 'rectangle');
-  for (let i = 0; i < 8; i++) await page.locator('#nextBtn').click(); // V5.3 C2: Review is now the 9th step
-  assert.match(await stepText(page), /Step 9 of 9/);
+  for (let i = 0; i < 9; i++) await page.locator('#nextBtn').click(); // V5.3 C2: Review is the last step (10th since Privacy & Screens)
+  assert.match(await stepText(page), /Step 10 of 10/);
   await page.screenshot({ path: path.join(SHOTS, 'phone-review.png') });
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   assert.ok(overflow <= 1, `horizontal overflow ${overflow}px`);
@@ -461,7 +461,7 @@ async function reviewRow(page, tab, key) {
 
 test('steps: locked until a shape exists, then every step can be opened directly', async () => {
   const { ctx, page, errors } = await openApp();
-  assert.equal(await page.locator('#stepdots [data-step]').count(), 9); // V5.3 C2: nine steps
+  assert.equal(await page.locator('#stepdots [data-step]').count(), 10); // ten steps (Privacy & Screens added)
   assert.equal(await stepBtn(page, 'Railings').isDisabled(), true);
   await chooseShape(page, 'rectangle');
   await stepBtn(page, 'Railings').click();

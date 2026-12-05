@@ -139,6 +139,21 @@ function create(cat){
   const cap=p.drinkRail,capHex=cap==='field'||cap==='frame'||cap==='lumber'?null:hexOf(cap);
   return {kind:D.kind,name:D.name,status:D.status,note:D.note||'',adapterW:D.widthIn||3.25,adapterH:D.kind==='adapter'?(D.heightIn||.5):0,lengthsIn:D.lengthsIn||[],piecesPerKit:D.piecesPerKit||1,
    capW:CAP_BOARD.w,capT:CAP_BOARD.t,cap,capRole:cap==='field'||cap==='frame'?cap:null,capHex,capName:capHex?deckColor.get(cap)?.name:cap==='frame'?'border color':cap==='lumber'?'2x6 lumber':'decking color'};}
+ // Privacy & Screens (owner, 5 Dec 2026): the saved selections (q.privacy) resolved against the RDI privacy records.
+ //  q.privacy = { rail: { <edge>: { configurationId, frameFinishId, infillFinishId } },
+ //                screens: [ { id, edge, offset, setback, panelId, color, panels } ], reviewAck }
+ // Nothing here is added by default (PS-Q02). Privacy Rail is not a verified guard (library isGuard 'not-assumed').
+ const PV=cat?.privacy||null,pvHex=id=>PV?.finishes?.[id]?.look?.hex||null,pvName=id=>PV?.finishes?.[id]?.name||'';
+ function privacy(q){const x=q&&q.privacy;if(!PV||!x||typeof x!=='object')return null;const pr=PV.privacyRail,fs=PV.freestyle,ir=pr.installReference||{};
+  const rail=[];for(const [k,v] of Object.entries(x.rail||{})){const cfg=pr.configurations.find(c=>c.id===v?.configurationId);if(!cfg||!/^\d+$/.test(k))continue;
+   const fr=pr.frameFinishIds.includes(v.frameFinishId)?v.frameFinishId:PV.defaults.privacyRail.frameFinishId,inf=pr.infillFinishIds.includes(v.infillFinishId)?v.infillFinishId:PV.defaults.privacyRail.infillFinishId;
+   rail.push({edge:Number(k),cfg:{...cfg,screen:/screen-top/.test(cfg.id)?'top':/screen-bottom/.test(cfg.id)?'bottom':null},frameFinishId:fr,infillFinishId:inf,frameHex:pvHex(fr),infillHex:pvHex(inf),frameName:pvName(fr),infillName:pvName(inf),screenHex:pvHex('rdi-screen--black')});}
+  const screens=[];for(const sc of Array.isArray(x.screens)?x.screens:[]){const panel=fs.panels.find(p=>p.id===sc?.panelId);if(!panel||!Number.isInteger(sc.edge))continue;
+   const max=panel.size==='3x6'?2:3,n=Math.max(1,Math.min(max,Math.round(Number(sc.panels)||1))),color=panel.colors.includes(sc.color)?sc.color:null;
+   screens.push({id:String(sc.id||''),edge:sc.edge,offset:Number(sc.offset)||0,setback:Math.max(.5,Math.min(6,Number(sc.setback)||1)),panel,panels:n,maxPanels:max,color,colorHex:color?pvHex('rdi-screen--'+color.toLowerCase()):'#9aa0a6',frameHex:pvHex('rdi-privacy--matte-black')||'#1e1e1f'});}
+  return {guardVerified:pr.isGuard==='verified',rail,screens,reviewAck:Boolean(x.reviewAck),
+   railSpec:{postAlongIn:(pr.posts?.endMidIn||[2,4])[0],postAcrossIn:(pr.posts?.endMidIn||[2,4])[1],cornerIn:(pr.posts?.cornerIn||[3.3])[0],railLengthIn:ir.railLengthIn||66.875,boardIn:(pr.infillBoardIn||[6])[0],packCount:pr.infillPackCount||6},
+   skus:pr.skus||{},frames:fs.frames||[]};}
  function railProfile(q,ref){const p=railPick(q,ref);if(!p||!p.systemId)return null;const base=PROFILE[p.systemId];if(!base)return null;
   const s=systems.get(p.systemId),m=base.models&&base.models[p.modelId]||{},f=finishes.get(p.finishId),hex=f?f.look.hex:null;if(!hex)return null;
   const out={...base,...m,systemId:p.systemId,modelId:p.modelId||null,finishId:p.finishId,models:undefined};
@@ -174,7 +189,7 @@ function create(cat){
  // width and thickness) for the engine's fascia geometry; null (engine default: nominal 1x12 lumber) when no product is
  // selected or the collection lists no fascia. Geometry of the deck itself never depends on this.
  function fascia(q){const p=deckPick(q);if(!p)return null;const l=deckLine.get(p.lineId);return l&&l.fasciaProfile?{...l.fasciaProfile,lineId:l.id}:null;}
- return {deck,rail,railProfile,railSpan,railDrink,PROFILE,designs,designOf,shade,style,fascia,deckPick,deckUnchosen,NEUTRAL,railPick,deckColor:id=>deckColor.get(id)||null,line:id=>deckLine.get(id)||null,brandOfLine:id=>deckBrand.get(id)||null,
+ return {deck,rail,railProfile,railSpan,railDrink,privacy,PROFILE,designs,designOf,shade,style,fascia,deckPick,deckUnchosen,NEUTRAL,railPick,deckColor:id=>deckColor.get(id)||null,line:id=>deckLine.get(id)||null,brandOfLine:id=>deckBrand.get(id)||null,
   finish:id=>finishes.get(id)||null,system:id=>systems.get(id)||null,railBrand:id=>railBrand.get(id)||null};
 }
 global.AOSAppearance={create};

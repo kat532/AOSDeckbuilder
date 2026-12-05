@@ -16,7 +16,7 @@ const OLD_YARD = '2 House & Height · Patio & walkway', NEW_YARD = '8 Patio & Wa
 const OLD_REVIEW = '8 Review & Present', NEW_REVIEW = '9 Review & Present';
 
 function expectedChrome(chrome) {
-  const out = []; for (const k of chrome) { if (k === 'button data-step=7') out.push('button data-step=8'); out.push(k); }
+  const out = []; for (const k of chrome) { if (k === 'button data-step=7') out.push('button data-step=9', 'button data-step=8'); out.push(k); }
   return out;
 }
 // states: { name: [control, ...] } where control has .key (and .hidden).

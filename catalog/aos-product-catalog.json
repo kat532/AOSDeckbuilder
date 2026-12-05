@@ -4352,6 +4352,111 @@
      "aos-privacy-screens-spec-2026-11-11"
     ],
     "note": "Unchanged by D-06: Privacy Rail stays perimeter-only at first."
+   },
+   "posts": {
+    "endMidIn": [
+     2,
+     4
+    ],
+    "cornerIn": [
+     3.3,
+     3.3
+    ],
+    "mount": "surface mount"
+   },
+   "infillBoardIn": [
+    6,
+    66
+   ],
+   "infillPackCount": 6,
+   "installReference": {
+    "status": "verified",
+    "src": [
+     "rdi-privacy-install",
+     "rdi-privacy-faq"
+    ],
+    "postSpacingInsideToInsideMaxIn": {
+     "panel<=48": 64,
+     "48-54": 50,
+     "54-60": 38,
+     "66-72": 30
+    },
+    "spacingNote": "Manual gives inside-edge-to-inside-edge spacing; shorter spans 'may be needed' in wind-load areas per this table.",
+    "woodDeck": {
+     "blocking": "min. two 2x8 blocks under each post (min. 4 in solid blocking), each fastened with >=3 #10 x 3-1/2 in deck screws",
+     "bolts": "3/8 in stainless or hot-dip galvanized, min. 6 in long, through decking + blocking + 1/8 in sandwich plate"
+    },
+    "concrete": "3/8 in masonry anchors (sold separately); posts have attached mounting plates",
+    "codeStatement": "Manual: 'designed to meet IBC code requirements'. It does not state the product may serve as a guard.",
+    "heightsIn": {
+     "full": 72,
+     "half": 42,
+     "halfCut": 36
+    },
+    "railLengthIn": 66.875,
+    "infillBoardLengthIn": 66
+   },
+   "skus": {
+    "railKit": {
+     "full": {
+      "White": "73042844",
+      "Matte Black": "73042828"
+     },
+     "half": {
+      "White": "73042845",
+      "Matte Black": "73042827"
+     }
+    },
+    "posts": {
+     "42-end": {
+      "White": "73042839",
+      "Matte Black": "73042834"
+     },
+     "42-mid": {
+      "White": "73042840",
+      "Matte Black": "73042832"
+     },
+     "42-corner": {
+      "White": "73042838",
+      "Matte Black": "73042833"
+     },
+     "72-end": {
+      "White": "73042842",
+      "Matte Black": "73042837"
+     },
+     "72-mid": {
+      "White": "73042843",
+      "Matte Black": "73042835"
+     },
+     "72-corner": {
+      "White": "73042841",
+      "Matte Black": "73042836"
+     }
+    },
+    "decorativePanelAdapter": {
+     "White": "73044016",
+     "Matte Black": "73044015"
+    },
+    "gates": {
+     "42": {
+      "White": "73045453",
+      "Matte Black": "73044980"
+     },
+     "72": {
+      "White": "73045454",
+      "Matte Black": "73044981"
+     }
+    },
+    "latches": {
+     "gravity": {
+      "White": "73025491",
+      "Matte Black": "73028060"
+     },
+     "twoSidedLocking": {
+      "White": "73050188",
+      "Matte Black": "73050187"
+     }
+    }
    }
   },
   "freestyle": {
@@ -4375,7 +4480,12 @@
       "Black",
       "White",
       "Umber"
-     ]
+     ],
+     "skus": {
+      "Black": "73042822",
+      "White": "73042821",
+      "Umber": "73055917"
+     }
     },
     {
      "id": "rdi-screen--morse-2x4",
@@ -4389,7 +4499,11 @@
      "colors": [
       "Black",
       "White"
-     ]
+     ],
+     "skus": {
+      "Black": "73004796",
+      "White": "73004795"
+     }
     },
     {
      "id": "rdi-screen--sprig-2x4",
@@ -4404,7 +4518,12 @@
       "Black",
       "White",
       "Umber"
-     ]
+     ],
+     "skus": {
+      "Black": "73004791",
+      "White": "73004790",
+      "Umber": "73055918"
+     }
     },
     {
      "id": "rdi-screen--sanibel-2x4",
@@ -4418,7 +4537,11 @@
      "colors": [
       "Black",
       "Umber"
-     ]
+     ],
+     "skus": {
+      "Black": "73050358",
+      "Umber": "73050359"
+     }
     },
     {
      "id": "rdi-screen--aztek-2x4",
@@ -4431,7 +4554,10 @@
      ],
      "colors": [
       "Black"
-     ]
+     ],
+     "skus": {
+      "Black": "73055263"
+     }
     },
     {
      "id": "rdi-screen--freesia-2x4",
@@ -4444,7 +4570,10 @@
      ],
      "colors": [
       "Black"
-     ]
+     ],
+     "skus": {
+      "Black": "73055262"
+     }
     },
     {
      "id": "rdi-screen--boardwalk-3x6",
@@ -4458,7 +4587,11 @@
      "colors": [
       "Black",
       "White"
-     ]
+     ],
+     "skus": {
+      "Black": "73030561",
+      "White": "73045664"
+     }
     },
     {
      "id": "rdi-screen--sanibel-3x6",
@@ -4471,7 +4604,10 @@
      ],
      "colors": [
       "Black"
-     ]
+     ],
+     "skus": {
+      "Black": "73050460"
+     }
     },
     {
      "id": "rdi-screen--river-rock-3x6",
@@ -4484,7 +4620,10 @@
      ],
      "colors": [
       "Black"
-     ]
+     ],
+     "skus": {
+      "Black": "73045667"
+     }
     },
     {
      "id": "rdi-screen--optic-3x6",
@@ -4497,7 +4636,10 @@
      ],
      "colors": [
       "Black"
-     ]
+     ],
+     "skus": {
+      "Black": "73050083"
+     }
     }
    ],
    "placement": {
@@ -4514,6 +4656,57 @@
     "src": [
      "aos-owner-closure-2026-11-11"
     ]
+   },
+   "frames": [
+    {
+     "id": "fs-frame-2x4-kit",
+     "sku": "73050431",
+     "holds": "up to three 2x4 panels",
+     "postsIncluded": true
+    },
+    {
+     "id": "fs-frame-2x4",
+     "sku": "73055202",
+     "holds": "up to three 2x4 panels",
+     "postsIncluded": false
+    },
+    {
+     "id": "fs-frame-6x3-vertical",
+     "sku": null,
+     "holds": "3x6 panels vertically",
+     "status": "listed-unconfirmed",
+     "src": [
+      "rdi-frame-kit"
+     ],
+     "note": "Listed on the RDI frame-kit page (6' x 3' Vertical Frame Kit); not in the 2026 catalog SKU table."
+    },
+    {
+     "id": "fs-frame-3x6-kit",
+     "sku": "73050434",
+     "holds": "up to two 3x6 panels",
+     "postsIncluded": true
+    },
+    {
+     "id": "fs-line-post-2x4",
+     "sku": "73050432",
+     "purpose": "extend a 2x4 frame run"
+    },
+    {
+     "id": "fs-line-post-3x6",
+     "sku": "73050435",
+     "purpose": "extend a 3x6 frame run"
+    }
+   ],
+   "frameFacts": {
+    "status": "verified",
+    "src": [
+     "rdi-frame-kit",
+     "ms-frame-kit"
+    ],
+    "finish": "Matte Black, AAMA 2604 powder coat",
+    "cutToSize": true,
+    "outerDimensionsIn": null,
+    "note": "Outer dimensions, post size and mounting method are not published on product pages; the 2x4 frame-kit instruction PDF (REV 1.25) exists but could not be retrieved."
    }
   }
  }

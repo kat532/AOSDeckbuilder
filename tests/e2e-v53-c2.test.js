@@ -30,9 +30,9 @@ const CHROME = process.env.CHROME_PATH || '/usr/bin/google-chrome';
 const SHOTS = path.join(ROOT, 'test-results', 'screenshots');
 const BASE_HTML = path.join(os.tmpdir(), `aos-c2-d404af5-${process.pid}.html`);
 const BASE_APP = pathToFileURL(BASE_HTML).href;
-const FLOW = [0, 1, 6, 2, 3, 4, 5, 8, 7];
-const TITLES = ['Shape & Size', 'House & Height', 'Framing & Ledger', 'Stairs & Landings', 'Decking Layout', 'Decking Selection', 'Railings', 'Patio & Walkway', 'Review & Present'];
-const SHORT = ['Shape', 'House', 'Framing', 'Stairs', 'Layout', 'Decking', 'Railings', 'Patio', 'Review'];
+const FLOW = [0, 1, 6, 2, 3, 4, 5, 9, 8, 7];
+const TITLES = ['Shape & Size', 'House & Height', 'Framing & Ledger', 'Stairs & Landings', 'Decking Layout', 'Decking Selection', 'Railings', 'Privacy & Screens', 'Patio & Walkway', 'Review & Present'];
+const SHORT = ['Shape', 'House', 'Framing', 'Stairs', 'Layout', 'Decking', 'Railings', 'Privacy', 'Patio', 'Review'];
 
 let browser;
 test.before(async () => {
@@ -65,7 +65,7 @@ const prop = (page) => page.evaluate(() => window.AOSDeckStudioTest.property());
 const slabs3d = (p) => p.parts3d.filter(x => x.kind === 'concrete-surface');
 
 for (const [name, vp] of [['desktop 1440×900', { width: 1440, height: 900 }], ['tablet portrait 820×1180', { width: 820, height: 1180 }], ['phone 390×844', { width: 390, height: 844 }]]) {
-  test(`C2 ${name}: nine steps forward with Next and back with Back; labels, counters, step bar order and direct jumps`, async () => {
+  test(`C2 ${name}: ten steps forward with Next and back with Back; labels, counters, step bar order and direct jumps`, async () => {
     const { ctx, page, errors } = await newPage(vp);
     await openDesign(page, CENSUS_DESIGN); await step(page, 0);
     // Step bar: nine buttons in display order, each fully on screen and large enough to press.
@@ -77,20 +77,20 @@ for (const [name, vp] of [['desktop 1440×900', { width: 1440, height: 900 }], [
     const progressRight = await page.evaluate(() => document.querySelector('.progressbar').scrollWidth - document.querySelector('.progressbar').clientWidth);
     assert.ok(progressRight <= 1, 'the progress bar does not overflow');
     // Forward.
-    for (let k = 0; k < 9; k++) {
+    for (let k = 0; k < 10; k++) {
       const h = await header(page);
-      assert.equal(h.title, TITLES[k]); assert.equal(h.counter, `Step ${k + 1} of 9`); assert.equal(h.number, `STEP ${String(k + 1).padStart(2, '0')}`);
-      assert.equal(h.next, k < 8 ? `Next ${TITLES[k + 1]} →` : 'Finish Beta Test ✓' /* live beta footer (9aa2933) */); assert.equal(h.backDisabled, k === 0);
+      assert.equal(h.title, TITLES[k]); assert.equal(h.counter, `Step ${k + 1} of 10`); assert.equal(h.number, `STEP ${String(k + 1).padStart(2, '0')}`);
+      assert.equal(h.next, k < 9 ? `Next ${TITLES[k + 1]} →` : 'Finish Beta Test ✓' /* live beta footer (9aa2933) */); assert.equal(h.backDisabled, k === 0);
       assert.equal(await page.locator(`#stepdots [data-step="${FLOW[k]}"]`).getAttribute('aria-current'), 'step');
       if (vp.width === 390) await page.screenshot({ path: path.join(SHOTS, `c2-phone-step-${k + 1}.png`) });
       if (vp.width === 1440) await page.screenshot({ path: path.join(SHOTS, `c2-desktop-step-${k + 1}.png`) });
-      if (k < 8) { await page.locator('#nextBtn').click(); await page.waitForTimeout(200); }
+      if (k < 9) { await page.locator('#nextBtn').click(); await page.waitForTimeout(200); }
     }
     // Back.
-    for (let k = 8; k > 0; k--) { await page.locator('#backBtn').click(); await page.waitForTimeout(150); const h = await header(page); assert.equal(h.title, TITLES[k - 1]); assert.equal(h.counter, `Step ${k} of 9`); }
+    for (let k = 9; k > 0; k--) { await page.locator('#backBtn').click(); await page.waitForTimeout(150); const h = await header(page); assert.equal(h.title, TITLES[k - 1]); assert.equal(h.counter, `Step ${k} of 10`); }
     assert.equal((await header(page)).backDisabled, true);
     // Direct jumps from the step bar.
-    for (const k of [7, 2, 8, 0, 6]) { await step(page, FLOW[k]); const h = await header(page); assert.equal(h.title, TITLES[k]); assert.equal(h.counter, `Step ${k + 1} of 9`); }
+    for (const k of [7, 2, 8, 0, 6]) { await step(page, FLOW[k]); const h = await header(page); assert.equal(h.title, TITLES[k]); assert.equal(h.counter, `Step ${k + 1} of 10`); }
     assert.deepEqual(errors, []); await ctx.close();
   });
 }

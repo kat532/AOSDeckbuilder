@@ -70,7 +70,7 @@ test('C3 Review opens in Customer mode every time step 9 is entered (Next, Back/
   const { ctx, page, errors } = await newPage();
   await openDesign(page, CENSUS_DESIGN);
   await step(page, 8); await page.locator('#nextBtn').click(); await page.waitForTimeout(400);
-  assert.equal(await title(page), 'Review & Present'); assert.equal(await counter(page), 'Step 9 of 9');
+  assert.equal(await title(page), 'Review & Present'); assert.equal(await counter(page), 'Step 10 of 10');
   assert.equal(await mode(page), 'customer', 'Customer mode by default');
   let cam = await page.evaluate(() => window.AOSDeckStudioTest.camera()); assert.equal(cam.view, '3d', 'finished 3D design shown'); assert.equal(cam.showStructure, false, 'framing hidden');
   // Internal, then the framing view in 3D, then away and back by the step bar: Customer and finished 3D again.
@@ -111,7 +111,7 @@ for (const name of ['census (every feature)', 'b2-diagonal-double-frame-dividers
     const okSlabs = (m.geometry.surfaces || []).filter(g => g.status === 'ok').length;
     assert.equal(await page.locator('#stepContent [data-row="surfaces"]').count(), okSlabs ? 1 : 0, 'patio row only where present');
     if (okSlabs) assert.equal((await rowText(page, 'surfaces')).split('\n').length, okSlabs);
-    assert.equal(await page.locator('#stepContent [data-action="adjust"]').count(), 8);
+    assert.equal(await page.locator('#stepContent [data-action="adjust"]').count(), 9);
     // No raw framing counts or technical warnings in the Customer panel.
     const text = await panelText(page);
     for (const w of [/joist/i, /footing/i, /\bbeam/i, /stringer/i, /blocking/i, /production review/i, /\bLF\b/]) assert.doesNotMatch(text, w, `Customer panel has no ${w}`);
@@ -197,7 +197,7 @@ for (const [vp, size] of VIEWPORTS) test(`C3 ${vp}: each of the eight Available 
     assert.ok(vis, `${label}: Return to Review is visible at the top of the editor, above Back/Next`);
     if (id === 5 && vp !== 'tablet') await page.screenshot({ path: path.join(SHOTS, `c3-${vp}-adjust-railings.png`) });
     await press(back); await page.waitForTimeout(300);
-    assert.equal(await title(page), 'Review & Present'); assert.equal(await counter(page), 'Step 9 of 9'); assert.equal(await mode(page), 'customer');
+    assert.equal(await title(page), 'Review & Present'); assert.equal(await counter(page), 'Step 10 of 10'); assert.equal(await mode(page), 'customer');
     assert.equal(await page.evaluate(() => document.getElementById('stepContent').scrollTop), 0, 'Review opens at the top');
     assert.equal(await page.locator('#stepContent [data-action="return-review"]').count(), 0);
   }
