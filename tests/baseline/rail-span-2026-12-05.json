@@ -1,0 +1,1908 @@
+{
+ "note": "Railing span optimization (owner, 5 Dec 2026): railing outputs of the build submitted for owner review. Each design: rail parts sha256 (no ids), railing counts, LF, alerts and the railing takeoff; each fixture: the rail snapshot.",
+ "designs": {
+  "small-rect-12x10": {
+   "railParts": "7aa4834deaa74a688591e376b43fdc4d8824d3d32df38f746964512b10c16c6e",
+   "railPartCount": 104,
+   "counts": {
+    "railPosts": 7,
+    "balusters": 78,
+    "railSupports": 0,
+    "railSections": 6
+   },
+   "stats": {
+    "deckRailLF": 32,
+    "stairRailLF": 0,
+    "totalRailLF": 32
+   },
+   "alerts": [
+    "Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ],
+   "railing": {
+    "posts": 7,
+    "sections": 6,
+    "levelSections": [
+     {
+      "lengthFt": 5,
+      "count": 4
+     },
+     {
+      "lengthFt": 6,
+      "count": 2
+     }
+    ],
+    "stairSections": [],
+    "supports": 0,
+    "longestClearFt": 5.56,
+    "note": "Posts evenly spaced per straight run with the fewest posts the selected railing allows; sections are cut to fit between posts."
+   }
+  },
+  "default-rect-16x12": {
+   "railParts": "0efdf66bf0f6c24f0532c65c0e31c3ae7e31b6bde0cf1487f22afe585f0bdb8d",
+   "railPartCount": 129,
+   "counts": {
+    "railPosts": 8,
+    "balusters": 99,
+    "railSupports": 0,
+    "railSections": 7
+   },
+   "stats": {
+    "deckRailLF": 40,
+    "stairRailLF": 0,
+    "totalRailLF": 40
+   },
+   "alerts": [
+    "Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ],
+   "railing": {
+    "posts": 8,
+    "sections": 7,
+    "levelSections": [
+     {
+      "lengthFt": 5,
+      "count": 3
+     },
+     {
+      "lengthFt": 6,
+      "count": 4
+     }
+    ],
+    "stairSections": [],
+    "supports": 0,
+    "longestClearFt": 5.68,
+    "note": "Posts evenly spaced per straight run with the fewest posts the selected railing allows; sections are cut to fit between posts."
+   }
+  },
+  "medium-rect-20x14-stair": {
+   "railParts": "7aa67271243a37ab07aede612838c7674473034511c782061250c27cc5dd1987",
+   "railPartCount": 192,
+   "counts": {
+    "railPosts": 16,
+    "balusters": 140,
+    "railSupports": 0,
+    "railSections": 14
+   },
+   "stats": {
+    "deckRailLF": 44,
+    "stairRailLF": 13.601470508735444,
+    "totalRailLF": 57.601470508735446
+   },
+   "alerts": [
+    "Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ],
+   "railing": {
+    "posts": 16,
+    "sections": 14,
+    "levelSections": [
+     {
+      "lengthFt": 4,
+      "count": 4
+     },
+     {
+      "lengthFt": 5,
+      "count": 6
+     }
+    ],
+    "stairSections": [
+     {
+      "lengthFt": 4,
+      "count": 4
+     }
+    ],
+    "supports": 0,
+    "longestClearFt": 4.38,
+    "note": "Posts evenly spaced per straight run with the fewest posts the selected railing allows; sections are cut to fit between posts."
+   }
+  },
+  "square-14": {
+   "railParts": "7d27eae23ba42a22bdd75a71ca0ecd9ee7b13e9c99a1147e7ddc363ef8754c05",
+   "railPartCount": 143,
+   "counts": {
+    "railPosts": 10,
+    "balusters": 105,
+    "railSupports": 0,
+    "railSections": 9
+   },
+   "stats": {
+    "deckRailLF": 42,
+    "stairRailLF": 0,
+    "totalRailLF": 42
+   },
+   "alerts": [
+    "Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ],
+   "railing": {
+    "posts": 10,
+    "sections": 9,
+    "levelSections": [
+     {
+      "lengthFt": 5,
+      "count": 9
+     }
+    ],
+    "stairSections": [],
+    "supports": 0,
+    "longestClearFt": 4.38,
+    "note": "Posts evenly spaced per straight run with the fewest posts the selected railing allows; sections are cut to fit between posts."
+   }
+  },
+  "L-24x18": {
+   "railParts": "d9c3cfc963cfb673247bbe6aa91878f0e5c48d0ea8494e86b2c9b74f7eec8fd0",
+   "railPartCount": 198,
+   "counts": {
+    "railPosts": 13,
+    "balusters": 148,
+    "railSupports": 0,
+    "railSections": 12
+   },
+   "stats": {
+    "deckRailLF": 60,
+    "stairRailLF": 0,
+    "totalRailLF": 60
+   },
+   "alerts": [
+    "Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ],
+   "railing": {
+    "posts": 13,
+    "sections": 12,
+    "levelSections": [
+     {
+      "lengthFt": 4,
+      "count": 2
+     },
+     {
+      "lengthFt": 5,
+      "count": 7
+     },
+     {
+      "lengthFt": 6,
+      "count": 3
+     }
+    ],
+    "stairSections": [],
+    "supports": 0,
+    "longestClearFt": 5.71,
+    "note": "Posts evenly spaced per straight run with the fewest posts the selected railing allows; sections are cut to fit between posts."
+   }
+  },
+  "L-flipped-24x18": {
+   "railParts": "ffafeb814a836205d109cf5d44971b4621319453c2691ed25fb4ac234354c6fa",
+   "railPartCount": 198,
+   "counts": {
+    "railPosts": 13,
+    "balusters": 148,
+    "railSupports": 0,
+    "railSections": 12
+   },
+   "stats": {
+    "deckRailLF": 60,
+    "stairRailLF": 0,
+    "totalRailLF": 60
+   },
+   "alerts": [
+    "Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ],
+   "railing": {
+    "posts": 13,
+    "sections": 12,
+    "levelSections": [
+     {
+      "lengthFt": 4,
+      "count": 2
+     },
+     {
+      "lengthFt": 5,
+      "count": 7
+     },
+     {
+      "lengthFt": 6,
+      "count": 3
+     }
+    ],
+    "stairSections": [],
+    "supports": 0,
+    "longestClearFt": 5.71,
+    "note": "Posts evenly spaced per straight run with the fewest posts the selected railing allows; sections are cut to fit between posts."
+   }
+  },
+  "T-28x20": {
+   "railParts": "eaf34a8cdd417d055ed7e30745f0475a35ab89e4bb93ab9dc4ca0069bbeffaa3",
+   "railPartCount": 230,
+   "counts": {
+    "railPosts": 15,
+    "balusters": 172,
+    "railSupports": 0,
+    "railSections": 14
+   },
+   "stats": {
+    "deckRailLF": 68,
+    "stairRailLF": 0,
+    "totalRailLF": 68
+   },
+   "alerts": [
+    "Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ],
+   "railing": {
+    "posts": 15,
+    "sections": 14,
+    "levelSections": [
+     {
+      "lengthFt": 4,
+      "count": 8
+     },
+     {
+      "lengthFt": 6,
+      "count": 6
+     }
+    ],
+    "stairSections": [],
+    "supports": 0,
+    "longestClearFt": 5.79,
+    "note": "Posts evenly spaced per straight run with the fewest posts the selected railing allows; sections are cut to fit between posts."
+   }
+  },
+  "U-32x22": {
+   "railParts": "b7e0c533764b4660b4b4c87999440288639f7e54915525b35bf34905a835de1f",
+   "railPartCount": 329,
+   "counts": {
+    "railPosts": 20,
+    "balusters": 251,
+    "railSupports": 0,
+    "railSections": 19
+   },
+   "stats": {
+    "deckRailLF": 99.75999999999999,
+    "stairRailLF": 0,
+    "totalRailLF": 99.75999999999999
+   },
+   "alerts": [
+    "Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ],
+   "railing": {
+    "posts": 20,
+    "sections": 19,
+    "levelSections": [
+     {
+      "lengthFt": 4,
+      "count": 4
+     },
+     {
+      "lengthFt": 5,
+      "count": 3
+     },
+     {
+      "lengthFt": 6,
+      "count": 12
+     }
+    ],
+    "stairSections": [],
+    "supports": 0,
+    "longestClearFt": 5.73,
+    "note": "Posts evenly spaced per straight run with the fewest posts the selected railing allows; sections are cut to fit between posts."
+   }
+  },
+  "large-U-40x24-9ft-stair": {
+   "railParts": "79db20a6e40136742cac0d6a35aa930788cf8211c7864fd04ed61e227ecb83d2",
+   "railPartCount": 436,
+   "counts": {
+    "railPosts": 30,
+    "balusters": 334,
+    "railSupports": 0,
+    "railSections": 28
+   },
+   "stats": {
+    "deckRailLF": 107.91999999999999,
+    "stairRailLF": 29.86683407691176,
+    "totalRailLF": 137.78683407691176
+   },
+   "alerts": [
+    "Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ],
+   "railing": {
+    "posts": 30,
+    "sections": 28,
+    "levelSections": [
+     {
+      "lengthFt": 4,
+      "count": 2
+     },
+     {
+      "lengthFt": 5,
+      "count": 12
+     },
+     {
+      "lengthFt": 6,
+      "count": 8
+     }
+    ],
+    "stairSections": [
+     {
+      "lengthFt": 5,
+      "count": 6
+     }
+    ],
+    "supports": 0,
+    "longestClearFt": 5.73,
+    "note": "Posts evenly spaced per straight run with the fewest posts the selected railing allows; sections are cut to fit between posts."
+   }
+  },
+  "free-hexagon": {
+   "railParts": "f333a672c711e67cf329c47be5decf6ad1a55f955509600f7e5418d113b6d096",
+   "railPartCount": 174,
+   "counts": {
+    "railPosts": 11,
+    "balusters": 132,
+    "railSupports": 0,
+    "railSections": 10
+   },
+   "stats": {
+    "deckRailLF": 51.56467529817257,
+    "stairRailLF": 0,
+    "totalRailLF": 51.56467529817257
+   },
+   "alerts": [
+    "Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ],
+   "railing": {
+    "posts": 11,
+    "sections": 10,
+    "levelSections": [
+     {
+      "lengthFt": 5,
+      "count": 6
+     },
+     {
+      "lengthFt": 6,
+      "count": 4
+     }
+    ],
+    "stairSections": [],
+    "supports": 0,
+    "longestClearFt": 5.14,
+    "note": "Posts evenly spaced per straight run with the fewest posts the selected railing allows; sections are cut to fit between posts."
+   }
+  },
+  "diagonal-boards": {
+   "railParts": "c92ef1111df9a85bbb73f131af2061ac5954a32bc88283bcd8e17f16d3a61d79",
+   "railPartCount": 155,
+   "counts": {
+    "railPosts": 10,
+    "balusters": 117,
+    "railSupports": 0,
+    "railSections": 9
+   },
+   "stats": {
+    "deckRailLF": 46,
+    "stairRailLF": 0,
+    "totalRailLF": 46
+   },
+   "alerts": [
+    "Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ],
+   "railing": {
+    "posts": 10,
+    "sections": 9,
+    "levelSections": [
+     {
+      "lengthFt": 5,
+      "count": 6
+     },
+     {
+      "lengthFt": 6,
+      "count": 3
+     }
+    ],
+    "stairSections": [],
+    "supports": 0,
+    "longestClearFt": 5.64,
+    "note": "Posts evenly spaced per straight run with the fewest posts the selected railing allows; sections are cut to fit between posts."
+   }
+  },
+  "outward-boards": {
+   "railParts": "c92ef1111df9a85bbb73f131af2061ac5954a32bc88283bcd8e17f16d3a61d79",
+   "railPartCount": 155,
+   "counts": {
+    "railPosts": 10,
+    "balusters": 117,
+    "railSupports": 0,
+    "railSections": 9
+   },
+   "stats": {
+    "deckRailLF": 46,
+    "stairRailLF": 0,
+    "totalRailLF": 46
+   },
+   "alerts": [
+    "Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ],
+   "railing": {
+    "posts": 10,
+    "sections": 9,
+    "levelSections": [
+     {
+      "lengthFt": 5,
+      "count": 6
+     },
+     {
+      "lengthFt": 6,
+      "count": 3
+     }
+    ],
+    "stairSections": [],
+    "supports": 0,
+    "longestClearFt": 5.64,
+    "note": "Posts evenly spaced per straight run with the fewest posts the selected railing allows; sections are cut to fit between posts."
+   }
+  },
+  "no-border": {
+   "railParts": "0efdf66bf0f6c24f0532c65c0e31c3ae7e31b6bde0cf1487f22afe585f0bdb8d",
+   "railPartCount": 129,
+   "counts": {
+    "railPosts": 8,
+    "balusters": 99,
+    "railSupports": 0,
+    "railSections": 7
+   },
+   "stats": {
+    "deckRailLF": 40,
+    "stairRailLF": 0,
+    "totalRailLF": 40
+   },
+   "alerts": [
+    "Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ],
+   "railing": {
+    "posts": 8,
+    "sections": 7,
+    "levelSections": [
+     {
+      "lengthFt": 5,
+      "count": 3
+     },
+     {
+      "lengthFt": 6,
+      "count": 4
+     }
+    ],
+    "stairSections": [],
+    "supports": 0,
+    "longestClearFt": 5.68,
+    "note": "Posts evenly spaced per straight run with the fewest posts the selected railing allows; sections are cut to fit between posts."
+   }
+  },
+  "double-border-dividers": {
+   "railParts": "15743869f83c0dc4fde1ed5ded1b07621bcf1fa79d17688b2eade87c65deb3ce",
+   "railPartCount": 218,
+   "counts": {
+    "railPosts": 13,
+    "balusters": 168,
+    "railSupports": 0,
+    "railSections": 12
+   },
+   "stats": {
+    "deckRailLF": 68,
+    "stairRailLF": 0,
+    "totalRailLF": 68
+   },
+   "alerts": [
+    "Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ],
+   "railing": {
+    "posts": 13,
+    "sections": 12,
+    "levelSections": [
+     {
+      "lengthFt": 6,
+      "count": 12
+     }
+    ],
+    "stairSections": [],
+    "supports": 0,
+    "longestClearFt": 5.72,
+    "note": "Posts evenly spaced per straight run with the fewest posts the selected railing allows; sections are cut to fit between posts."
+   }
+  },
+  "freestanding": {
+   "railParts": "0cc1f65f9e33100d67b45cb17f8eb73a47a913ed8f8e92c05dbc86669d20e607",
+   "railPartCount": 178,
+   "counts": {
+    "railPosts": 10,
+    "balusters": 138,
+    "railSupports": 0,
+    "railSections": 10
+   },
+   "stats": {
+    "deckRailLF": 56,
+    "stairRailLF": 0,
+    "totalRailLF": 56
+   },
+   "alerts": [
+    "Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ],
+   "railing": {
+    "posts": 10,
+    "sections": 10,
+    "levelSections": [
+     {
+      "lengthFt": 5,
+      "count": 6
+     },
+     {
+      "lengthFt": 6,
+      "count": 4
+     }
+    ],
+    "stairSections": [],
+    "supports": 0,
+    "longestClearFt": 5.56,
+    "note": "Posts evenly spaced per straight run with the fewest posts the selected railing allows; sections are cut to fit between posts."
+   }
+  },
+  "two-house-walls": {
+   "railParts": "43f07b348af91f7a8ffeea037e0064ee1518d07f270c5944dd7cd5bbd0e1c2b3",
+   "railPartCount": 164,
+   "counts": {
+    "railPosts": 11,
+    "balusters": 122,
+    "railSupports": 0,
+    "railSections": 10
+   },
+   "stats": {
+    "deckRailLF": 49.56,
+    "stairRailLF": 0,
+    "totalRailLF": 49.56
+   },
+   "alerts": [
+    "Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ],
+   "railing": {
+    "posts": 11,
+    "sections": 10,
+    "levelSections": [
+     {
+      "lengthFt": 4,
+      "count": 2
+     },
+     {
+      "lengthFt": 5,
+      "count": 3
+     },
+     {
+      "lengthFt": 6,
+      "count": 5
+     }
+    ],
+    "stairSections": [],
+    "supports": 0,
+    "longestClearFt": 5.71,
+    "note": "Posts evenly spaced per straight run with the fewest posts the selected railing allows; sections are cut to fit between posts."
+   }
+  },
+  "flush-beam": {
+   "railParts": "0efdf66bf0f6c24f0532c65c0e31c3ae7e31b6bde0cf1487f22afe585f0bdb8d",
+   "railPartCount": 129,
+   "counts": {
+    "railPosts": 8,
+    "balusters": 99,
+    "railSupports": 0,
+    "railSections": 7
+   },
+   "stats": {
+    "deckRailLF": 40,
+    "stairRailLF": 0,
+    "totalRailLF": 40
+   },
+   "alerts": [
+    "Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ],
+   "railing": {
+    "posts": 8,
+    "sections": 7,
+    "levelSections": [
+     {
+      "lengthFt": 5,
+      "count": 3
+     },
+     {
+      "lengthFt": 6,
+      "count": 4
+     }
+    ],
+    "stairSections": [],
+    "supports": 0,
+    "longestClearFt": 5.68,
+    "note": "Posts evenly spaced per straight run with the fewest posts the selected railing allows; sections are cut to fit between posts."
+   }
+  },
+  "multi-stair": {
+   "railParts": "8dfb7feb290b01c04d427203f154d85a1f918826e657b27de5d9b2e8c150249e",
+   "railPartCount": 334,
+   "counts": {
+    "railPosts": 28,
+    "balusters": 254,
+    "railSupports": 0,
+    "railSections": 24
+   },
+   "stats": {
+    "deckRailLF": 50,
+    "stairRailLF": 61.20661728930949,
+    "totalRailLF": 111.20661728930949
+   },
+   "alerts": [
+    "Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ],
+   "railing": {
+    "posts": 28,
+    "sections": 24,
+    "levelSections": [
+     {
+      "lengthFt": 4,
+      "count": 6
+     },
+     {
+      "lengthFt": 5,
+      "count": 2
+     },
+     {
+      "lengthFt": 6,
+      "count": 4
+     }
+    ],
+    "stairSections": [
+     {
+      "lengthFt": 5,
+      "count": 12
+     }
+    ],
+    "supports": 0,
+    "longestClearFt": 5.79,
+    "note": "Posts evenly spaced per straight run with the fewest posts the selected railing allows; sections are cut to fit between posts."
+   }
+  },
+  "mixed-rail-edges": {
+   "railParts": "9a99c46d7d7f0b9a43e746e9f259f256cf18b2322fbaa7794389901639c71dd8",
+   "railPartCount": 100,
+   "counts": {
+    "railPosts": 8,
+    "balusters": 72,
+    "railSupports": 0,
+    "railSections": 6
+   },
+   "stats": {
+    "deckRailLF": 28,
+    "stairRailLF": 0,
+    "totalRailLF": 28
+   },
+   "alerts": [
+    "Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ],
+   "railing": {
+    "posts": 8,
+    "sections": 6,
+    "levelSections": [
+     {
+      "lengthFt": 5,
+      "count": 6
+     }
+    ],
+    "stairSections": [],
+    "supports": 0,
+    "longestClearFt": 4.38,
+    "note": "Posts evenly spaced per straight run with the fewest posts the selected railing allows; sections are cut to fit between posts."
+   }
+  },
+  "pvc-white-rail": {
+   "railParts": "354df2f5c489438fb8abd69357a42e6bf893925a6660cb7c8545497507f46ed3",
+   "railPartCount": 129,
+   "counts": {
+    "railPosts": 8,
+    "balusters": 99,
+    "railSupports": 0,
+    "railSections": 7
+   },
+   "stats": {
+    "deckRailLF": 40,
+    "stairRailLF": 0,
+    "totalRailLF": 40
+   },
+   "alerts": [
+    "Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ],
+   "railing": {
+    "posts": 8,
+    "sections": 7,
+    "levelSections": [
+     {
+      "lengthFt": 5,
+      "count": 3
+     },
+     {
+      "lengthFt": 6,
+      "count": 4
+     }
+    ],
+    "stairSections": [],
+    "supports": 0,
+    "longestClearFt": 5.68,
+    "note": "Posts evenly spaced per straight run with the fewest posts the selected railing allows; sections are cut to fit between posts."
+   }
+  },
+  "cut-corner": {
+   "railParts": "01f8f13279fcbb33c48966c61b5362a46e22d3633cbbc30315c395cf3c1fc1cc",
+   "railPartCount": 153,
+   "counts": {
+    "railPosts": 10,
+    "balusters": 115,
+    "railSupports": 0,
+    "railSections": 9
+   },
+   "stats": {
+    "deckRailLF": 45.65685424949238,
+    "stairRailLF": 0,
+    "totalRailLF": 45.65685424949238
+   },
+   "alerts": [
+    "Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ],
+   "railing": {
+    "posts": 10,
+    "sections": 9,
+    "levelSections": [
+     {
+      "lengthFt": 5,
+      "count": 5
+     },
+     {
+      "lengthFt": 6,
+      "count": 4
+     }
+    ],
+    "stairSections": [],
+    "supports": 0,
+    "longestClearFt": 5.26,
+    "note": "Posts evenly spaced per straight run with the fewest posts the selected railing allows; sections are cut to fit between posts."
+   }
+  },
+  "bump-out": {
+   "railParts": "864449fab020312d48651a76f36f644166732f2d4e5792e46918e650f2f33c62",
+   "railPartCount": 190,
+   "counts": {
+    "railPosts": 14,
+    "balusters": 136,
+    "railSupports": 0,
+    "railSections": 13
+   },
+   "stats": {
+    "deckRailLF": 54,
+    "stairRailLF": 0,
+    "totalRailLF": 54
+   },
+   "alerts": [
+    "Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ],
+   "railing": {
+    "posts": 14,
+    "sections": 13,
+    "levelSections": [
+     {
+      "lengthFt": 4,
+      "count": 6
+     },
+     {
+      "lengthFt": 5,
+      "count": 6
+     },
+     {
+      "lengthFt": 6,
+      "count": 1
+     }
+    ],
+    "stairSections": [],
+    "supports": 0,
+    "longestClearFt": 5.33,
+    "note": "Posts evenly spaced per straight run with the fewest posts the selected railing allows; sections are cut to fit between posts."
+   }
+  },
+  "legacy-v4-single-stair": {
+   "railParts": "591c18a28dded41a7a8f9a16ac5a5948ccd78f39b38dacd23c4fdf686c44541e",
+   "railPartCount": 136,
+   "counts": {
+    "railPosts": 10,
+    "balusters": 104,
+    "railSupports": 0,
+    "railSections": 8
+   },
+   "stats": {
+    "deckRailLF": 36,
+    "stairRailLF": 6.800735254367722,
+    "totalRailLF": 42.80073525436772
+   },
+   "alerts": [
+    "Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ],
+   "railing": {
+    "posts": 10,
+    "sections": 8,
+    "levelSections": [
+     {
+      "lengthFt": 6,
+      "count": 6
+     }
+    ],
+    "stairSections": [
+     {
+      "lengthFt": 4,
+      "count": 2
+     }
+    ],
+    "supports": 0,
+    "longestClearFt": 5.79,
+    "note": "Posts evenly spaced per straight run with the fewest posts the selected railing allows; sections are cut to fit between posts."
+   }
+  },
+  "legacy-minimal-attached-false": {
+   "railParts": "8e14a62039b25bef50e8117799341bfd8b37dd112954cdfc9328f49676e680b9",
+   "railPartCount": 154,
+   "counts": {
+    "railPosts": 10,
+    "balusters": 114,
+    "railSupports": 0,
+    "railSections": 10
+   },
+   "stats": {
+    "deckRailLF": 48,
+    "stairRailLF": 0,
+    "totalRailLF": 48
+   },
+   "alerts": [
+    "Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ],
+   "railing": {
+    "posts": 10,
+    "sections": 10,
+    "levelSections": [
+     {
+      "lengthFt": 5,
+      "count": 10
+     }
+    ],
+    "stairSections": [],
+    "supports": 0,
+    "longestClearFt": 4.56,
+    "note": "Posts evenly spaced per straight run with the fewest posts the selected railing allows; sections are cut to fit between posts."
+   }
+  },
+  "b3-showcase": {
+   "railParts": "5faf48ed36af9f3c77f7292a191967584fe74694fdda849725e9d76d85796c0a",
+   "railPartCount": 251,
+   "counts": {
+    "railPosts": 20,
+    "balusters": 184,
+    "railSupports": 0,
+    "railSections": 18
+   },
+   "stats": {
+    "deckRailLF": 44,
+    "stairRailLF": 32.030227204735866,
+    "totalRailLF": 76.03022720473587
+   },
+   "alerts": [
+    "Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ],
+   "railing": {
+    "posts": 20,
+    "sections": 18,
+    "levelSections": [
+     {
+      "lengthFt": 4,
+      "count": 3
+     },
+     {
+      "lengthFt": 5,
+      "count": 8
+     },
+     {
+      "lengthFt": 6,
+      "count": 3
+     }
+    ],
+    "stairSections": [
+     {
+      "lengthFt": 5,
+      "count": 4
+     }
+    ],
+    "supports": 0,
+    "longestClearFt": 5.33,
+    "note": "Posts evenly spaced per straight run with the fewest posts the selected railing allows; sections are cut to fit between posts."
+   }
+  },
+  "b2-diagonal-double-frame-dividers": {
+   "railParts": "fee9f184c829df3d1c798e762b503e3dfb8ea37a27862fc5f966ad7cc667ac85",
+   "railPartCount": 303,
+   "counts": {
+    "railPosts": 24,
+    "balusters": 221,
+    "railSupports": 0,
+    "railSections": 22
+   },
+   "stats": {
+    "deckRailLF": 56,
+    "stairRailLF": 36.72017107489201,
+    "totalRailLF": 92.72017107489201
+   },
+   "alerts": [
+    "Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ],
+   "railing": {
+    "posts": 24,
+    "sections": 22,
+    "levelSections": [
+     {
+      "lengthFt": 4,
+      "count": 9
+     },
+     {
+      "lengthFt": 5,
+      "count": 4
+     },
+     {
+      "lengthFt": 6,
+      "count": 5
+     }
+    ],
+    "stairSections": [
+     {
+      "lengthFt": 5,
+      "count": 2
+     },
+     {
+      "lengthFt": 6,
+      "count": 2
+     }
+    ],
+    "supports": 0,
+    "longestClearFt": 5.93,
+    "note": "Posts evenly spaced per straight run with the fewest posts the selected railing allows; sections are cut to fit between posts."
+   }
+  },
+  "b2-vertical-u": {
+   "railParts": "b3b637cce52dfe5f9c1b43c700936f6cafbaada9385c171e1072d3ec8e1b63ae",
+   "railPartCount": 452,
+   "counts": {
+    "railPosts": 32,
+    "balusters": 358,
+    "railSupports": 0,
+    "railSections": 29
+   },
+   "stats": {
+    "deckRailLF": 91.75999999999999,
+    "stairRailLF": 59.73366815382352,
+    "totalRailLF": 151.4936681538235
+   },
+   "alerts": [
+    "Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ],
+   "railing": {
+    "posts": 32,
+    "sections": 29,
+    "levelSections": [
+     {
+      "lengthFt": 4,
+      "count": 2
+     },
+     {
+      "lengthFt": 5,
+      "count": 1
+     },
+     {
+      "lengthFt": 6,
+      "count": 14
+     }
+    ],
+    "stairSections": [
+     {
+      "lengthFt": 5,
+      "count": 12
+     }
+    ],
+    "supports": 0,
+    "longestClearFt": 5.73,
+    "note": "Posts evenly spaced per straight run with the fewest posts the selected railing allows; sections are cut to fit between posts."
+   }
+  },
+  "cp3-turn-right-wide": {
+   "railParts": "3e13bd473f23a2d536f425693035d70792b44b65944a2dff654268e0a474fafb",
+   "railPartCount": 270,
+   "counts": {
+    "railPosts": 24,
+    "balusters": 196,
+    "railSupports": 0,
+    "railSections": 21
+   },
+   "stats": {
+    "deckRailLF": 50,
+    "stairRailLF": 33.349432824915695,
+    "totalRailLF": 83.3494328249157
+   },
+   "alerts": [
+    "Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ],
+   "railing": {
+    "posts": 24,
+    "sections": 21,
+    "levelSections": [
+     {
+      "lengthFt": 4,
+      "count": 7
+     },
+     {
+      "lengthFt": 5,
+      "count": 4
+     },
+     {
+      "lengthFt": 6,
+      "count": 6
+     }
+    ],
+    "stairSections": [
+     {
+      "lengthFt": 4,
+      "count": 4
+     }
+    ],
+    "supports": 0,
+    "longestClearFt": 5.05,
+    "note": "Posts evenly spaced per straight run with the fewest posts the selected railing allows; sections are cut to fit between posts."
+   }
+  },
+  "b3c-inside-corner-door": {
+   "railParts": "6440b02b158531f96e6788635daa6c775a786b678b87a0ed4d94ed8f3898aec7",
+   "railPartCount": 118,
+   "counts": {
+    "railPosts": 8,
+    "balusters": 88,
+    "railSupports": 0,
+    "railSections": 7
+   },
+   "stats": {
+    "deckRailLF": 34,
+    "stairRailLF": 0,
+    "totalRailLF": 34
+   },
+   "alerts": [
+    "Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ],
+   "railing": {
+    "posts": 8,
+    "sections": 7,
+    "levelSections": [
+     {
+      "lengthFt": 5,
+      "count": 7
+     }
+    ],
+    "stairSections": [],
+    "supports": 0,
+    "longestClearFt": 4.73,
+    "note": "Posts evenly spaced per straight run with the fewest posts the selected railing allows; sections are cut to fit between posts."
+   }
+  },
+  "b3c-outside-corner": {
+   "railParts": "f2e15d4cb44840d4c69a7fc2d8416854b9d43e1e8dfc40eaf031388234fccc81",
+   "railPartCount": 214,
+   "counts": {
+    "railPosts": 13,
+    "balusters": 164,
+    "railSupports": 0,
+    "railSections": 12
+   },
+   "stats": {
+    "deckRailLF": 66.12,
+    "stairRailLF": 0,
+    "totalRailLF": 66.12
+   },
+   "alerts": [
+    "Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ],
+   "railing": {
+    "posts": 13,
+    "sections": 12,
+    "levelSections": [
+     {
+      "lengthFt": 5,
+      "count": 5
+     },
+     {
+      "lengthFt": 6,
+      "count": 7
+     }
+    ],
+    "stairSections": [],
+    "supports": 0,
+    "longestClearFt": 5.68,
+    "note": "Posts evenly spaced per straight run with the fewest posts the selected railing allows; sections are cut to fit between posts."
+   }
+  },
+  "b3c-u-three-walls": {
+   "railParts": "8f49adb4ab56d5d7ff512b9a963853a31126ab42b98090d959f0ea5329ab2297",
+   "railPartCount": 308,
+   "counts": {
+    "railPosts": 19,
+    "balusters": 234,
+    "railSupports": 0,
+    "railSections": 18
+   },
+   "stats": {
+    "deckRailLF": 93.28,
+    "stairRailLF": 0,
+    "totalRailLF": 93.28
+   },
+   "alerts": [
+    "Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ],
+   "railing": {
+    "posts": 19,
+    "sections": 18,
+    "levelSections": [
+     {
+      "lengthFt": 4,
+      "count": 4
+     },
+     {
+      "lengthFt": 6,
+      "count": 14
+     }
+    ],
+    "stairSections": [],
+    "supports": 0,
+    "longestClearFt": 5.18,
+    "note": "Posts evenly spaced per straight run with the fewest posts the selected railing allows; sections are cut to fit between posts."
+   }
+  },
+  "b3c-bevel-walls": {
+   "railParts": "0417909878f765fffe24d19aa678c94a1882ae333abf1d71dad210746f68789d",
+   "railPartCount": 150,
+   "counts": {
+    "railPosts": 10,
+    "balusters": 112,
+    "railSupports": 0,
+    "railSections": 9
+   },
+   "stats": {
+    "deckRailLF": 45,
+    "stairRailLF": 0,
+    "totalRailLF": 45
+   },
+   "alerts": [
+    "Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ],
+   "railing": {
+    "posts": 10,
+    "sections": 9,
+    "levelSections": [
+     {
+      "lengthFt": 5,
+      "count": 7
+     },
+     {
+      "lengthFt": 6,
+      "count": 2
+     }
+    ],
+    "stairSections": [],
+    "supports": 0,
+    "longestClearFt": 5.18,
+    "note": "Posts evenly spaced per straight run with the fewest posts the selected railing allows; sections are cut to fit between posts."
+   }
+  },
+  "b3c-short-wall-window": {
+   "railParts": "acc8bd2c85d5f145c1f400a4df28ea25a1220bcf44f7998d4c77605d59bdbb17",
+   "railPartCount": 142,
+   "counts": {
+    "railPosts": 9,
+    "balusters": 108,
+    "railSupports": 0,
+    "railSections": 8
+   },
+   "stats": {
+    "deckRailLF": 44,
+    "stairRailLF": 0,
+    "totalRailLF": 44
+   },
+   "alerts": [
+    "Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ],
+   "railing": {
+    "posts": 9,
+    "sections": 8,
+    "levelSections": [
+     {
+      "lengthFt": 5,
+      "count": 4
+     },
+     {
+      "lengthFt": 6,
+      "count": 4
+     }
+    ],
+    "stairSections": [],
+    "supports": 0,
+    "longestClearFt": 5.68,
+    "note": "Posts evenly spaced per straight run with the fewest posts the selected railing allows; sections are cut to fit between posts."
+   }
+  },
+  "rails-custom-finish": {
+   "railParts": "4621a2fb2549a464c824fc62fafb7ef6d7b38479c52235aa7ba74b5e9b0b6ac5",
+   "railPartCount": 168,
+   "counts": {
+    "railPosts": 13,
+    "balusters": 128,
+    "railSupports": 0,
+    "railSections": 11
+   },
+   "stats": {
+    "deckRailLF": 38,
+    "stairRailLF": 16.2694328249157,
+    "totalRailLF": 54.2694328249157
+   },
+   "alerts": [
+    "Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ],
+   "railing": {
+    "posts": 13,
+    "sections": 11,
+    "levelSections": [
+     {
+      "lengthFt": 4,
+      "count": 1
+     },
+     {
+      "lengthFt": 5,
+      "count": 2
+     },
+     {
+      "lengthFt": 6,
+      "count": 4
+     }
+    ],
+    "stairSections": [
+     {
+      "lengthFt": 4,
+      "count": 4
+     }
+    ],
+    "supports": 0,
+    "longestClearFt": 5.68,
+    "note": "Posts evenly spaced per straight run with the fewest posts the selected railing allows; sections are cut to fit between posts."
+   }
+  },
+  "freestanding-flush": {
+   "railParts": "e0b20f1b25d911c5f482d13a05afbfafe35ab0cd10042e664e7907342c43e84f",
+   "railPartCount": 178,
+   "counts": {
+    "railPosts": 10,
+    "balusters": 138,
+    "railSupports": 0,
+    "railSections": 10
+   },
+   "stats": {
+    "deckRailLF": 56,
+    "stairRailLF": 0,
+    "totalRailLF": 56
+   },
+   "alerts": [
+    "Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ],
+   "railing": {
+    "posts": 10,
+    "sections": 10,
+    "levelSections": [
+     {
+      "lengthFt": 5,
+      "count": 6
+     },
+     {
+      "lengthFt": 6,
+      "count": 4
+     }
+    ],
+    "stairSections": [],
+    "supports": 0,
+    "longestClearFt": 5.56,
+    "note": "Posts evenly spaced per straight run with the fewest posts the selected railing allows; sections are cut to fit between posts."
+   }
+  }
+ },
+ "snapshots": {
+  "small-rect-12x10": {
+   "partsByKind": {
+    "baluster": 78,
+    "bottom-rail": 6,
+    "post-cap": 7,
+    "railing-post": 7,
+    "top-rail": 6
+   },
+   "counts": {
+    "railPosts": 7,
+    "balusters": 78,
+    "railSupports": 0,
+    "railSections": 6
+   },
+   "stats": {
+    "stairRailLF": 0,
+    "totalRailLF": 32,
+    "deckRailLF": 32
+   },
+   "alerts": [
+    "review: Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ]
+  },
+  "default-rect-16x12": {
+   "partsByKind": {
+    "baluster": 99,
+    "bottom-rail": 7,
+    "post-cap": 8,
+    "railing-post": 8,
+    "top-rail": 7
+   },
+   "counts": {
+    "railPosts": 8,
+    "balusters": 99,
+    "railSupports": 0,
+    "railSections": 7
+   },
+   "stats": {
+    "stairRailLF": 0,
+    "totalRailLF": 40,
+    "deckRailLF": 40
+   },
+   "alerts": [
+    "review: Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ]
+  },
+  "medium-rect-20x14-stair": {
+   "partsByKind": {
+    "baluster": 112,
+    "bottom-rail": 10,
+    "post-cap": 12,
+    "railing-post": 12,
+    "stair-baluster": 28,
+    "stair-bottom-rail": 2,
+    "stair-rail-post": 4,
+    "stair-top-rail": 2,
+    "top-rail": 10
+   },
+   "counts": {
+    "railPosts": 16,
+    "balusters": 140,
+    "railSupports": 0,
+    "railSections": 14
+   },
+   "stats": {
+    "stairRailLF": 13.6015,
+    "totalRailLF": 57.6015,
+    "deckRailLF": 44
+   },
+   "alerts": [
+    "review: Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ]
+  },
+  "square-14": {
+   "partsByKind": {
+    "baluster": 105,
+    "bottom-rail": 9,
+    "post-cap": 10,
+    "railing-post": 10,
+    "top-rail": 9
+   },
+   "counts": {
+    "railPosts": 10,
+    "balusters": 105,
+    "railSupports": 0,
+    "railSections": 9
+   },
+   "stats": {
+    "stairRailLF": 0,
+    "totalRailLF": 42,
+    "deckRailLF": 42
+   },
+   "alerts": [
+    "review: Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ]
+  },
+  "L-24x18": {
+   "partsByKind": {
+    "baluster": 148,
+    "bottom-rail": 12,
+    "post-cap": 13,
+    "railing-post": 13,
+    "top-rail": 12
+   },
+   "counts": {
+    "railPosts": 13,
+    "balusters": 148,
+    "railSupports": 0,
+    "railSections": 12
+   },
+   "stats": {
+    "stairRailLF": 0,
+    "totalRailLF": 60,
+    "deckRailLF": 60
+   },
+   "alerts": [
+    "review: Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ]
+  },
+  "L-flipped-24x18": {
+   "partsByKind": {
+    "baluster": 148,
+    "bottom-rail": 12,
+    "post-cap": 13,
+    "railing-post": 13,
+    "top-rail": 12
+   },
+   "counts": {
+    "railPosts": 13,
+    "balusters": 148,
+    "railSupports": 0,
+    "railSections": 12
+   },
+   "stats": {
+    "stairRailLF": 0,
+    "totalRailLF": 60,
+    "deckRailLF": 60
+   },
+   "alerts": [
+    "review: Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ]
+  },
+  "T-28x20": {
+   "partsByKind": {
+    "baluster": 172,
+    "bottom-rail": 14,
+    "post-cap": 15,
+    "railing-post": 15,
+    "top-rail": 14
+   },
+   "counts": {
+    "railPosts": 15,
+    "balusters": 172,
+    "railSupports": 0,
+    "railSections": 14
+   },
+   "stats": {
+    "stairRailLF": 0,
+    "totalRailLF": 68,
+    "deckRailLF": 68
+   },
+   "alerts": [
+    "review: Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ]
+  },
+  "U-32x22": {
+   "partsByKind": {
+    "baluster": 251,
+    "bottom-rail": 19,
+    "post-cap": 20,
+    "railing-post": 20,
+    "top-rail": 19
+   },
+   "counts": {
+    "railPosts": 20,
+    "balusters": 251,
+    "railSupports": 0,
+    "railSections": 19
+   },
+   "stats": {
+    "stairRailLF": 0,
+    "totalRailLF": 99.76,
+    "deckRailLF": 99.76
+   },
+   "alerts": [
+    "review: Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ]
+  },
+  "large-U-40x24-9ft-stair": {
+   "partsByKind": {
+    "baluster": 272,
+    "bottom-rail": 22,
+    "post-cap": 24,
+    "railing-post": 24,
+    "stair-baluster": 62,
+    "stair-bottom-rail": 2,
+    "stair-rail-post": 6,
+    "stair-top-rail": 2,
+    "top-rail": 22
+   },
+   "counts": {
+    "railPosts": 30,
+    "balusters": 334,
+    "railSupports": 0,
+    "railSections": 28
+   },
+   "stats": {
+    "stairRailLF": 29.8668,
+    "totalRailLF": 137.7868,
+    "deckRailLF": 107.92
+   },
+   "alerts": [
+    "review: Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ]
+  },
+  "free-hexagon": {
+   "partsByKind": {
+    "baluster": 132,
+    "bottom-rail": 10,
+    "post-cap": 11,
+    "railing-post": 11,
+    "top-rail": 10
+   },
+   "counts": {
+    "railPosts": 11,
+    "balusters": 132,
+    "railSupports": 0,
+    "railSections": 10
+   },
+   "stats": {
+    "stairRailLF": 0,
+    "totalRailLF": 51.5647,
+    "deckRailLF": 51.5647
+   },
+   "alerts": [
+    "review: Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ]
+  },
+  "diagonal-boards": {
+   "partsByKind": {
+    "baluster": 117,
+    "bottom-rail": 9,
+    "post-cap": 10,
+    "railing-post": 10,
+    "top-rail": 9
+   },
+   "counts": {
+    "railPosts": 10,
+    "balusters": 117,
+    "railSupports": 0,
+    "railSections": 9
+   },
+   "stats": {
+    "stairRailLF": 0,
+    "totalRailLF": 46,
+    "deckRailLF": 46
+   },
+   "alerts": [
+    "review: Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ]
+  },
+  "outward-boards": {
+   "partsByKind": {
+    "baluster": 117,
+    "bottom-rail": 9,
+    "post-cap": 10,
+    "railing-post": 10,
+    "top-rail": 9
+   },
+   "counts": {
+    "railPosts": 10,
+    "balusters": 117,
+    "railSupports": 0,
+    "railSections": 9
+   },
+   "stats": {
+    "stairRailLF": 0,
+    "totalRailLF": 46,
+    "deckRailLF": 46
+   },
+   "alerts": [
+    "review: Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ]
+  },
+  "no-border": {
+   "partsByKind": {
+    "baluster": 99,
+    "bottom-rail": 7,
+    "post-cap": 8,
+    "railing-post": 8,
+    "top-rail": 7
+   },
+   "counts": {
+    "railPosts": 8,
+    "balusters": 99,
+    "railSupports": 0,
+    "railSections": 7
+   },
+   "stats": {
+    "stairRailLF": 0,
+    "totalRailLF": 40,
+    "deckRailLF": 40
+   },
+   "alerts": [
+    "review: Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ]
+  },
+  "double-border-dividers": {
+   "partsByKind": {
+    "baluster": 168,
+    "bottom-rail": 12,
+    "post-cap": 13,
+    "railing-post": 13,
+    "top-rail": 12
+   },
+   "counts": {
+    "railPosts": 13,
+    "balusters": 168,
+    "railSupports": 0,
+    "railSections": 12
+   },
+   "stats": {
+    "stairRailLF": 0,
+    "totalRailLF": 68,
+    "deckRailLF": 68
+   },
+   "alerts": [
+    "review: Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ]
+  },
+  "freestanding": {
+   "partsByKind": {
+    "baluster": 138,
+    "bottom-rail": 10,
+    "post-cap": 10,
+    "railing-post": 10,
+    "top-rail": 10
+   },
+   "counts": {
+    "railPosts": 10,
+    "balusters": 138,
+    "railSupports": 0,
+    "railSections": 10
+   },
+   "stats": {
+    "stairRailLF": 0,
+    "totalRailLF": 56,
+    "deckRailLF": 56
+   },
+   "alerts": [
+    "review: Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ]
+  },
+  "two-house-walls": {
+   "partsByKind": {
+    "baluster": 122,
+    "bottom-rail": 10,
+    "post-cap": 11,
+    "railing-post": 11,
+    "top-rail": 10
+   },
+   "counts": {
+    "railPosts": 11,
+    "balusters": 122,
+    "railSupports": 0,
+    "railSections": 10
+   },
+   "stats": {
+    "stairRailLF": 0,
+    "totalRailLF": 49.56,
+    "deckRailLF": 49.56
+   },
+   "alerts": [
+    "review: Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ]
+  },
+  "flush-beam": {
+   "partsByKind": {
+    "baluster": 99,
+    "bottom-rail": 7,
+    "post-cap": 8,
+    "railing-post": 8,
+    "top-rail": 7
+   },
+   "counts": {
+    "railPosts": 8,
+    "balusters": 99,
+    "railSupports": 0,
+    "railSections": 7
+   },
+   "stats": {
+    "stairRailLF": 0,
+    "totalRailLF": 40,
+    "deckRailLF": 40
+   },
+   "alerts": [
+    "review: Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ]
+  },
+  "multi-stair": {
+   "partsByKind": {
+    "baluster": 128,
+    "bottom-rail": 12,
+    "post-cap": 16,
+    "railing-post": 16,
+    "stair-baluster": 126,
+    "stair-bottom-rail": 6,
+    "stair-rail-post": 12,
+    "stair-top-rail": 6,
+    "top-rail": 12
+   },
+   "counts": {
+    "railPosts": 28,
+    "balusters": 254,
+    "railSupports": 0,
+    "railSections": 24
+   },
+   "stats": {
+    "stairRailLF": 61.2066,
+    "totalRailLF": 111.2066,
+    "deckRailLF": 50
+   },
+   "alerts": [
+    "review: Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ]
+  },
+  "mixed-rail-edges": {
+   "partsByKind": {
+    "baluster": 72,
+    "bottom-rail": 6,
+    "post-cap": 8,
+    "railing-post": 8,
+    "top-rail": 6
+   },
+   "counts": {
+    "railPosts": 8,
+    "balusters": 72,
+    "railSupports": 0,
+    "railSections": 6
+   },
+   "stats": {
+    "stairRailLF": 0,
+    "totalRailLF": 28,
+    "deckRailLF": 28
+   },
+   "alerts": [
+    "review: Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ]
+  },
+  "pvc-white-rail": {
+   "partsByKind": {
+    "baluster": 99,
+    "bottom-rail": 7,
+    "post-cap": 8,
+    "railing-post": 8,
+    "top-rail": 7
+   },
+   "counts": {
+    "railPosts": 8,
+    "balusters": 99,
+    "railSupports": 0,
+    "railSections": 7
+   },
+   "stats": {
+    "stairRailLF": 0,
+    "totalRailLF": 40,
+    "deckRailLF": 40
+   },
+   "alerts": [
+    "review: Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ]
+  },
+  "cut-corner": {
+   "partsByKind": {
+    "baluster": 115,
+    "bottom-rail": 9,
+    "post-cap": 10,
+    "railing-post": 10,
+    "top-rail": 9
+   },
+   "counts": {
+    "railPosts": 10,
+    "balusters": 115,
+    "railSupports": 0,
+    "railSections": 9
+   },
+   "stats": {
+    "stairRailLF": 0,
+    "totalRailLF": 45.6569,
+    "deckRailLF": 45.6569
+   },
+   "alerts": [
+    "review: Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ]
+  },
+  "bump-out": {
+   "partsByKind": {
+    "baluster": 136,
+    "bottom-rail": 13,
+    "post-cap": 14,
+    "railing-post": 14,
+    "top-rail": 13
+   },
+   "counts": {
+    "railPosts": 14,
+    "balusters": 136,
+    "railSupports": 0,
+    "railSections": 13
+   },
+   "stats": {
+    "stairRailLF": 0,
+    "totalRailLF": 54,
+    "deckRailLF": 54
+   },
+   "alerts": [
+    "review: Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ]
+  },
+  "legacy-v4-single-stair": {
+   "partsByKind": {
+    "baluster": 90,
+    "bottom-rail": 6,
+    "post-cap": 8,
+    "railing-post": 8,
+    "stair-baluster": 14,
+    "stair-bottom-rail": 1,
+    "stair-rail-post": 2,
+    "stair-top-rail": 1,
+    "top-rail": 6
+   },
+   "counts": {
+    "railPosts": 10,
+    "balusters": 104,
+    "railSupports": 0,
+    "railSections": 8
+   },
+   "stats": {
+    "stairRailLF": 6.8007,
+    "totalRailLF": 42.8007,
+    "deckRailLF": 36
+   },
+   "alerts": [
+    "review: Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ]
+  },
+  "legacy-minimal-attached-false": {
+   "partsByKind": {
+    "baluster": 114,
+    "bottom-rail": 10,
+    "post-cap": 10,
+    "railing-post": 10,
+    "top-rail": 10
+   },
+   "counts": {
+    "railPosts": 10,
+    "balusters": 114,
+    "railSupports": 0,
+    "railSections": 10
+   },
+   "stats": {
+    "stairRailLF": 0,
+    "totalRailLF": 48,
+    "deckRailLF": 48
+   },
+   "alerts": [
+    "review: Railing posts are modeled with their outside faces 1½ in. inside the finished deck and stair edges, so deck posts stand on the decking inside the rim joist and stair posts stand on the treads, mostly inside the outer stringers (at landing corners they share the landing support post position). Post mounting, blocking and hardware are not modeled; verify the post attachment in production review."
+   ]
+  }
+ }
+}

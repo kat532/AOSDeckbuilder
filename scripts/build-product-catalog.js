@@ -84,6 +84,9 @@ const railing = RAIL_LIBS.map(([f, short]) => {
       listing: s.salesListing, reason: s.salesListingReason || '', selectable: SELECTABLE.has(s.salesListing),
       heightsIn: s.heightsIn || [], finishIds: s.finishIds || [],
       ...(s.topRailSelection ? { topRails: s.topRailSelection.options } : {}),
+      // Railing span optimization (5 Dec 2026): sold section lengths (ft), level and stair, from the manufacturer records.
+      ...(s.sections ? { sections: { level: [...new Set(Object.values(s.sections.levelLengthsFt || {}).filter(Array.isArray).flat())].sort((x, y) => x - y),
+        stair: [...new Set(Object.values(s.sections.stairLengthsFt || {}).filter(Array.isArray).flat())].sort((x, y) => x - y) } } : {}),
       finishRestrictions: (s.finishRestrictions || []).map((r) => ({ finishIds: r.finishIds, note: r.note || r.restriction || '' })),
       models, render: models.length ? (models.every((m) => m.render === 'placeholder') ? 'placeholder' : models.some((m) => m.render === 'standard') ? 'standard' : 'approximate') : renderClass(sysRec, null),
     });

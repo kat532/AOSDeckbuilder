@@ -2725,6 +2725,22 @@
       "westbury--satin-black",
       "westbury--black-fine-texture"
      ],
+     "sections": {
+      "level": [
+       4,
+       5,
+       6,
+       7,
+       8
+      ],
+      "stair": [
+       4,
+       5,
+       6,
+       7,
+       8
+      ]
+     },
      "finishRestrictions": [
       {
        "finishIds": [
@@ -2780,6 +2796,22 @@
       "westbury--satin-black",
       "westbury--black-fine-texture"
      ],
+     "sections": {
+      "level": [
+       4,
+       5,
+       6,
+       7,
+       8
+      ],
+      "stair": [
+       4,
+       5,
+       6,
+       7,
+       8
+      ]
+     },
      "finishRestrictions": [],
      "models": [
       {
@@ -2825,6 +2857,22 @@
       "westbury--satin-black",
       "westbury--black-fine-texture"
      ],
+     "sections": {
+      "level": [
+       4,
+       5,
+       6,
+       7,
+       8
+      ],
+      "stair": [
+       4,
+       5,
+       6,
+       7,
+       8
+      ]
+     },
      "finishRestrictions": [],
      "models": [
       {
@@ -2940,6 +2988,20 @@
       "westbury--satin-black",
       "westbury--black-fine-texture"
      ],
+     "sections": {
+      "level": [
+       4,
+       5,
+       6,
+       7,
+       8
+      ],
+      "stair": [
+       4,
+       5,
+       6
+      ]
+     },
      "finishRestrictions": [
       {
        "finishIds": [
@@ -2988,6 +3050,18 @@
       "westbury--satin-black",
       "westbury--black-fine-texture"
      ],
+     "sections": {
+      "level": [
+       4,
+       6,
+       8
+      ],
+      "stair": [
+       4,
+       6,
+       8
+      ]
+     },
      "finishRestrictions": [],
      "models": [
       {
@@ -3033,6 +3107,14 @@
       "westbury--satin-black",
       "westbury--black-fine-texture"
      ],
+     "sections": {
+      "level": [
+       4,
+       5,
+       6
+      ],
+      "stair": []
+     },
      "finishRestrictions": [],
      "models": [
       {
@@ -3071,6 +3153,14 @@
       "westbury--satin-black",
       "westbury--black-fine-texture"
      ],
+     "sections": {
+      "level": [
+       4,
+       5,
+       6
+      ],
+      "stair": []
+     },
      "finishRestrictions": [],
      "models": [
       {
@@ -3187,6 +3277,14 @@
      "finishIds": [
       "rdi--satin-black"
      ],
+     "sections": {
+      "level": [
+       6
+      ],
+      "stair": [
+       6
+      ]
+     },
      "finishRestrictions": [],
      "models": [
       {
@@ -3215,6 +3313,15 @@
       "rdi--satin-white",
       "rdi--satin-black"
      ],
+     "sections": {
+      "level": [
+       6,
+       8
+      ],
+      "stair": [
+       6
+      ]
+     },
      "finishRestrictions": [],
      "models": [
       {
@@ -3256,6 +3363,16 @@
      "finishIds": [
       "rdi--satin-black"
      ],
+     "sections": {
+      "level": [
+       6,
+       8
+      ],
+      "stair": [
+       6,
+       8
+      ]
+     },
      "finishRestrictions": [],
      "models": [
       {
@@ -3291,6 +3408,17 @@
       "rdi--white",
       "rdi--clay"
      ],
+     "sections": {
+      "level": [
+       6,
+       8,
+       10
+      ],
+      "stair": [
+       6,
+       8
+      ]
+     },
      "finishRestrictions": [],
      "models": [
       {
@@ -3325,6 +3453,18 @@
      "finishIds": [
       "rdi--white"
      ],
+     "sections": {
+      "level": [
+       4,
+       6,
+       8,
+       10
+      ],
+      "stair": [
+       6,
+       8
+      ]
+     },
      "finishRestrictions": [],
      "models": [
       {
@@ -3374,6 +3514,20 @@
       "rdi--white",
       "rdi--clay"
      ],
+     "sections": {
+      "level": [
+       4,
+       5,
+       6,
+       8,
+       10
+      ],
+      "stair": [
+       6,
+       8,
+       10
+      ]
+     },
      "finishRestrictions": [],
      "models": [
       {
@@ -3436,6 +3590,15 @@
      "finishIds": [
       "rdi--matte-black"
      ],
+     "sections": {
+      "level": [
+       6,
+       8
+      ],
+      "stair": [
+       5
+      ]
+     },
      "finishRestrictions": [],
      "models": [
       {
@@ -3470,6 +3633,16 @@
       "Tristan",
       "Oberon"
      ],
+     "sections": {
+      "level": [
+       6,
+       8
+      ],
+      "stair": [
+       6,
+       8
+      ]
+     },
      "finishRestrictions": [],
      "models": [
       {
@@ -3518,6 +3691,17 @@
      "finishIds": [
       "rdi--matte-black"
      ],
+     "sections": {
+      "level": [
+       6,
+       8,
+       10
+      ],
+      "stair": [
+       6,
+       8
+      ]
+     },
      "finishRestrictions": [],
      "models": [
       {
@@ -3637,6 +3821,10 @@
       "aos-wood-baluster--black-aluminum",
       "aos-wood-handrail--satin-black"
      ],
+     "sections": {
+      "level": [],
+      "stair": []
+     },
      "finishRestrictions": [],
      "models": [
       {

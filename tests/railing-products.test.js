@@ -13,6 +13,7 @@ const fs = require('fs');
 const path = require('path');
 const { loadEngine, ROOT } = require('./engine');
 const { designs } = require('./baseline/designs');
+const { RAIL_LINE } = require('./rail-inset');
 
 const W = loadEngine(), core = W.DeckCore;
 const CAT = JSON.parse(fs.readFileSync(path.join(ROOT, 'catalog', 'aos-product-catalog.json'), 'utf8'));
@@ -37,14 +38,16 @@ function everySelectable() {
   return out;
 }
 
-test('railing products: every selectable system/model is drawn from a product profile; layout, railing LF and all other parts unchanged', () => withHook((A) => {
+test('railing products: every selectable system/model is drawn from a product profile; railing LF and all other parts unchanged (posts follow the product span)', () => withHook((A) => {
   const base = { deck: make(D), landing: make(L) };
   let n = 0;
   for (const [name, r] of everySelectable()) {
     assert.ok(A.railProfile({ catalogRailing: r }, null), `${name}: has a product profile (not the generic railing)`);
     for (const [key, d] of [['deck', D], ['landing', L]]) {
       const m = make({ ...d, catalogRailing: r }), b = base[key];
-      assert.deepEqual(posts(m), posts(b), `${name} (${key}): post positions unchanged`);
+      // Railing span optimization (owner, 5 Dec 2026): posts are spaced by the PRODUCT's span. Westbury shares the AOS-default
+      // span (6 ft clear, 2-1/2 in. posts), so its posts are exactly the default layout; RDI and AOS wood re-space per run.
+      if (r.brandId === 'westbury') assert.deepEqual(posts(m), posts(b), `${name} (${key}): Westbury posts = the default layout`);
       assert.deepEqual(nonRail(m), nonRail(b), `${name} (${key}): everything but the railing unchanged`);
       assert.deepEqual([m.stats.deckRailLF, m.stats.stairRailLF, m.stats.totalRailLF], [b.stats.deckRailLF, b.stats.stairRailLF, b.stats.totalRailLF], `${name}: railing LF unchanged`);
       assert.deepEqual(m.alerts, b.alerts, `${name}: alerts unchanged`);
@@ -143,8 +146,8 @@ test('per-edge and per-stair railings stay separate: changing one section leaves
   assert.ok(mixed.parts.some(p => p.kind === 'rail-cap'), 'the wood edge has its cap');
   assert.ok(mixed.parts.filter(p => /^stair-/.test(p.kind) && p.color === hexOf('rdi--matte-bronze')).length > 10, 'the customized stair is RDI');
   // Deck edges that were not customized are drawn exactly as before (their top rails, bottom rails and balusters).
-  const edgeParts = (m, idx) => { const es = core.edges(core.polygon(m.intent)), ed = es[idx]; return m.parts.filter(p => /^(top-rail|bottom-rail|baluster)$/.test(p.kind) && Math.abs((p.x - ed.a[0]) * ed.n[0] + (p.z - ed.a[1]) * ed.n[1] + core.RAIL_LINE) < .2 && (p.x - ed.a[0]) * ed.t[0] + (p.z - ed.a[1]) * ed.t[1] > .5 && (p.x - ed.a[0]) * ed.t[0] + (p.z - ed.a[1]) * ed.t[1] < ed.len - .5).map(({ id, ...p }) => p); };
-  for (const other of m0.intent.railEdges.filter(i => i !== e)) assert.deepEqual(edgeParts(mixed, other), edgeParts(m0, other), `edge ${other} unchanged`);
+  const edgeParts = (m, idx) => { const es = core.edges(core.polygon(m.intent)), ed = es[idx]; return m.parts.filter(p => /^(top-rail|bottom-rail|baluster)$/.test(p.kind) && Math.abs((p.x - ed.a[0]) * ed.n[0] + (p.z - ed.a[1]) * ed.n[1] + RAIL_LINE) < .2 && (p.x - ed.a[0]) * ed.t[0] + (p.z - ed.a[1]) * ed.t[1] > .5 && (p.x - ed.a[0]) * ed.t[0] + (p.z - ed.a[1]) * ed.t[1] < ed.len - .5).map(({ id, ...p }) => p); };
+  for (const other of m0.intent.railEdges.filter(i => i !== e)) { const x = edgeParts(m0, other); assert.ok(x.length > 5, `edge ${other}: parts found`); assert.deepEqual(edgeParts(mixed, other), x, `edge ${other} unchanged`); }
 }));
 
 test('railing products: profile fidelity is reported honestly (manufacturer / AOS / approximate)', () => withHook((A) => {

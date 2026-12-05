@@ -94,7 +94,8 @@ test('C3: footprint, framing, posts, footings, stairs and railings are unchanged
   for (const [name, d] of CASES) {
     const a = make(B, d), b = make(W, d);
     const key = p => ({ ...p, id: 0, ...(p.kind === 'stair-baluster' && p.connect === 'stair-guard' ? { y: 0, h: 0 } : {}) }); // C4 changes stair baluster heights only
-    const keep = m => m.parts.filter(p => !FINISH.test(p.kind)).map(key);
+    // Railing span optimization (owner, 5 Dec 2026): railing parts follow the new per-run post spacing (tests/rail-span.test.js).
+    const keep = m => m.parts.filter(p => !FINISH.test(p.kind) && p.group !== 'rail').map(key);
     assert.deepEqual(keep(b), keep(a), `${name}: every non-decking part identical (framing, posts, footings, stairs, railings, house, site)`);
     assert.deepEqual(b.geometry.poly, a.geometry.poly, `${name}: footprint`);
     assert.deepEqual(b.geometry.boardAxis, a.geometry.boardAxis, `${name}: board orientation`);

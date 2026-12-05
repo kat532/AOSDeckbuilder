@@ -11,8 +11,10 @@
 'use strict';
 const RAIL_LINE = 1.5 / 12 + 0.21 / 2; // post centre: 1½ in. to the post face + half the 2.52 in. post
 const RAIL_ALERT = /Railing posts are modeled with their outside faces 1½ in\. inside|with its railing posts 1½ in\. inside the stair edges/;
-const RAIL_KINDS = new Set(['railing-post', 'post-cap', 'top-rail', 'bottom-rail', 'baluster', 'stair-top-rail', 'stair-bottom-rail', 'stair-baluster', 'stair-rail-post']);
-const RAIL_COUNTS = ['railPosts', 'balusters'], RAIL_STATS = ['partCount', 'stairRailLF', 'totalRailLF'], LANDING_RAIL = ['guards', 'guardLF', 'transitions', 'flightRails'];
+// Railing span optimization (owner, 5 Dec 2026): bottom-rail supports, the per-bay section count and the railing takeoff are
+// railing outputs too (tests/rail-span.test.js checks them).
+const RAIL_KINDS = new Set(['railing-post', 'post-cap', 'top-rail', 'bottom-rail', 'baluster', 'stair-top-rail', 'stair-bottom-rail', 'stair-baluster', 'stair-rail-post', 'rail-support']);
+const RAIL_COUNTS = ['railPosts', 'balusters', 'railSupports', 'railSections'], RAIL_STATS = ['partCount', 'stairRailLF', 'totalRailLF'], LANDING_RAIL = ['guards', 'guardLF', 'transitions', 'flightRails'];
 const isRail = (p) => p.group === 'rail';
 const alertText = (a) => typeof a === 'string' ? a : a.message;
 const noRailAlerts = (alerts) => (alerts || []).filter(a => !RAIL_ALERT.test(alertText(a)));
@@ -24,6 +26,7 @@ function withoutRailInset(m) {
   const o = JSON.parse(JSON.stringify(m));
   if (o.parts) o.parts = o.parts.filter(p => !isRail(p)).map(({ id, ...p }) => p);
   if (o.counts) o.counts = drop(o.counts, RAIL_COUNTS);
+  if (o.materials) o.materials = drop(o.materials, ['railing']);
   if (o.stats) { o.stats = drop(o.stats, RAIL_STATS); if (Array.isArray(o.stats.landings)) o.stats.landings = o.stats.landings.map(l => drop(l, ['guardLF'])); }
   if (o.alerts) o.alerts = noRailAlerts(o.alerts);
   if (o.geometry) { if (o.geometry.stair) o.geometry.stair = stairGeometry(o.geometry.stair); if (o.geometry.stairs) o.geometry.stairs = o.geometry.stairs.map(stairGeometry); }

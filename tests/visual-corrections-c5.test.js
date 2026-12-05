@@ -48,7 +48,7 @@ test('C5: posts on footings are centered on them and get a post base between pie
     const pick = m => m.parts.filter(p => FOOT.test(p.kind) || /^(post-6x6|landing-post|stair-support-post)$/.test(p.kind)).map(p => ({ ...p, id: 0 }));
     assert.deepEqual(pick(b), pick(a), `${name}: footings and posts identical to 124aa7d`);
     assert.deepEqual(b.materials.framing ?? null, a.materials.framing ?? null, `${name}: framing materials`);
-    for (const k of Object.keys(a.counts).filter(k => /footing|post/i.test(k))) assert.deepEqual(b.counts[k], a.counts[k], `${name}: ${k}`);
+    for (const k of Object.keys(a.counts).filter(k => /footing|post/i.test(k) && !/^rail/.test(k))) assert.deepEqual(b.counts[k], a.counts[k], `${name}: ${k}`);
     const feet = b.parts.filter(p => FOOT.test(p.kind));
     for (const post of b.parts.filter(p => /^(post-6x6|landing-post|stair-support-post)$/.test(p.kind))) {
       const f = feet.find(x => Math.hypot(x.x - post.x, x.z - post.z) < 1e-6);

@@ -20,6 +20,7 @@ const r1Tmp = path.join(os.tmpdir(), `aos-r1-${process.pid}.html`);
 fs.writeFileSync(r1Tmp, execFileSync('git', ['show', '01f16df:index.html'], { cwd: ROOT }));
 const r1 = loadEngine(r1Tmp); fs.unlinkSync(r1Tmp);
 const c7HashExcepted = new Set();
+const { spanRecord, spanPins } = require('./rail-span'), SPAN = spanPins();
 
 const win = loadEngine(), core = win.DeckCore;
 const canon = (m) => JSON.stringify({ intent: m.intent, parts: m.parts, counts: m.counts, materials: m.materials, alerts: m.alerts, stats: m.stats, geometry: m.geometry });
@@ -54,9 +55,10 @@ test('V5.3 guard: complete engine output of all 35 baseline designs matches the 
     // Gate C: the R1 record's railing hash covers the balusters and bottom rails Gate C re-spaced and lowered, so
     // posts, post caps and top rails are compared part by part with the R1 build itself, and the R1 quantities
     // and alerts with the record (balusters excepted; pinned in tests/baseline/c7-gate-c-rail.json).
-    assert.deepEqual(r1RailParts(m, isRail), r1RailParts(JSON.parse(JSON.stringify(r1.DeckCore.make(r1.DeckCore.sanitize(raw)))), isRail), `${name}: railing posts, caps and top rails identical to R1`);
-    assert.deepEqual(railRecordWithoutGateC({ counts: { railPosts: m.counts.railPosts, balusters: m.counts.balusters }, stats: { deckRailLF: m.stats.deckRailLF, stairRailLF: m.stats.stairRailLF, totalRailLF: m.stats.totalRailLF }, alerts: m.alerts.filter(a => RAIL_ALERT.test(a.message)).map(a => a.message) }),
-      railRecordWithoutGateC({ counts: pin.counts, stats: pin.stats, alerts: pin.alerts }), `${name}: railing quantities and alerts`);
+    // Railing span optimization (owner, 5 Dec 2026): posts are spaced per straight run by the railing product's span, so the
+    // railing parts and quantities are compared with the span record (tests/rail-span.js); railing LF still equals R1's.
+    assert.deepEqual(spanRecord(m), SPAN.designs[name], `${name}: railing outputs as recorded (railing span record)`);
+    assert.deepEqual([m.stats.deckRailLF, m.stats.stairRailLF, m.stats.totalRailLF], [pin.stats.deckRailLF, pin.stats.stairRailLF, pin.stats.totalRailLF], `${name}: railing LF unchanged from R1`);
   }
 });
 

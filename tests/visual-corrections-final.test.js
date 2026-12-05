@@ -24,7 +24,8 @@ const make = (E, d) => JSON.parse(JSON.stringify(E.DeckCore.make(E.DeckCore.sani
 const OVER = 1.5 / 12, FT = 1 / 12, T0 = core.FASCIA_DEFAULT.thicknessIn / 12;
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1];
 const FINISH = /^(field-board|picture-frame|divider-board|fascia|landing-board|landing-frame|landing-fascia)$/;
-const struct = (m) => m.parts.filter(p => !FINISH.test(p.kind)).map(({ id, ...p }) => p);
+// Railing span optimization (owner, 5 Dec 2026): railing parts follow the new per-run post spacing (tests/rail-span.test.js).
+const struct = (m) => m.parts.filter(p => !FINISH.test(p.kind) && p.group !== 'rail').map(({ id, ...p }) => p);
 const rimDepth = (m) => m.parts.find(p => p.kind === 'rim-joist').h;
 
 // Landing variants: straight, turned left and right; no frame, single, double; two heights.

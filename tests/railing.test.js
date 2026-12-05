@@ -135,7 +135,7 @@ test('no two deck railing posts occupy the same spot, so the post count is physi
   }
 });
 
-test('posts per railed run: bays + 1, minus one per corner shared by two railed edges', () => {
+test('posts per railed run: bays + 1 (fewest bays within 6 ft clear), minus one per corner shared by two railed edges', () => {
   for (const name of ['small-rect-12x10', 'default-rect-16x12', 'freestanding', 'U-32x22', 'cut-corner', 'mixed-rail-edges']) {
     const q = plain(core.sanitize(FIX[name]));
     const es = plain(core.edges(core.polygon(q)));
@@ -146,7 +146,9 @@ test('posts per railed run: bays + 1, minus one per corner shared by two railed 
       if (q.houseEdges.includes(o.i) || Math.abs(Math.sin(phi)) < 0.2) return 0; return RAIL_LINE * Math.tan(Math.abs(phi) / 2) * Math.sign(phi * turnSign); };
     const area = es.reduce((s, e) => s + e.a[0] * e.b[1] - e.b[0] * e.a[1], 0), turnSign = Math.sign(area);
     const runLen = (e) => e.len - turnTrim(es[(e.i - 1 + es.length) % es.length], e) - turnTrim(e, es[(e.i + 1) % es.length]);
-    const perEdge = railed.reduce((n, e) => n + Math.max(1, Math.ceil(runLen(e) / 5.5)) + 1, 0);
+    // Railing span optimization (owner, 5 Dec 2026): the fewest equal bays whose clear opening is within 6 ft
+    // (Westbury Tuscany C10, the AOS default: code report CCRR-0163 covers 4-6 ft sections; 2-1/2 in. post).
+    const perEdge = railed.reduce((n, e) => n + Math.max(1, Math.ceil(runLen(e) / (6 + 2.5 / 12) - 1e-6)) + 1, 0);
     const shared = railed.filter(e => q.railEdges.includes((e.i + 1) % es.length)).length;
     const posts = core.make(q).parts.filter(p => p.kind === 'railing-post').length;
     assert.equal(posts, perEdge - shared, name);
@@ -156,5 +158,6 @@ test('posts per railed run: bays + 1, minus one per corner shared by two railed 
 test('mixed-color corner: the post belongs to one edge (no doubled post)', () => {
   const q = plain(core.sanitize({ ...base(), railOverrides: { 2: { railColor: 'Bronze' } } }));
   const posts = core.make(q).parts.filter(p => p.kind === 'railing-post');
-  assert.equal(posts.length, 10);
+  // Railing span optimization (5 Dec 2026): 12 ft sides 2 bays, the 16 ft side 3 bays → 3 + 4 + 3 − 2 shared corners = 8 (was 10).
+  assert.equal(posts.length, 8);
 });

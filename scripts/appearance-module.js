@@ -105,6 +105,22 @@ function create(cat){
   for(const m of s.models)if(!used.has(m.id))out.push({id:m.id,name:m.name,sub:m.code&&/^[A-Z]/.test(m.code)?m.code:'',axis:null,options:[],models:[m.id]});
   return out;}
  const designOf=(systemId,modelId)=>designs(systemId).find(d=>d.models.includes(modelId))||null;
+ // Railing span optimization (owner, 5 Dec 2026): how far apart this product's posts may be, from manufacturer data.
+ //  - Westbury: Westbury's code report CCRR-0163 covers 4-6 ft sections (brochure), so at most 6 ft clear between posts,
+ //    even where 7-8 ft sections are sold (those need a rail support and are outside the report). Riviera 5-8 ft sections
+ //    include one bottom-rail support (Westbury), so Riviera sections over 4 ft show one support.
+ //  - RDI: RDI states no maximum post spacing; the longest sold kit for the run (level or stair) is the limit. Overlook 8 ft
+ //    kits include two bottom-rail supports at the 1/3 points (RDI); other RDI support needs are not published.
+ //  - AOS wood: owner design target 6 ft on center (D4; not a verified structural limit).
+ // Engine contract: {maxClear (ft) | maxOC (ft), postW (ft), sections, stairSections, support:{overFt,count,basis}|null, basis}.
+ const SPAN_SUPPORT={'westbury-riviera':{overFt:4,count:1,basis:'Riviera 5-8 ft sections include a rail support'},'rdi-overlook':{overFt:6,count:2,basis:'RDI Overlook 8 ft kits: two supports at 1/3 points'}};
+ function railSpan(q,ref){const p=railPick(q,ref);if(!p)return null;const s=systems.get(p.systemId);if(!s)return null;
+  const P={...(PROFILE[p.systemId]||ALU),...((PROFILE[p.systemId]||{}).models||{})[p.modelId]},postW=(P.postW||2.5)/12;
+  if(p.brandId==='aos-wood-railing')return {maxOC:6,postW:3.5/12,sections:[],stairSections:[],support:null,basis:'AOS wood railing: owner design target 6 ft on center (D4; not a verified structural limit)'};
+  const lv=s.sections?.level?.length?s.sections.level:[6],st=s.sections?.stair?.length?s.sections.stair:lv;
+  if(p.brandId==='westbury'){const cap=l=>l.filter(x=>x<=6);return {maxClear:6,postW,sections:cap(lv),stairSections:cap(st),support:SPAN_SUPPORT[p.systemId]||null,basis:'Westbury code report CCRR-0163 covers 4-6 ft sections: at most 6 ft between posts'};}
+  const isStair=Boolean(ref&&ref.stair!=null&&!ref.level),L=isStair?st:lv;
+  return {maxClear:Math.max(...lv),maxClearStair:Math.max(...st),postW,sections:lv,stairSections:st,support:SPAN_SUPPORT[p.systemId]||null,basis:`RDI ${s.name}: longest kit ${Math.max(...lv)} ft level / ${Math.max(...st)} ft stair (RDI states no maximum post spacing)`};}
  function railProfile(q,ref){const p=railPick(q,ref);if(!p||!p.systemId)return null;const base=PROFILE[p.systemId];if(!base)return null;
   const s=systems.get(p.systemId),m=base.models&&base.models[p.modelId]||{},f=finishes.get(p.finishId),hex=f?f.look.hex:null;if(!hex)return null;
   const out={...base,...m,systemId:p.systemId,modelId:p.modelId||null,finishId:p.finishId,models:undefined};
@@ -138,7 +154,7 @@ function create(cat){
  // width and thickness) for the engine's fascia geometry; null (engine default: nominal 1x12 lumber) when no product is
  // selected or the collection lists no fascia. Geometry of the deck itself never depends on this.
  function fascia(q){const p=deckPick(q);if(!p)return null;const l=deckLine.get(p.lineId);return l&&l.fasciaProfile?{...l.fasciaProfile,lineId:l.id}:null;}
- return {deck,rail,railProfile,PROFILE,designs,designOf,shade,style,fascia,deckPick,deckUnchosen,NEUTRAL,railPick,deckColor:id=>deckColor.get(id)||null,line:id=>deckLine.get(id)||null,brandOfLine:id=>deckBrand.get(id)||null,
+ return {deck,rail,railProfile,railSpan,PROFILE,designs,designOf,shade,style,fascia,deckPick,deckUnchosen,NEUTRAL,railPick,deckColor:id=>deckColor.get(id)||null,line:id=>deckLine.get(id)||null,brandOfLine:id=>deckBrand.get(id)||null,
   finish:id=>finishes.get(id)||null,system:id=>systems.get(id)||null,railBrand:id=>railBrand.get(id)||null};
 }
 global.AOSAppearance={create};

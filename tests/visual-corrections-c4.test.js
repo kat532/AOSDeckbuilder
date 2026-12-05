@@ -67,13 +67,14 @@ test('C4: posts, rails, spacing, counts, railing quantities and alerts are uncha
   for (const [name, d] of CASES) {
     const a = make(B, d), b = make(W, d);
     const key = p => p.kind === 'stair-baluster' && p.connect === 'stair-guard' ? { ...p, id: 0, y: 0, h: 0 } : { ...p, id: 0 };
-    const rail = m => m.parts.filter(p => p.group === 'rail').map(key);
-    assert.deepEqual(rail(b), rail(a), `${name}: posts, caps, rails and baluster positions identical`);
-    assert.deepEqual(b.counts.balusters, a.counts.balusters, `${name}: baluster count`);
+    // Railing span optimization (owner, 5 Dec 2026): posts are now spaced per run by the railing product, so baluster positions
+    // and counts follow the new bays (tests/rail-span.test.js). The C4 rule itself is checked directly: every sloped-flight
+    // baluster ends on its top rail's centerline; the railing lines (LF) are unchanged.
     assert.deepEqual([b.stats.deckRailLF, b.stats.stairRailLF, b.stats.totalRailLF], [a.stats.deckRailLF, a.stats.stairRailLF, a.stats.totalRailLF]);
-    const sa = a.parts.filter(p => p.kind === 'stair-baluster' && p.connect === 'stair-guard'), sb = b.parts.filter(p => p.kind === 'stair-baluster' && p.connect === 'stair-guard');
-    assert.deepEqual(b.parts.filter(p => p.connect === 'landing-guard').map(p => ({ ...p, id: 0 })), a.parts.filter(p => p.connect === 'landing-guard').map(p => ({ ...p, id: 0 })), `${name}: level landing guards unchanged`);
-    for (let i = 0; i < sb.length; i++) assert.ok(Math.abs((sb[i].y + sb[i].h / 2) - (sa[i].y + sa[i].h / 2) + .10) < 1e-9, `${name}: top lowered 0.10 ft to the rail centerline`);
+    const sb = b.parts.filter(p => p.kind === 'stair-baluster' && p.connect === 'stair-guard'), tops = b.parts.filter(p => p.kind === 'stair-top-rail' && p.connect === 'stair-guard');
+    for (const s of sb) { const cl = tops.map(T => { const t = [Math.cos(T.yaw), -Math.sin(T.yaw)], sv = (s.x - T.x) * t[0] + (s.z - T.z) * t[1], off = Math.abs(-(s.x - T.x) * t[1] + (s.z - T.z) * t[0]);
+        return off < .05 && Math.abs(sv) <= T.w * Math.cos(T.rz || 0) / 2 + 1e-6 ? T.y + sv * Math.tan(T.rz || 0) : null; }).filter(v => v !== null);
+      assert.ok(cl.length && cl.some(y => Math.abs(s.y + s.h / 2 - y) < 1e-6), `${name}: sloped baluster ends on its top rail centerline`); }
   }
 });
 

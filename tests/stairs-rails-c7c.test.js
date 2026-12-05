@@ -127,15 +127,24 @@ test('C7 Gate C: guards, stair guards, stringers, required guards and handrails 
   assert.ok(n >= 130 && stairs >= 89, `${n} designs, ${stairs} stairs checked`);
 });
 
-test('C7 Gate C: the 1½ in. aluminum railing inset is preserved: posts, post caps and top rails are exactly R1\'s', () => {
+// Railing span optimization (owner, 5 Dec 2026): posts are now spaced per straight run by the railing product's span, so
+// their NUMBER changes; the 1½ in. inset itself is unchanged: every post stands on one of R1's railing lines, every R1 corner
+// and run-end post is still there, and the railing lines (top-rail plan length per run kind) are exactly R1's.
+test('C7 Gate C: the 1½ in. aluminum railing inset is preserved: posts on R1\'s railing lines, R1 corner/end posts kept, same railing lines', () => {
+  const ends = (p) => { const L = p.w * Math.cos(p.rz || 0) / 2, t = [Math.cos(p.yaw || 0), -Math.sin(p.yaw || 0)]; return [[p.x - t[0] * L, p.z - t[1] * L], [p.x + t[0] * L, p.z + t[1] * L]]; };
+  const tops = (m) => m.parts.filter(p => p.kind === 'top-rail' || p.kind === 'stair-top-rail'), posts = (m) => m.parts.filter(p => p.kind === 'railing-post' || p.kind === 'stair-rail-post');
+  const onSeg = (q, [a, b]) => { const d = [b[0] - a[0], b[1] - a[1]], L2 = d[0] ** 2 + d[1] ** 2, t = Math.max(0, Math.min(1, ((q[0] - a[0]) * d[0] + (q[1] - a[1]) * d[1]) / L2)); return Math.hypot(a[0] + d[0] * t - q[0], a[1] + d[1] * t - q[1]); };
+  const len = (m, k) => +m.parts.filter(p => p.kind === k).reduce((s, p) => s + p.w * Math.cos(p.rz || 0), 0).toFixed(6);
   for (const [name, raw] of Object.entries(ALL())) {
     const a = build(raw), b = build(raw, r1); if (a.stats.invalidGeometry) continue;
-    assert.deepEqual(r1RailParts(a, isRail), r1RailParts(b, isRail), `${name}: posts, caps and top rails`);
     assert.deepEqual(a.intent, b.intent, `${name}: saved design (intent) unchanged`);
-    // Only balusters and bottom rails changed among the railing parts; bottom rails keep their plan position and length.
-    const br = (m) => m.parts.filter(p => p.kind === 'bottom-rail' || p.kind === 'stair-bottom-rail').map(p => [p.kind, p.x, p.z, p.w, p.yaw, p.rz || 0].map(v => typeof v === 'number' ? +v.toFixed(9) : v));
-    assert.deepEqual(br(a), br(b), `${name}: bottom rails in the same place on plan`);
-    assert.ok(a.parts.filter(isRail).every(p => GATE_C_RAIL_KINDS.has(p.kind) || !['baluster', 'stair-baluster'].includes(p.kind)));
+    for (const k of ['top-rail', 'stair-top-rail']) assert.ok(Math.abs(len(a, k) - len(b, k)) < 1e-6, `${name}: ${k} plan length (railing lines) unchanged`);
+    const segs = tops(b).map(ends);
+    for (const p of posts(a)) assert.ok(segs.some((sg) => onSeg([p.x, p.z], sg) < 1e-6), `${name}: post at ${p.x.toFixed(3)},${p.z.toFixed(3)} is on an R1 railing line`);
+    // R1 posts that end a straight run (a rail ends there and no collinear rail continues) are all still present.
+    for (const p of posts(b)) { const at = segs.filter((sg) => sg.some((e) => Math.hypot(e[0] - p.x, e[1] - p.z) < .02)), dirs = at.map(([u, v]) => Math.atan2(v[1] - u[1], v[0] - u[0]));
+      const straight = at.length === 2 && Math.abs(Math.sin(dirs[0] - dirs[1])) < 1e-6; if (!at.length || straight) continue;
+      assert.ok(posts(a).some((q) => Math.hypot(q.x - p.x, q.z - p.z) < 1e-6), `${name}: run-end/corner post at ${p.x.toFixed(3)},${p.z.toFixed(3)} kept`); }
   }
 });
 
@@ -164,21 +173,13 @@ test('C7 Gate C: wood railing mounting is kept separate from the top-mounted alu
   assert.ok(!Object.keys(productMount).some(p => /wood/i.test(p)), 'no wood preset inherits the aluminum inset');
 });
 
-test('C7 Gate C: railing changes pinned (balusters and bottom rails), recorded from this build for owner review', () => {
-  const pin = JSON.parse(fs.readFileSync(path.join(__dirname, 'baseline', 'c7-gate-c-rail.json'), 'utf8')).designs, des = designs(win);
+// Railing span optimization (owner, 5 Dec 2026): the Gate C railing pin (c7-gate-c-rail.json) recorded the Gate C bay layout;
+// the railing is now pinned by the span record. Gate C's rules (3¾ in. clear, 3 in. bottom gap) are checked geometrically
+// by the screening tests in this file and by tests/rail-span.test.js.
+test('C7 Gate C: railing pinned for owner review (railing span record, 5 Dec 2026)', () => {
+  const { spanRecord, spanPins } = require('./rail-span'), pin = spanPins().designs, des = designs(win);
   assert.deepEqual(Object.keys(pin).sort(), Object.keys(des).sort());
-  for (const [name, raw] of Object.entries(des)) {
-    const m = build(raw), parts = m.parts.filter(p => GATE_C_RAIL_KINDS.has(p.kind)).map(({ id, ...p }) => p);
-    // Owner visual corrections C4 (4 Dec 2026): sloped-flight balusters now end on the two rail centerlines (their heights
-    // only). The pin is recorded from the Gate C build, so those heights are compared as the Gate C build drew them; the
-    // new heights are checked by tests/visual-corrections-c4.test.js and pinned in tests/baseline/visual-corrections.json.
-    const gc = build(raw, gateC).parts.filter(p => GATE_C_RAIL_KINDS.has(p.kind)).map(({ id, ...p }) => p);
-    assert.equal(gc.length, parts.length, `${name}: same Gate C railing parts`);
-    const asGateC = parts.map((p, i) => (p.kind === 'stair-baluster' && p.connect === 'stair-guard' ? { ...p, y: gc[i].y, h: gc[i].h } : p));
-    assert.deepEqual(parts.map(p => (p.kind === 'stair-baluster' && p.connect === 'stair-guard' ? { ...p, y: 0, h: 0 } : p)), gc.map(p => (p.kind === 'stair-baluster' && p.connect === 'stair-guard' ? { ...p, y: 0, h: 0 } : p)), `${name}: only stair baluster heights differ from Gate C`);
-    assert.equal(crypto.createHash('sha256').update(JSON.stringify(asGateC)).digest('hex'), pin[name].sha256, `${name}: Gate C railing parts`);
-    assert.equal(m.counts.balusters, pin[name].balusters, `${name}: baluster count`);
-  }
+  for (const [name, raw] of Object.entries(des)) assert.deepEqual(spanRecord(build(raw)), pin[name], `${name}: railing parts, counts, LF, alerts and takeoff`);
 });
 
 test('C7 Gate C: before/after on the baseline designs (R1 failed the screening checks the repair now passes)', () => {
