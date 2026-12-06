@@ -118,7 +118,8 @@ test('saved project with a product-less railing object: gates offer the AOS defa
   await pick(page, '[data-action="acc-rail-under-card"][data-value="rdi-under-rail"]');
   let t = await take(page); assert.ok(t.f['rdi-3in1-cap-25'] > 0 && t.f['rdi-under-rail'] > 0, 'cap and under-rail together');
   await pick(page, '[data-action="acc-target"][data-value="stair"]');
-  assert.equal(await page.locator('#stepContent [data-action="acc-rail-under-card"]').count(), 0, 'not offered for stair railings');
+  assert.equal(await page.locator('#stepContent [data-action="acc-rail-under-card"]').count(), 2, 'offered for stair railings too (owner, 6 Dec 2026)');
+  assert.match(await page.locator('#stepContent').innerText(), /verify with RDI/);
   await pick(page, '[data-action="acc-target"][data-value="level"]');
   await pick(page, '[data-action="acc-rail-under-card"][data-value=""]');
   t = await take(page); assert.ok(!t.f['rdi-under-rail'] && t.f['rdi-3in1-cap-25'] > 0);

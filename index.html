@@ -3743,9 +3743,14 @@ function make(raw){if(!raw)return {intent:null,parts:[],counts:{},alerts:[],stat
     add('light-lens','light',post.x+dir[0]*(r+I(.52)),y-I(.75),post.z+dir[1]*(r+I(.52)),I(tear?1:1.6),I(.35),I(.06),lc,{yaw:post.yaw,mat:'light',connect:'light',label:`${side.name} lens`});
     count(side,1,{temp});light(post.x+dir[0]*(r+.15),y-.1,post.z+dir[1]*(r+.15),4.2,temp,.75,1);}}
   for(let k=parts.length-1;k>=0;k--)if(drop.has(parts[k]))parts.splice(k,1);
-  for(const t of tags){if(!t.tag.level||isStair(t))continue;const sel=selFor(t);if(!sel?.under)continue;const O=APP.lightOptions(q,t.tag.ref);if(!O.under){if(!underSkip.has(t.key))underSkip.set(t.key,O.family?`${O.familyName} has no under-rail light; the RDI under-rail strip is listed for RDI Avalon level railings only`:(O.why||'no matching light for this railing'));continue;}const T=t.T,L=T.w-.25;
-   const temp=(O.colorTemps||[]).includes(sel.temp)?sel.temp:'5000K';add('light-strip','light',T.x,T.y-T.h/2-.012,T.z,L,.02,.05,temp==='3000K'?warm:cool,{yaw:T.yaw,mat:'light',connect:'light',label:O.under.name});count(O.under,Math.ceil(L*12/O.under.stripIn));
-   const ux=Math.cos(T.yaw),uz=-Math.sin(T.yaw),n=Math.max(1,Math.round(L/3));for(let k=0;k<n;k++){const f=(k+.5)/n-.5;light(T.x+ux*f*L,T.y-T.h/2-.06,T.z+uz*f*L,4,temp,.45,1);}}
+  // Under-rail strip: level deck sections and, since 6 Dec 2026 (owner), stair and landing railings too. RDI's LED guide only
+  // illustrates level top rails, so stair use is flagged "verify with RDI" (strip cuts every 2 in., adhesive mount).
+  // Strips follow the rail's slope; quantity = 92 in. strips per run, by the sloped rail length.
+  let underStair=0;
+  for(const t of tags){const sel=selFor(t);if(!sel?.under)continue;const O=APP.lightOptions(q,t.tag.ref);if(!O.under){if(!underSkip.has(t.key))underSkip.set(t.key,O.family?`${O.familyName} has no under-rail light; the RDI under-rail strip is listed for RDI Avalon railings only`:(O.why||'no matching light for this railing'));continue;}const T=t.T,L=T.w-.25,rz=T.rz||0;
+   const temp=(O.colorTemps||[]).includes(sel.temp)?sel.temp:'5000K';add('light-strip','light',T.x,T.y-(T.h/2+.012)/Math.max(.5,Math.cos(rz)),T.z,L,.02,.05,temp==='3000K'?warm:cool,{yaw:T.yaw,...(rz?{rz}:{}),mat:'light',connect:'light',label:O.under.name+(isStair(t)?' (stair — verify with RDI)':'')});count(O.under,Math.ceil(L*12/O.under.stripIn));if(isStair(t))underStair++;
+   const ux=Math.cos(T.yaw),uz=-Math.sin(T.yaw),cz=Math.cos(rz),sz=Math.sin(rz),n=Math.max(1,Math.round(L/3));for(let k=0;k<n;k++){const f=((k+.5)/n-.5)*L;light(T.x+ux*f*cz,T.y+f*sz-T.h/2-.06,T.z+uz*f*cz,4,temp,.45,1);}}
+  if(underStair)alerts.push({level:'review',code:'under-rail-stair-verify',message:`Under-rail lights on ${underStair} stair/landing railing run${underStair>1?'s':''}: RDI's LED installation guide shows level top rails only — verify stair installation (strip cut points, adhesive, wire exit at the post) with RDI before ordering.`});
   for(const [key,why] of underSkip)alerts.push({level:'review',code:'light-not-compatible',message:`Under-rail light not added on ${key.startsWith('edge:')?'edge '+(+key.slice(5)+1):'a stair railing'}: ${why}.`});
   for(const [key,why] of skipped)alerts.push({level:'review',code:'light-not-compatible',message:`Railing lights skipped on ${key.startsWith('edge:')?'edge '+(+key.slice(5)+1):'a stair railing'}: ${why}.`});
   // --- deck lights (brand-independent recessed lights): individually placed points on the deck
@@ -5666,7 +5671,7 @@ function renderAccessoriesPanel(q){const A=accOf(q),m=state.model,mode=state.acc
     if(O.caps.length)h+=`<p class="cat-note">Post cap light — every post</p>`+accFixtureCards(O.caps,capCur,'acc-rail-cap',`data-fam="${fam}"`);
     if(O.sides.length)h+=`<p class="cat-note">Side light — one per post, facing the deck</p>`+accFixtureCards(O.sides,sideCur,'acc-rail-side',`data-fam="${fam}"`);
     // Under-rail strip (owner, 6 Dec 2026): a product card like the caps; can be combined with a cap and side light.
-    if(O.under&&tgt!=='stair'&&!/^stair:/.test(tgt))h+=`<p class="cat-note">Under-rail light — under the top rail of each level section <span class="rail-tag">RDI Avalon level railings only · not stairs or drink rail</span></p>`+accFixtureCards([O.under],sel.under?O.under.id:'','acc-rail-under-card',`data-fam="${fam}"`);
+    if(O.under){const stg=tgt==='stair'||/^stair:/.test(tgt);h+=`<p class="cat-note">Under-rail light — under the top rail of each ${stg?'stair and landing railing':'level section'} <span class="rail-tag">RDI Avalon railings only${stg?' · stairs: verify with RDI':' · not with drink rail'}</span></p>`+accFixtureCards([O.under],sel.under?O.under.id:'','acc-rail-under-card',`data-fam="${fam}"`);}
     if(O.colorTemps)h+=`<div class="seg rail-opts">${O.colorTemps.map(t=>`<button type="button" data-action="acc-rail-temp" data-value="${t}" class="${(sel.temp||'3000K')===t?'selected':''}">${t==='3000K'?'3000K warm':'5000K cool'}</button>`).join('')}</div>`;}
    if(none.length&&opts.size)h+=`<p class="cat-note rail-verify-note">${none.map(([k,w])=>`${esc(accKeyLabel(k,q))}: ${esc(w)}`).join(' ')}</p>`;
    if(!secOk&&grpSel(tgt))h+=`<div class="action-row"><button type="button" data-action="acc-rail-clear">Remove ${tgt==='level'?'level':'stair'} railing lights</button></div>`;}

@@ -231,3 +231,24 @@ test('stair landings: landing railings follow the stair group, every riser of bo
     assert.equal(dl.materials.accessories.fixtures.find(f => f.id === 'rdi-flush-deck').count, 1);
   }
 });
+
+test('RDI under-rail strips also run down Avalon stair and landing railings, following the slope, flagged to verify with RDI', () => {
+  for (const landing of [null, { turn: 'left', depth: 4, elevation: 3 }]) {
+    const d = { ...deck(AV), height: 6, staircases: [{ id: 's', edge: 2, width: 4, offset: 4, enabled: true, rails: { left: true, right: true }, ...(landing ? { landing } : {}) }] };
+    const lv = make({ ...d, accessories: { railLights: { level: { under: true } } } }), st = make({ ...d, accessories: { railLights: { stair: { under: true } } } });
+    const strips = (m) => m.parts.filter(p => p.kind === 'light-strip');
+    assert.ok(strips(st).length > 0, 'strips on stair rails');
+    assert.ok(strips(st).some(p => Math.abs(p.rz || 0) > .3), 'sloped strips follow the stair rail');
+    if (landing) assert.ok(strips(st).some(p => !p.rz), 'landing (level) runs get strips too');
+    assert.ok(st.alerts.some(a => a.code === 'under-rail-stair-verify'), 'flagged: verify with RDI');
+    assert.ok(!lv.alerts.some(a => a.code === 'under-rail-stair-verify'), 'level-only selection is not flagged');
+    // quantity: one or more 92 in. strips per run, by sloped length
+    const runs = strips(st), want = runs.reduce((a, p) => a + Math.ceil(p.w * 12 / 92), 0);
+    assert.equal(st.materials.accessories.fixtures.find(f => f.id === 'rdi-under-rail').count, want);
+    // each strip sits just below its own top rail along the slope (night light points too)
+    for (const p of runs) { const top = st.parts.filter(r => /top-rail/.test(r.kind) && Math.hypot(r.x - p.x, r.z - p.z) < .2)[0]; if (top) assert.ok(p.y < top.y && top.y - p.y < .3); }
+  }
+  // Westbury stair railings: no RDI strip
+  const wb = make({ ...deck(WB), staircases: [{ id: 's', edge: 2, width: 4, offset: 4, enabled: true, rails: { left: true, right: true } }], accessories: { railLights: { stair: { under: true } } } });
+  assert.equal(wb.parts.filter(p => p.kind === 'light-strip').length, 0);
+});
