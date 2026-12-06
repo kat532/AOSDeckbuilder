@@ -4296,7 +4296,86 @@
    "listing": "listed-with-notice",
    "reason": "Privacy wall, not a guardrail. Not added by default (PS-Q02); concept placements need technical-review acknowledgement where details are unverified (PS-Q15).",
    "moduleWidthFt": 6,
-   "isGuard": "not-assumed",
+   "isGuard": "verified-conditional",
+   "guardEvaluation": {
+    "basis": "manufacturer",
+    "src": [
+     "rdi-privacy-pe-2026",
+     "rdi-privacy-install"
+    ],
+    "summary": "PE report evaluates half and full privacy panels with plated posts for railing (guard) and wind loads under IBC 2024 and IRC 2024; concludes the resisting moment exceeds the flexure moments and meets requirements.",
+    "codes": [
+     "IBC 2024",
+     "IRC 2024"
+    ],
+    "guardHeightsIn": {
+     "irc": 36,
+     "ibc": 42
+    },
+    "testedTopRailHeightIn": 42,
+    "loads": {
+     "topRailPointLb": 200,
+     "topRailPlf": 50,
+     "infillLbf": 50,
+     "infillAreaSqFt": 1
+    },
+    "maxPanelHeightIn": {
+     "half": 42,
+     "full": 72
+    },
+    "maxPanelWidthIn": 72,
+    "mounting": "Surface mount on deck or concrete with plated posts (3/8 in. plate per report). Deck: 3/8 in. galvanized or stainless bolts, min. 6 in. long, through decking, blocking and the 1/8 in. mounting plate; min. two 2x8 blocks at each post, each fastened with min. three #10 x 3-1/2 in. deck screws; min. 4 in. solid blocking for standard installation. Concrete: 3/8 in. masonry anchors.",
+    "blocking": {
+     "blocksPerPost": 2,
+     "block": "2x8",
+     "screwsPerBlockMin": 3,
+     "screw": "#10 x 3-1/2 in. deck screw"
+    },
+    "maxClearSpacingByPanelHeightIn": [
+     {
+      "maxPanelIn": 48,
+      "clearIn": 64
+     },
+     {
+      "maxPanelIn": 54,
+      "clearIn": 50
+     },
+     {
+      "maxPanelIn": 60,
+      "clearIn": 38
+     },
+     {
+      "maxPanelIn": 72,
+      "clearIn": 30
+     }
+    ],
+    "spacingSource": "Installation instructions wind table (inside post to inside post). The PE report at 115 mph, Exposure B/C gives 6 ft o.c. for panels up to 42 in. and 3 ft o.c. for 66-72 in. panels; tighter at higher wind (72 in.: 2 ft o.c. at 130 mph B/C, 1.67 ft at 140 mph B/C, 1.5 ft at 140 mph D). The instructions table is the more restrictive and is used.",
+    "wind": {
+     "standard": "ASCE 7-22",
+     "mphRange": [
+      115,
+      140
+     ],
+     "exposures": [
+      "B",
+      "C",
+      "D"
+     ],
+     "riskCategory": "II",
+     "maxHeightAboveGradeFt": 15,
+     "spacingTableBasis": "115 mph, Exposure B/C"
+    },
+    "notStated": [
+     "stair (sloped) installation",
+     "wood joist or blocking design beyond the instructions",
+     "decorative panel (3x6) openings for guard infill"
+    ],
+    "documentIssues": [
+     "Report shows the 3 ft spacing as 34 in. in some tables",
+     "Post part numbers EPN-0668/EPN-0669 inconsistent between pages",
+     "Installation wind table has no 60-66 in. row (66-72 in. row used)"
+    ]
+   },
    "configurations": [
     {
      "id": "full-solid",
@@ -4662,7 +4741,9 @@
      "id": "fs-frame-2x4-kit",
      "sku": "73050431",
      "holds": "up to three 2x4 panels",
-     "postsIncluded": true
+     "postsIncluded": true,
+     "contents": "two 2 in. aluminum end posts, two top/bottom U-channels, two mid H-channels, surface mounting kit, post caps and hardware",
+     "maxPanelsStacked": 3
     },
     {
      "id": "fs-frame-2x4",
@@ -4684,17 +4765,21 @@
      "id": "fs-frame-3x6-kit",
      "sku": "73050434",
      "holds": "up to two 3x6 panels",
-     "postsIncluded": true
+     "postsIncluded": true,
+     "contents": "two 2 in. aluminum end posts, two top/bottom U-channels, one mid H-channel, surface mounting kit, post caps and hardware",
+     "maxPanelsStacked": 2
     },
     {
      "id": "fs-line-post-2x4",
      "sku": "73050432",
-     "purpose": "extend a 2x4 frame run"
+     "purpose": "add one more panel bay to a Frame Kit for a continuous section",
+     "contents": "one 2 in. aluminum post (line or corner orientation), two top/bottom U-channels, two mid H-channels, surface mounting kit, post cap and hardware"
     },
     {
      "id": "fs-line-post-3x6",
      "sku": "73050435",
-     "purpose": "extend a 3x6 frame run"
+     "purpose": "add one more panel bay to a Frame Kit for a continuous section",
+     "contents": "one 2 in. aluminum post (line or corner orientation), two top/bottom U-channels, one mid H-channel, surface mounting kit, post cap and hardware"
     }
    ],
    "frameFacts": {
@@ -4707,6 +4792,18 @@
     "cutToSize": true,
     "outerDimensionsIn": null,
     "note": "Outer dimensions, post size and mounting method are not published on product pages; the 2x4 frame-kit instruction PDF (REV 1.25) exists but could not be retrieved."
+   },
+   "layout": {
+    "basis": "manufacturer",
+    "src": [
+     "rdi-2026"
+    ],
+    "pages": "catalog pp. 46-48, SKU p. 95",
+    "orientation": "horizontal: panels landscape, stacked (2x4 'Horizontal Frame Kit' stacks up to three high; 3x6 'Horizontal Frame Kit' up to two)",
+    "postIn": 2,
+    "mount": "surface mounting kit included",
+    "extend": "Line Post Kit per additional bay (continuous section; line or corner orientation)",
+    "aosNotes": "Channel sizes and the gap under the bottom channel are not published: AOS draws 1.5 in. channels and a 4 in. gap (approximate). Fewer than the maximum panels stacked is an AOS assumption (posts cut to height) to confirm with RDI."
    }
   }
  }
