@@ -188,3 +188,46 @@ test('Magena Star supply sized by the dealer-reported light count rule and flagg
   const f = m.materials.accessories.fixtures.find(f => f.id === 'ms-post-cap');
   assert.equal(f.watts, null); assert.deepEqual([...f.wattsReported], [0.8, 1.6]);
 });
+
+test('gates read the effective railing: AOS default, product-less saved objects, partial and per-section overrides', () => {
+  const b = deck(null);
+  for (const cr of [undefined, { edges: {}, stairs: {} }, { libraryVersion: 'x', edges: {}, stairs: {} }, { ...WB, finishId: null }]) {
+    const O = APP.gateOptions({ ...b, ...(cr ? { catalogRailing: cr } : {}) }, { edge: 1 });
+    assert.ok(O.ok); assert.equal(O.systemId, 'westbury-tuscany'); assert.equal(O.finishId, 'westbury--black-fine-texture'); assert.deepEqual([...O.openingsIn], [36, 48, 60]);
+  }
+  const part = { ...b, catalogRailing: { edges: { 1: { finishId: 'westbury--white-fine-texture' } }, stairs: {} } };
+  assert.equal(APP.gateOptions(part, { edge: 1 }).finishId, 'westbury--white-fine-texture'); assert.equal(APP.gateOptions(part, { edge: 2 }).finishId, 'westbury--black-fine-texture');
+  const av = { ...b, catalogRailing: { edges: { 3: { brandId: 'rdi', systemId: 'rdi-avalon', modelId: 'rdi-avalon--square-balusters', finishId: 'rdi--matte-black' } }, stairs: {} } };
+  assert.equal(APP.gateOptions(av, { edge: 3 }).brand, 'rdi'); assert.equal(APP.gateOptions(av, { edge: 1 }).brand, 'westbury');
+  const st = b.staircases[0], so = { ...b, catalogRailing: { edges: {}, stairs: { s: { brandId: 'rdi', systemId: 'rdi-avalon', modelId: 'rdi-avalon--square-balusters', finishId: 'rdi--matte-black' } } } };
+  assert.equal(APP.gateOptions(so, { stair: st }).brand, 'rdi');
+  const m = make({ ...b, catalogRailing: { libraryVersion: 'x', edges: {}, stairs: {} }, accessories: { gates: [{ id: 'g', at: 'stair', stairId: 's' }, { id: 'h', at: 'edge', edge: 1, offset: 0, widthIn: 48 }] } });
+  assert.deepEqual(m.materials.accessories.gates.map(g => g.at).sort(), ['edge', 'stair']); assert.equal(m.materials.accessories.gates.find(g => g.at === 'edge').openingIn, 48);
+  assert.ok(m.materials.accessories.gates.every(g => g.system === 'westbury-tuscany'));
+  assert.equal(APP.gateOptions({ ...b, railOverrides: { 1: { railStyle: 'No rail product selected' } } }, { edge: 1 }).ok, false);
+});
+
+test('stair landings: landing railings follow the stair group, every riser of both flights is lit facing downstairs, deck lights fit the landing', () => {
+  for (const turn of ['straight', 'left', 'right']) {
+    const d = { ...deck(null), height: 8, width: 20, depth: 14, staircases: [{ id: 's', edge: 2, width: 4, offset: 4, enabled: true, rails: { left: true, right: true }, landing: { turn, depth: 4, elevation: 4 } }] };
+    const st = make({ ...d, accessories: { railLights: { stair: { cap: { 'magena-star': 'ms-combo-cap' } } } } });
+    const lv = make({ ...d, accessories: { railLights: { level: { cap: { 'magena-star': 'ms-post-cap' } } } } });
+    const landingPosts = st.geometry.stairs[0].landing ? true : false; assert.ok(landingPosts, turn);
+    assert.ok(physical(st).size > physical(lv).size - 4, `${turn}: stair group lights the landing posts`);
+    const both = make({ ...d, accessories: { railLights: { level: { cap: { 'magena-star': 'ms-post-cap' } }, stair: { cap: { 'magena-star': 'ms-combo-cap' } } } } });
+    for (const v of physical(both).values()) assert.equal(v, 1);
+    const allPosts = new Set(both.parts.filter(p => p.kind === 'railing-post' || p.kind === 'stair-rail-post').map(p => p.x.toFixed(1) + ',' + p.z.toFixed(1)));
+    assert.equal(physical(both).size, allPosts.size, `${turn}: every railing post, deck, stair and landing, lit once`);
+    const r = make({ ...d, accessories: { stairLights: { s: { fixture: 'ms-riser', perRiser: 1, every: 1 } } } });
+    const risers = r.parts.filter(p => p.kind === 'stair-riser');
+    assert.equal(r.materials.accessories.fixtures.find(f => f.id === 'ms-riser').count, risers.length, `${turn}: both flights`);
+    for (const L of r.parts.filter(p => p.kind === 'light-riser')) {
+      const rr = risers.find(q => Math.abs(q.y - L.y) < .01 && Math.hypot(q.x - L.x, q.z - L.z) < .2), bot = rr.y - rr.h / 2;
+      const tr = r.parts.filter(p => (p.kind === 'stair-tread' || p.kind === 'landing-board') && Math.abs(p.y + p.h / 2 - bot) < .2 && Math.hypot(p.x - rr.x, p.z - rr.z) < 2.5).sort((a, b) => Math.hypot(a.x - rr.x, a.z - rr.z) - Math.hypot(b.x - rr.x, b.z - rr.z))[0];
+      if (tr) assert.ok((L.x - rr.x) * (tr.x - rr.x) + (L.z - rr.z) * (tr.z - rr.z) > 0, `${turn}: riser light faces downstairs`);
+    }
+    const lb = r.parts.find(p => p.kind === 'landing-board'), dl = make({ ...d, accessories: { deckLights: [{ id: 'a', x: lb.x, z: lb.z }] } });
+    const L = dl.parts.find(p => p.kind === 'light-deck'); assert.ok(L, `${turn}: landing deck light placed`); assert.ok(Math.abs(L.y - (lb.y + lb.h / 2)) < .05, 'at landing height');
+    assert.equal(dl.materials.accessories.fixtures.find(f => f.id === 'rdi-flush-deck').count, 1);
+  }
+});

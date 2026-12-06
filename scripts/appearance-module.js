@@ -180,9 +180,18 @@ function create(cat){
  // railStyle/railColor (per-edge railOverrides) mapped exactly as Step 7 maps it (Westbury Tuscany -> C10). Step 9 never
  // asks James to reselect the default railing.
  const LEGACY_FIN={'Textured Black':'westbury--black-fine-texture','Bronze':'westbury--bronze-fine-texture','White':'westbury--white-fine-texture'};
- function effectiveRail(q,ref){const p=railPick(q,ref);if(p&&p.systemId)return p;if(!q||(q.catalogRailing&&typeof q.catalogRailing==='object'))return null;
-  const s=ref&&ref.stair,edge=s?s.edge:ref&&ref.edge,o=(Number.isInteger(edge)&&q.railOverrides&&q.railOverrides[edge])||{},style=o.railStyle||q.railStyle,color=o.railColor||q.railColor;
-  return style==='Westbury Tuscany'?{brandId:'westbury',systemId:'westbury-tuscany',modelId:'westbury-tuscany--c10',finishId:LEGACY_FIN[color]||null,legacy:true}:null;}
+ // Layered exactly as Step 7 resolves it (owner, 6 Dec 2026 gates fix): AOS default (legacy railStyle/railColor with its
+ // per-edge overrides -> Westbury Tuscany C10, Black Fine Texture) <- deck-wide catalog selection <- edge override <- stair
+ // override. Partial objects (a saved {libraryVersion, edges, stairs} with no product, or a finish-only edge override)
+ // fill in from the layer below instead of hiding the railing.
+ function legacyRail(q,edge){const o=(Number.isInteger(edge)&&q.railOverrides&&q.railOverrides[edge])||{},style=o.railStyle||q.railStyle||'Westbury Tuscany',color=o.railColor||q.railColor;
+  return style==='Westbury Tuscany'?{brandId:'westbury',systemId:'westbury-tuscany',modelId:'westbury-tuscany--c10',finishId:LEGACY_FIN[color]||'westbury--black-fine-texture',legacy:true}:null;}
+ function effectiveRail(q,ref){if(!q)return null;const s=ref&&ref.stair,edge=s?s.edge:ref&&ref.edge,r=q.catalogRailing&&typeof q.catalogRailing==='object'?q.catalogRailing:null;
+  const strip=x=>{if(!x||typeof x!=='object')return {};const {edges,stairs,libraryVersion,...rest}=x;for(const k of Object.keys(rest))if(rest[k]==null)delete rest[k];return rest;};
+  let p=legacyRail(q,edge);const layers=[strip(r),strip(r&&Number.isInteger(edge)&&r.edges&&r.edges[edge]),strip(r&&s&&r.stairs&&r.stairs[s.id])];
+  for(const L of layers){if(!Object.keys(L).length)continue;if(L.systemId&&(!p||L.systemId!==p.systemId))p={...L};else if(L.systemId||p)p={...(p||{}),...L,legacy:false};}
+  if(!p||!p.systemId)return null;if(!p.brandId)p.brandId=/^westbury-/.test(p.systemId)?'westbury':/^rdi-/.test(p.systemId)?'rdi':p.brandId;
+  if(!p.finishId&&p.brandId==='westbury')p.finishId=LEGACY_FIN[q.railColor]||'westbury--black-fine-texture';return p;}
  function lightOptions(q,ref){const p=effectiveRail(q,ref);if(!p||!p.systemId)return {family:null,why:'This railing has no manufacturer product selected in Step 7, so no matching railing light can be verified.'};
   const P=railProfile(q,ref),base=PROFILE[p.systemId],postW=P?.postW||(base?{...base,...(base.models&&base.models[p.modelId]||{})}.postW:null)||null,sys=p.systemId,brand=p.brandId;let fam=null;
   if(brand==='westbury')fam=FAM.get('magena-star');else if(sys==='rdi-avalon')fam=FAM.get('rdi-led');

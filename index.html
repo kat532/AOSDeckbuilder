@@ -660,9 +660,18 @@ function create(cat){
  // railStyle/railColor (per-edge railOverrides) mapped exactly as Step 7 maps it (Westbury Tuscany -> C10). Step 9 never
  // asks James to reselect the default railing.
  const LEGACY_FIN={'Textured Black':'westbury--black-fine-texture','Bronze':'westbury--bronze-fine-texture','White':'westbury--white-fine-texture'};
- function effectiveRail(q,ref){const p=railPick(q,ref);if(p&&p.systemId)return p;if(!q||(q.catalogRailing&&typeof q.catalogRailing==='object'))return null;
-  const s=ref&&ref.stair,edge=s?s.edge:ref&&ref.edge,o=(Number.isInteger(edge)&&q.railOverrides&&q.railOverrides[edge])||{},style=o.railStyle||q.railStyle,color=o.railColor||q.railColor;
-  return style==='Westbury Tuscany'?{brandId:'westbury',systemId:'westbury-tuscany',modelId:'westbury-tuscany--c10',finishId:LEGACY_FIN[color]||null,legacy:true}:null;}
+ // Layered exactly as Step 7 resolves it (owner, 6 Dec 2026 gates fix): AOS default (legacy railStyle/railColor with its
+ // per-edge overrides -> Westbury Tuscany C10, Black Fine Texture) <- deck-wide catalog selection <- edge override <- stair
+ // override. Partial objects (a saved {libraryVersion, edges, stairs} with no product, or a finish-only edge override)
+ // fill in from the layer below instead of hiding the railing.
+ function legacyRail(q,edge){const o=(Number.isInteger(edge)&&q.railOverrides&&q.railOverrides[edge])||{},style=o.railStyle||q.railStyle||'Westbury Tuscany',color=o.railColor||q.railColor;
+  return style==='Westbury Tuscany'?{brandId:'westbury',systemId:'westbury-tuscany',modelId:'westbury-tuscany--c10',finishId:LEGACY_FIN[color]||'westbury--black-fine-texture',legacy:true}:null;}
+ function effectiveRail(q,ref){if(!q)return null;const s=ref&&ref.stair,edge=s?s.edge:ref&&ref.edge,r=q.catalogRailing&&typeof q.catalogRailing==='object'?q.catalogRailing:null;
+  const strip=x=>{if(!x||typeof x!=='object')return {};const {edges,stairs,libraryVersion,...rest}=x;for(const k of Object.keys(rest))if(rest[k]==null)delete rest[k];return rest;};
+  let p=legacyRail(q,edge);const layers=[strip(r),strip(r&&Number.isInteger(edge)&&r.edges&&r.edges[edge]),strip(r&&s&&r.stairs&&r.stairs[s.id])];
+  for(const L of layers){if(!Object.keys(L).length)continue;if(L.systemId&&(!p||L.systemId!==p.systemId))p={...L};else if(L.systemId||p)p={...(p||{}),...L,legacy:false};}
+  if(!p||!p.systemId)return null;if(!p.brandId)p.brandId=/^westbury-/.test(p.systemId)?'westbury':/^rdi-/.test(p.systemId)?'rdi':p.brandId;
+  if(!p.finishId&&p.brandId==='westbury')p.finishId=LEGACY_FIN[q.railColor]||'westbury--black-fine-texture';return p;}
  function lightOptions(q,ref){const p=effectiveRail(q,ref);if(!p||!p.systemId)return {family:null,why:'This railing has no manufacturer product selected in Step 7, so no matching railing light can be verified.'};
   const P=railProfile(q,ref),base=PROFILE[p.systemId],postW=P?.postW||(base?{...base,...(base.models&&base.models[p.modelId]||{})}.postW:null)||null,sys=p.systemId,brand=p.brandId;let fam=null;
   if(brand==='westbury')fam=FAM.get('magena-star');else if(sys==='rdi-avalon')fam=FAM.get('rdi-led');
@@ -3705,12 +3714,13 @@ function make(raw){if(!raw)return {intent:null,parts:[],counts:{},alerts:[],stat
   // where the post's own railing offers that fixture (mixed systems never receive another brand's light).
   const RL=ACCQ.railLights&&typeof ACCQ.railLights==='object'?ACCQ.railLights:{},refKey=r=>r.edge!=null?'edge:'+r.edge:'stair:'+r.stair.id,ok=v=>v&&typeof v==='object'?v:null;
   const tags=[...RAIL_TAG].filter(([T])=>T&&parts.includes(T)).map(([T,tag])=>{const c=Math.cos(T.yaw||0),sn=Math.sin(T.yaw||0),hl=T.w/2*Math.cos(T.rz||0);return {T,tag,key:refKey(tag.ref),a:[T.x-c*hl,T.z+sn*hl],b:[T.x+c*hl,T.z-sn*hl]};});
-  const selFor=t=>ok(RL[t.key])||(t.tag.level?ok(RL.level):ok(RL.stair))||ok(RL.all);
-  const caps=parts.filter(p=>p.kind==='post-cap'),allPosts=parts.filter(p=>p.kind==='railing-post'||p.kind==='stair-rail-post'),drop=new Set(),clusters=[],skipped=new Map();
+  // Landing railings are horizontal but belong to their STAIR section, so they follow the stair group (owner, 6 Dec 2026).
+  const isStair=t=>!!t.tag.ref.stair,selFor=t=>ok(RL[t.key])||(isStair(t)?ok(RL.stair):ok(RL.level))||ok(RL.all);
+  const caps=parts.filter(p=>p.kind==='post-cap'),allPosts=parts.filter(p=>p.kind==='railing-post'||p.kind==='stair-rail-post'),drop=new Set(),clusters=[],skipped=new Map(),underSkip=new Map();
   for(const p of allPosts){const c=clusters.find(c=>Math.hypot(c.x-p.x,c.z-p.z)<.12);if(c){if(p.y+p.h/2>c.post.y+c.post.h/2)c.post=p;}else clusters.push({x:p.x,z:p.z,post:p});}
   const famPick=(v,fam)=>v&&typeof v==='object'?v[fam]:v;
   for(const C of clusters){const post=C.post,cand=tags.map(t=>({t,d:segDist([C.x,C.z],t.a,t.b)})).filter(o=>o.d<.35).sort((a,b)=>a.d-b.d).map(o=>o.t);if(!cand.length)continue;
-   const order=[...cand.filter(t=>ok(RL[t.key])),...cand.filter(t=>t.tag.level),...cand.filter(t=>!t.tag.level)];let use=null;
+   const order=[...cand.filter(t=>ok(RL[t.key])),...cand.filter(t=>!isStair(t)),...cand.filter(t=>isStair(t))];let use=null;
    for(const t of order){const sel=selFor(t);if(!sel)continue;const O=APP.lightOptions(q,t.tag.ref);if(!O.family){if(!skipped.has(t.key))skipped.set(t.key,O.why||'no matching light');continue;}
     const cap=O.caps.find(x=>x.id===famPick(sel.cap,O.family)),side=O.sides.find(x=>x.id===famPick(sel.side,O.family));
     if(!cap&&!side){if((sel.cap||sel.side)&&!skipped.has(t.key))skipped.set(t.key,`${O.familyName} is the matching light here; the chosen fixture does not fit this railing`);continue;}
@@ -3733,22 +3743,30 @@ function make(raw){if(!raw)return {intent:null,parts:[],counts:{},alerts:[],stat
     add('light-lens','light',post.x+dir[0]*(r+I(.52)),y-I(.75),post.z+dir[1]*(r+I(.52)),I(tear?1:1.6),I(.35),I(.06),lc,{yaw:post.yaw,mat:'light',connect:'light',label:`${side.name} lens`});
     count(side,1,{temp});light(post.x+dir[0]*(r+.15),y-.1,post.z+dir[1]*(r+.15),4.2,temp,.75,1);}}
   for(let k=parts.length-1;k>=0;k--)if(drop.has(parts[k]))parts.splice(k,1);
-  for(const t of tags){if(!t.tag.level)continue;const sel=selFor(t);if(!sel?.under)continue;const O=APP.lightOptions(q,t.tag.ref);if(!O.under){if(!skipped.has(t.key))skipped.set(t.key,O.why||'no under-rail light for this railing');continue;}const T=t.T,L=T.w-.25;
+  for(const t of tags){if(!t.tag.level||isStair(t))continue;const sel=selFor(t);if(!sel?.under)continue;const O=APP.lightOptions(q,t.tag.ref);if(!O.under){if(!underSkip.has(t.key))underSkip.set(t.key,O.family?`${O.familyName} has no under-rail light; the RDI under-rail strip is listed for RDI Avalon level railings only`:(O.why||'no matching light for this railing'));continue;}const T=t.T,L=T.w-.25;
    const temp=(O.colorTemps||[]).includes(sel.temp)?sel.temp:'5000K';add('light-strip','light',T.x,T.y-T.h/2-.012,T.z,L,.02,.05,temp==='3000K'?warm:cool,{yaw:T.yaw,mat:'light',connect:'light',label:O.under.name});count(O.under,Math.ceil(L*12/O.under.stripIn));
    const ux=Math.cos(T.yaw),uz=-Math.sin(T.yaw),n=Math.max(1,Math.round(L/3));for(let k=0;k<n;k++){const f=(k+.5)/n-.5;light(T.x+ux*f*L,T.y-T.h/2-.06,T.z+uz*f*L,4,temp,.45,1);}}
+  for(const [key,why] of underSkip)alerts.push({level:'review',code:'light-not-compatible',message:`Under-rail light not added on ${key.startsWith('edge:')?'edge '+(+key.slice(5)+1):'a stair railing'}: ${why}.`});
   for(const [key,why] of skipped)alerts.push({level:'review',code:'light-not-compatible',message:`Railing lights skipped on ${key.startsWith('edge:')?'edge '+(+key.slice(5)+1):'a stair railing'}: ${why}.`});
   // --- deck lights (brand-independent recessed lights): individually placed points on the deck
   const DF=APP.fixture('rdi-flush-deck');
-  for(const d of Array.isArray(ACCQ.deckLights)?ACCQ.deckLights:[]){if(!d||!Number.isFinite(d.x)||!Number.isFinite(d.z))continue;if(!screenInPoly([d.x,d.z],poly)){alerts.push({level:'review',code:'deck-light-outside',message:'A deck light is off the deck; not placed.'});continue;}
-   const temp=ACCQ.deckTemp==='3000K'?'3000K':'5000K',lc=temp==='3000K'?warm:cool,p1=add('light-deck','light',d.x,H+.006,d.z,I(1.25),.012,I(1.25),'#c9cdd0',{mat:'metal',connect:'light',label:`${DF?.name||'Flush deck light'} (size approximate)`,shape:'round'});
-   const p2=add('light-lens','light',d.x,H+.013,d.z,I(.8),.004,I(.8),lc,{mat:'light',connect:'light',label:'deck light lens',shape:'round'});for(const pp of [p1,p2])if(pp)pp.deckLightId=d.id;count(DF,1,{temp});light(d.x,H+.25,d.z,2.6,temp,.5,2);}
+  // Flush deck lights also fit a stair LANDING surface (owner, 6 Dec 2026): placed at the landing's finished height.
+  const landingTop=(x,z)=>{for(const b of parts)if(b.kind==='landing-board'&&b.footprint&&screenInPoly([x,z],b.footprint))return b.y+b.h/2;return null;};
+  for(const d of Array.isArray(ACCQ.deckLights)?ACCQ.deckLights:[]){if(!d||!Number.isFinite(d.x)||!Number.isFinite(d.z))continue;const onDeck=screenInPoly([d.x,d.z],poly),LT=onDeck?null:landingTop(d.x,d.z);
+   if(!onDeck&&LT==null){alerts.push({level:'review',code:'deck-light-outside',message:'A deck light is off the deck and off any stair landing; not placed.'});continue;}const HY=onDeck?H:LT;
+   const temp=ACCQ.deckTemp==='3000K'?'3000K':'5000K',lc=temp==='3000K'?warm:cool,p1=add('light-deck','light',d.x,HY+.006,d.z,I(1.25),.012,I(1.25),'#c9cdd0',{mat:'metal',connect:'light',label:`${DF?.name||'Flush deck light'} (size approximate)`,shape:'round'});
+   const p2=add('light-lens','light',d.x,HY+.013,d.z,I(.8),.004,I(.8),lc,{mat:'light',connect:'light',label:'deck light lens',shape:'round'});for(const pp of [p1,p2])if(pp)pp.deckLightId=d.id;count(DF,1,{temp});light(d.x,HY+.25,d.z,2.6,temp,.5,2);}
   // --- stair riser lights: evenly across each chosen riser (closed risers only)
   const SL=ACCQ.stairLights&&typeof ACCQ.stairLights==='object'?ACCQ.stairLights:{};
   for(const [sid,cfg] of Object.entries(SL)){const sm=stairModels.find(x=>x.id===sid),F=cfg&&APP.fixture(cfg.fixture);if(!sm||!F)continue;
-   const risers=parts.filter(p=>p.kind==='stair-riser'&&(()=>{const v=[p.x-sm.base[0],p.z-sm.base[1]],u=v[0]*sm.tt[0]+v[1]*sm.tt[1],w=v[0]*sm.nn[0]+v[1]*sm.nn[1];return Math.abs(u)<=sm.width/2+.5&&w>-1&&w<sm.run*(sm.risers+1)+2;})()).sort((a,b)=>b.y-a.y);
+   const inFp=(x,z)=>(sm.footprints||[]).some(P=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c;}return c||P.some((a,i)=>segDist([x,z],a,P[(i+1)%P.length])<.35);});
+   const risers=parts.filter(p=>p.kind==='stair-riser'&&(sm.footprints?inFp(p.x,p.z):(()=>{const v=[p.x-sm.base[0],p.z-sm.base[1]],u=v[0]*sm.tt[0]+v[1]*sm.tt[1],w=v[0]*sm.nn[0]+v[1]*sm.nn[1];return Math.abs(u)<=sm.width/2+.5&&w>-1&&w<sm.run*(sm.risers+1)+2;})())).sort((a,b)=>b.y-a.y);
+   // downstairs side of each riser: toward the next riser below in the same flight (or away from the one above)
+   const downOf=r=>{const near=risers.filter(o=>o!==r&&Math.hypot(o.x-r.x,o.z-r.z)<2.2);const lo=near.filter(o=>o.y<r.y-.01).sort((a,b)=>Math.hypot(a.x-r.x,a.z-r.z)-Math.hypot(b.x-r.x,b.z-r.z))[0];if(lo)return [lo.x-r.x,lo.z-r.z];
+    const hi=near.filter(o=>o.y>r.y+.01).sort((a,b)=>Math.hypot(a.x-r.x,a.z-r.z)-Math.hypot(b.x-r.x,b.z-r.z))[0];return hi?[r.x-hi.x,r.z-hi.z]:sm.nn;};
    if(!risers.length){alerts.push({level:'review',code:'stair-light-no-risers',message:`Stair lights: this staircase has open risers — riser lights need closed risers.`});continue;}
    const every=Math.max(1,Math.min(3,Number(cfg.every)||1)),per=Math.max(1,Math.min(4,Number(cfg.perRiser)||1)),lc=cfg.temp==='3000K'?warm:cool;let n=0;
-   risers.forEach((r,k)=>{if(k%every)return;const cy=Math.cos(r.yaw||0),sy=Math.sin(r.yaw||0),xa=[cy,-sy],za=[sy,cy],face=(za[0]*sm.nn[0]+za[1]*sm.nn[1])>=0?1:-1;
+   risers.forEach((r,k)=>{if(k%every)return;const cy=Math.cos(r.yaw||0),sy=Math.sin(r.yaw||0),xa=[cy,-sy],za=[sy,cy],dn=downOf(r),face=(za[0]*dn[0]+za[1]*dn[1])>=0?1:-1;
     for(let j=0;j<per;j++){const u=(j+.5)/per-.5,px=r.x+xa[0]*u*r.w*.92+za[0]*face*(r.d/2+.012),pz=r.z+xa[1]*u*r.w*.92+za[1]*face*(r.d/2+.012);
      add('light-riser','light',px,r.y,pz,I(F.id==='ms-riser'?2.75:1.6),I(1.1),I(.3),'#cfd3d6',{yaw:r.yaw,mat:'metal',connect:'light',label:`${F.name} (size approximate)`});
      add('light-lens','light',px+za[0]*face*I(.2),r.y,pz+za[1]*face*I(.2),I(F.id==='ms-riser'?2.2:1.1),I(.45),I(.1),lc,{yaw:r.yaw,mat:'light',connect:'light',label:`${F.name} lens`});
@@ -5316,8 +5334,8 @@ function stepTo(i){closeDimEdit();state.cornerPreview=null;state.cutMode=false;i
  if(state.step===7){if(fromStep!==7)state.reviewMode='customer';state.reviewReturn=false;} // V5.3 C3: Review opens in Customer mode
  // Owner, 6 Dec 2026: the selected 2D/3D view and the 3D camera stay as they are when James moves between design steps.
  // Exceptions kept from earlier owner decisions: Shape and Patio & Walkway edit in the 2D plan only, and Review opens the
- // finished 3D presentation (C3). The 3D camera itself is never reset by a step change.
- if((state.step===0||state.step===8)&&fromStep!==state.step)state.view='2d';if(state.step===7&&fromStep!==7&&state.intent)state.view='3d';
+ // finished 3D presentation (C3); leaving Review restores the view James had before it. The 3D camera itself is never reset by a step change.
+ if((state.step===0||state.step===8)&&fromStep!==state.step)state.view='2d';if(state.step===7&&fromStep!==7&&state.intent){state.viewBeforeReview=state.view;state.view='3d';}else if(fromStep===7&&state.step!==7&&state.viewBeforeReview){state.view=state.viewBeforeReview;state.viewBeforeReview=null;}
  if(state.step===10&&fromStep!==10)state.accMode=null;if(state.step===LAST_STEP&&renderer3d.showStructure)renderer3d.setStructureVisible(false);renderPanel();updateHeader();}
 // Day / Night (owner, 6 Dec 2026): a 3D-viewer control available on every step; the choice stays while James moves
 // between steps (and is not saved with the project).
@@ -5647,11 +5665,20 @@ function renderAccessoriesPanel(q){const A=accOf(q),m=state.model,mode=state.acc
     for(const n of O.notes||[])h+=`<p class="cat-note">${esc(n)}</p>`;
     if(O.caps.length)h+=`<p class="cat-note">Post cap light — every post</p>`+accFixtureCards(O.caps,capCur,'acc-rail-cap',`data-fam="${fam}"`);
     if(O.sides.length)h+=`<p class="cat-note">Side light — one per post, facing the deck</p>`+accFixtureCards(O.sides,sideCur,'acc-rail-side',`data-fam="${fam}"`);
-    if(O.under&&tgt!=='stair'&&!/^stair:/.test(tgt))h+=`<label class="pv-ack"><input type="checkbox" data-action="acc-rail-under" ${sel.under?'checked':''}> ${esc(O.under.name)} under the top rail (${O.under.wattsPerStrip} W per 92 in. strip)</label>`;
+    // Under-rail strip (owner, 6 Dec 2026): a product card like the caps; can be combined with a cap and side light.
+    if(O.under&&tgt!=='stair'&&!/^stair:/.test(tgt))h+=`<p class="cat-note">Under-rail light — under the top rail of each level section <span class="rail-tag">RDI Avalon level railings only · not stairs or drink rail</span></p>`+accFixtureCards([O.under],sel.under?O.under.id:'','acc-rail-under-card',`data-fam="${fam}"`);
     if(O.colorTemps)h+=`<div class="seg rail-opts">${O.colorTemps.map(t=>`<button type="button" data-action="acc-rail-temp" data-value="${t}" class="${(sel.temp||'3000K')===t?'selected':''}">${t==='3000K'?'3000K warm':'5000K cool'}</button>`).join('')}</div>`;}
    if(none.length&&opts.size)h+=`<p class="cat-note rail-verify-note">${none.map(([k,w])=>`${esc(accKeyLabel(k,q))}: ${esc(w)}`).join(' ')}</p>`;
    if(!secOk&&grpSel(tgt))h+=`<div class="action-row"><button type="button" data-action="acc-rail-clear">Remove ${tgt==='level'?'level':'stair'} railing lights</button></div>`;}
-  if(mode==='gate'){const gsel=A.gates.find(g=>g.id===state.accGate);
+  if(mode==='gate'){const dr=state.accGateDraft;if(dr&&!state.accGate){const st=dr.at==='stair'?q.staircases.find(x=>x.id===dr.stairId):null,ref=st?{stair:st}:{edge:dr.edge},O=H.gateOptions(q,ref);
+    h+=`<div class="acc-section"><b>${st?'Top of stairs':`Edge ${dr.edge+1}`}</b> <span>choose a gate to add it</span><button type="button" class="linkish" data-action="acc-gate-cancel">Cancel</button></div>`;
+    if(!O.ok)h+=`<p class="cat-note rail-verify-note"><b>No matching gate:</b> ${esc(O.why)}</p>`;
+    else{const b=railBrandById(O.brand),sysN=b?.systems.find(x=>x.id===O.systemId)?.name||O.systemId,finN=b?.finishes?.[O.finishId]?.name||'',typ=O.type==='welded'?'Welded gate':O.type==='kit'?'Avalon gate kit':'Adjustable gate';
+     h+=`<p class="cat-label">${esc(b?.short||O.brand)} ${esc(sysN)} gates <span class="rail-tag">matches this railing${finN?' · '+esc(finN):''}</span></p>`;
+     const ws=st?[null]:O.openingsIn;
+     h+=`<div class="rail-cards rail-designs">${ws.map(w=>`<button type="button" class="rail-card" data-action="acc-gate-add" data-value="${w??''}">${accIcon('gate')}<b>${w?`${w} in. opening`:'Stair-top gate'}</b><small>${esc(typ)}${st?' · sized to the stair opening':''}${O.brand==='rdi'?' · 2 hinges + gravity latch included':''}</small></button>`).join('')}</div>`;
+     h+=`<p class="cat-note">${O.brand==='westbury'?`Hinges: ${esc(O.hinges.join(', '))}. Latches: ${esc(O.latches.join(', '))}. Choose them after adding.`:esc(O.contents||'')}</p>`;}}
+   const gsel=A.gates.find(g=>g.id===state.accGate);
    h+=`<p class="cat-note pv-howto"><b>Tap a railing section</b> to put a gate there, or <b>tap a staircase</b> for a gate across the top of the stairs. Gates match the section's railing system.</p>`;
    if(A.gates.length)h+=`<div class="rail-targets">${A.gates.map((g,k)=>`<button type="button" data-action="acc-gate-pick" data-value="${esc(g.id)}" class="${g.id===state.accGate?'selected current':''}"><span>Gate ${k+1}</span><small>${g.at==='stair'?'top of stairs':'edge '+(g.edge+1)}</small></button>`).join('')}</div>`;
    if(gsel){const st=gsel.at==='stair'?q.staircases.find(x=>x.id===gsel.stairId):null,ref=st?{stair:st}:{edge:gsel.edge},O=H.gateOptions(q,ref),t=(m?.materials?.accessories?.gates||[]).find(x=>x.id===gsel.id);
@@ -5666,7 +5693,7 @@ function renderAccessoriesPanel(q){const A=accOf(q),m=state.model,mode=state.acc
      if(t?.sku)h+=`<p class="cat-note">SKU ${t.sku} · ${esc(t.note||'')}</p>`;else if(O.brand==='westbury')h+=`<p class="cat-note">Westbury gate SKU by series, color and opening — supplier to confirm.</p>`;}
     h+=`<div class="action-row"><button type="button" class="danger" data-action="acc-gate-remove">Remove gate</button></div>`;}}
   if(mode==='deck'){const DF=H.fixture('rdi-flush-deck');
-   h+=`<p class="cat-note pv-howto"><b>Tap the deck</b> in the plan to add a light; drag a light to move it; tap one to select it.</p>`;
+   h+=`<p class="cat-note pv-howto"><b>Tap the deck or a stair landing</b> in the plan to add a light; drag a light to move it; tap one to select it.</p>`;
    h+=`<p class="cat-label">Fixture</p>`+`<div class="rail-cards rail-designs"><div class="rail-card selected">${fixtureThumb(DF)}<b>${esc(DF.name)}</b><small>${DF.watts} W · RDI ${DF.sku} · fits any deck</small></div></div>`;
    h+=`<p class="cat-label">Add evenly along the deck border</p><div class="seg rail-opts">${[4,6,8].map(f=>`<button type="button" data-action="acc-deck-border" data-value="${f}">every ${f} ft</button>`).join('')}</div>`;
    h+=`<div class="seg rail-opts">${['3000K','5000K'].map(t=>`<button type="button" data-action="acc-deck-temp" data-value="${t}" class="${(A.deckTemp||'5000K')===t?'selected':''}">${t==='3000K'?'3000K warm look':'5000K cool look'}</button>`).join('')}</div>`;
@@ -5685,13 +5712,16 @@ function accAction(b){const q=state.intent,act=b.dataset.action,v=b.dataset.valu
  const splitAll=a=>{if(a.railLights.all){const x=a.railLights.all;delete a.railLights.all;for(const g of ['level','stair'])if(!a.railLights[g])a.railLights[g]=structuredClone(x);}};
  if(act==='acc-skip'){stepTo(nextStep(10));return true;}
  if(act==='acc-night'){setNightView(!renderer3d.night);if(state.view!=='3d'&&renderer3d.night)changeView('3d');return true;}
- if(act==='acc-mode'){state.accMode=v||null;if(v==='rail')state.accTarget='level';renderPanel();planDraw();updateHeader();return true;}
+ if(act==='acc-mode'){state.accMode=v||null;state.accGateDraft=null;if(v==='rail')state.accTarget='level';renderPanel();planDraw();updateHeader();return true;}
  if(act==='acc-target'){state.accTarget=v;renderPanel();planDraw();return true;}
  const tgt=/:/.test(state.accTarget||'')&&accRailKeys(q).includes(state.accTarget)?state.accTarget:(state.accTarget==='stair'?'stair':'level'),grpCap=/:/.test(tgt)?false:true;
  if(act==='acc-rail-cap'||act==='acc-rail-side'){const fam=b.dataset.fam,k=act==='acc-rail-cap'?'cap':'side';setAcc(a=>{splitAll(a);const r={...(a.railLights[tgt]||{})};r[k]={...(typeof r[k]==='object'&&r[k]?r[k]:{}),[fam]:v||null};if(!Object.values(r[k]).some(Boolean))delete r[k];if(!r.temp)r.temp='3000K';if(!r.cap&&!r.side&&!r.under)delete a.railLights[tgt];else a.railLights[tgt]=r;});return true;}
+ if(act==='acc-rail-under-card'){setAcc(a=>{splitAll(a);const r={...(a.railLights[tgt]||{})};if(v)r.under=true;else delete r.under;if(!r.cap&&!r.side&&!r.under)delete a.railLights[tgt];else{if(!r.temp)r.temp='3000K';a.railLights[tgt]=r;}});return true;}
  if(act==='acc-rail-temp'){setAcc(a=>{splitAll(a);a.railLights[tgt]={...(a.railLights[tgt]||{}),temp:v};});return true;}
  if(act==='acc-rail-clear'){setAcc(a=>{splitAll(a);delete a.railLights[tgt];});if(/:/.test(tgt))state.accTarget=tgt.startsWith('edge:')?'level':'stair';return true;}
- if(act==='acc-gate-pick'){state.accGate=v;renderPanel();planDraw();return true;}
+ if(act==='acc-gate-pick'){state.accGate=v;state.accGateDraft=null;renderPanel();planDraw();return true;}
+ if(act==='acc-gate-cancel'){state.accGateDraft=null;renderPanel();planDraw();return true;}
+ if(act==='acc-gate-add'){const d=state.accGateDraft;if(!d)return true;state.accGateDraft=null;accAddGate(d.at==='stair'?{at:'stair',stairId:d.stairId}:{at:'edge',edge:d.edge,offset:d.offset,widthIn:Number(v)});return true;}
  const gid=state.accGate,upd=(f,msg)=>setAcc(a=>{const g=a.gates.find(x=>x.id===gid);if(g)f(g);},msg);
  if(act==='acc-gate-width'){upd(g=>{g.widthIn=Number(v);});return true;}
  if(act==='acc-gate-hingeside'){upd(g=>{g.hinge=v;});return true;}
@@ -5700,10 +5730,8 @@ function accAction(b){const q=state.intent,act=b.dataset.action,v=b.dataset.valu
  if(act==='acc-gate-latch'){upd(g=>{g.latchType=v;});return true;}
  if(act==='acc-gate-move'){upd(g=>{g.offset=Math.round(((Number(g.offset)||0)+Number(v))*12)/12;});return true;}
  if(act==='acc-gate-remove'){setAcc(a=>{a.gates=a.gates.filter(x=>x.id!==gid);},'Gate removed; the railing closes again.');state.accGate=null;return true;}
- if(act==='acc-deck-border'){const sp=Number(v),es=core.edges(core.polygon(q)),inset=(q.borderCount||0)>0?Math.max(.2,q.borderCount*.46/2):.6,pts=[];
-  for(const e of es){if(q.houseEdges.includes(e.i))continue;const n=Math.max(1,Math.floor((e.len-1.2)/sp));for(let k=0;k<=n;k++){const t=.6+(e.len-1.2)*k/Math.max(1,n);if(q.staircases.some(st=>st.edge===e.i&&Math.abs(t-(e.len/2+st.offset))<st.width/2+.4))continue;
-   const p=[e.a[0]+e.t[0]*t-e.n[0]*inset,e.a[1]+e.t[1]*t-e.n[1]*inset];if(!pts.some(o=>Math.hypot(o[0]-p[0],o[1]-p[1])<sp*.6))pts.push(p);}}
-  setAcc(a=>{a.deckLights=[...a.deckLights,...pts.map((p,k)=>({id:'dl-'+Date.now().toString(36)+k,x:+p[0].toFixed(3),z:+p[1].toFixed(3)}))];},`${pts.length} deck lights added along the border (every ${sp} ft). Drag any light to adjust.`);return true;}
+ if(act==='acc-deck-border'){const sp=Number(v),pts=accBorderLights(q,sp),keep=A.deckLights.filter(d=>!d.auto);
+  setAcc(a=>{a.deckLights=[...keep,...pts.map((p,k)=>({id:'dl-'+Date.now().toString(36)+k,x:+p[0].toFixed(3),z:+p[1].toFixed(3),auto:true}))];},`${pts.length} deck lights around the border (about every ${sp} ft, two at each corner). Drag any light to adjust.`);return true;}
  if(act==='acc-deck-temp'){setAcc(a=>{a.deckTemp=v;});return true;}
  if(act==='acc-deck-remove'){setAcc(a=>{a.deckLights=a.deckLights.filter(x=>x.id!==state.accDeck);},'Deck light removed.');state.accDeck=null;return true;}
  if(act==='acc-deck-clear'){setAcc(a=>{a.deckLights=[];},'Deck lights removed.');state.accDeck=null;return true;}
@@ -5716,8 +5744,28 @@ function accAction(b){const q=state.intent,act=b.dataset.action,v=b.dataset.valu
 function accTapEdge(edge,p){const q=state.intent,mode=state.accMode;
  if(mode==='rail'){if(!q.railEdges.includes(edge.i)||q.houseEdges.includes(edge.i)){toast(`Edge ${edge.i+1} has no railing.`);return;}state.accTarget='edge:'+edge.i;renderPanel();planDraw();return;}
  if(mode==='gate'){const st=q.staircases.find(x=>x.edge===edge.i&&p&&Math.abs(((p[0]-edge.a[0])*edge.t[0]+(p[1]-edge.a[1])*edge.t[1])-(edge.len/2+x.offset))<x.width/2+.2);
-  if(st)return accAddGate({at:'stair',stairId:st.id});if(!q.railEdges.includes(edge.i)||q.houseEdges.includes(edge.i)){toast(`Edge ${edge.i+1} has no railing.`);return;}
-  const H=ACC_HOOK(),O=H.gateOptions(q,{edge:edge.i});if(!O.ok){toast(O.why);return;}const t=p?((p[0]-edge.a[0])*edge.t[0]+(p[1]-edge.a[1])*edge.t[1]):edge.len/2;return accAddGate({at:'edge',edge:edge.i,offset:+(t-edge.len/2).toFixed(3),widthIn:O.openingsIn[0]});}}
+  if(st)return accGateDraftAt({at:'stair',stairId:st.id});if(!q.railEdges.includes(edge.i)||q.houseEdges.includes(edge.i)){toast(`Edge ${edge.i+1} has no railing.`);return;}
+  const t=p?((p[0]-edge.a[0])*edge.t[0]+(p[1]-edge.a[1])*edge.t[1]):edge.len/2;return accGateDraftAt({at:'edge',edge:edge.i,offset:+(t-edge.len/2).toFixed(3)});}}
+// Deck-light border layout (owner, 6 Dec 2026): perimeter accent lighting, set in from the railing/fascia line and, with a
+// picture frame, centred on the inner border board (never less than 9 in. in). Every corner of the outline gets TWO lights,
+// one on each side, at the same distance from the corner (never at the corner post); the straight run between them is then
+// filled evenly at no more than the chosen spacing. Corners come first. House edges, stair openings and gates stay clear.
+// Placing the border again replaces the earlier border layout (individually placed lights stay).
+function accOnSurface(q,pt){const inP=(F)=>{let c=false;for(let i=0,j=F.length-1;i<F.length;j=i++){const a=F[i],d=F[j];if((a[1]>pt[1])!==(d[1]>pt[1])&&pt[0]<(d[0]-a[0])*(pt[1]-a[1])/(d[1]-a[1])+a[0])c=!c;}return c;};
+ return inP(core.polygon(q))||(state.model?.parts||[]).some(b=>b.kind==='landing-board'&&b.footprint&&inP(b.footprint));}
+function accBorderLights(q,sp){const es=core.edges(core.polygon(q)),PITCH_FT=(5.36+3/16)/12,bc=q.borderCount||0,inset=Math.max(.75,bc>=2?(bc-.5)*PITCH_FT:0),dc=Math.min(Math.max(sp/3,1.25),2),out=[];
+ const live=es.filter(e=>!q.houseEdges.includes(e.i)),gates=(accOf(q).gates||[]).filter(g=>g.at==='edge');
+ for(const e of live){const prev=es[(e.i-1+es.length)%es.length],next=es[(e.i+1)%es.length],houseA=q.houseEdges.includes(prev.i),houseB=q.houseEdges.includes(next.i);
+  const t0=inset+dc,t1=e.len-inset-dc;if(t1<t0-.01){if(e.len>2*inset+.5)out.push([e,e.len/2]);continue;}
+  const ts=[t0];const L=t1-t0,n=Math.max(1,Math.ceil(L/sp-1e-6));for(let k=1;k<n;k++)ts.push(t0+L*k/n);if(L>.5)ts.push(t1);
+  if(houseA)ts[0]=Math.max(ts[0],inset+.5);if(houseB)ts[ts.length-1]=Math.min(ts[ts.length-1],e.len-inset-.5);
+  for(const [k,t] of ts.entries()){const corner=(k===0&&!houseA)||(k===ts.length-1&&!houseB),m=corner?.1:.6;if(q.staircases.some(st=>st.edge===e.i&&Math.abs(t-(e.len/2+st.offset))<st.width/2+m))continue;
+   if(gates.some(g=>g.edge===e.i&&Math.abs(t-(e.len/2+(Number(g.offset)||0)))<(g.widthIn||36)/24+.6))continue;out.push([e,t]);}}
+ const P=core.polygon(q),inside=pt=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>pt[1])!==(b[1]>pt[1])&&pt[0]<(b[0]-a[0])*(pt[1]-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;};
+ const pts=[];for(const [e,t] of out){const p=[e.a[0]+e.t[0]*t-e.n[0]*inset,e.a[1]+e.t[1]*t-e.n[1]*inset];if(inside(p)&&!pts.some(o=>Math.hypot(o[0]-p[0],o[1]-p[1])<.9))pts.push(p);}return pts;}
+// Gates (owner, 6 Dec 2026): tapping a railing opening or the top of a staircase shows that railing's compatible gates;
+// nothing is added until James chooses one.
+function accGateDraftAt(d){const q=state.intent;if(d.at==='stair'&&accOf(q).gates.some(x=>x.stairId===d.stairId)){toast('That staircase already has a gate.');return;}state.accGate=null;state.accGateDraft=d;renderPanel();planDraw();}
 function accAddGate(g){const q=state.intent,id='gate-'+Date.now().toString(36),H=ACC_HOOK();const ref=g.at==='stair'?{stair:q.staircases.find(x=>x.id===g.stairId)}:{edge:g.edge},O=H.gateOptions(q,ref);if(!O.ok){toast(O.why);return;}
  if(accOf(q).gates.some(x=>g.at==='stair'?x.stairId===g.stairId:false)){toast('That staircase already has a gate.');return;}
  state.accGate=id;setAcc(a=>{a.gates.push({id,hinge:'left',swing:'in',...g});},`${O.brand==='westbury'?'Westbury':'RDI'} gate added${g.at==='stair'?' across the top of the stairs':''}. Choose size, hinge side and hardware.`);}
@@ -7029,6 +7077,7 @@ function fixInDesign(id){const it=designChecks().find(x=>x.id===id);if(!it||it.c
  if(t.kind==='surface')state.surfaceSelected=t.id;
  if(t.index!==undefined)state.stairSelected=t.index;
  if(state.step!==t.step)stepTo(t.step);else{renderPanel();planDraw();}
+ if(state.view!=='2d'){state.view='2d';updateHeader();} // Fix in Design highlights the item on the 2D plan
  state.fixTarget=t;if(t.index!==undefined)state.stairSelected=t.index;renderPanel();planDraw();
  const sc=$('stepContent');const f=sc&&sc.querySelector('.fix-focus');if(f&&f.scrollIntoView)f.scrollIntoView({block:'nearest'});return true;}
 const fixBannerHtml=()=>{const t=state.fixTarget;if(!t||state.step!==t.step)return '';return `<div class="fix-banner" role="status" data-note="fix-target"><span><b>Fix in Design · ${esc(t.where)}</b>${esc(t.how)}</span><button type="button" data-action="fix-stop">Stop</button></div>`;};
@@ -8268,6 +8317,8 @@ function accDeckAt(p){const d=accOf(state.intent).deckLights,r=12/state.plan.sca
 function drawPlanAccessories(q){const A=accOf(q),T=state.model?.materials?.accessories,drag=state.plan.drag;ctx.save();
  if(state.accMode==='rail'){const t=state.accTarget||'level',ids=t.startsWith('edge:')?[+t.slice(5)]:t==='level'?accRailKeys(q).filter(k=>k.startsWith('edge:')).map(k=>+k.slice(5)):[];
   for(const i of ids){const e=state.model.geometry.edges[i];if(!e)continue;ctx.strokeStyle='#f0a020';ctx.lineWidth=t==='level'?5:7;ctx.globalAlpha=t==='level'?.35:.55;ctx.beginPath();ctx.moveTo(...xy(...e.a));ctx.lineTo(...xy(...e.b));ctx.stroke();ctx.globalAlpha=1;}}
+ if(state.accMode==='gate'&&state.accGateDraft){const d=state.accGateDraft,st=d.at==='stair'?q.staircases.find(x=>x.id===d.stairId):null,e=state.model.geometry.edges[st?st.edge:d.edge];
+  if(e){const c=st?e.len/2+st.offset:e.len/2+(d.offset||0),hw=st?st.width/2:1.5,a=xy(e.a[0]+e.t[0]*(c-hw),e.a[1]+e.t[1]*(c-hw)),b=xy(e.a[0]+e.t[0]*(c+hw),e.a[1]+e.t[1]*(c+hw));ctx.strokeStyle='#1f5fbf';ctx.lineWidth=7;ctx.globalAlpha=.6;ctx.setLineDash([6,4]);ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;}}
  // lit posts (one dot per physical post, the same set the takeoff counts)
  const lit=new Map();for(const p of state.model?.parts||[])if(p.kind==='light-cap'||p.kind==='light-side'){const k=p.x.toFixed(1)+','+p.z.toFixed(1);if(!lit.has(k))lit.set(k,p);}
  for(const p of lit.values()){const c=xy(p.x,p.z);ctx.fillStyle='#ffb21e';ctx.strokeStyle='#5a3d00';ctx.lineWidth=1;ctx.beginPath();ctx.arc(c[0],c[1],3.2,0,Math.PI*2);ctx.fill();ctx.stroke();}
@@ -8299,7 +8350,7 @@ glCanvas.addEventListener('deck3dtap',e=>{if(state.step!==10||!state.model||!sta
  const p=renderer3d.pickAt(clientX,clientY,p=>p.gateId||p.deckLightId||/^(railing-post|top-rail|bottom-rail|baluster|rail-|post-cap|light-cap|light-side|stair-(rail-post|top-rail|bottom-rail|baluster|riser|tread))/.test(p.kind));if(!p)return;
  if(p.gateId){state.accMode='gate';state.accGate=p.gateId;renderPanel();planDraw();return;}if(p.deckLightId){state.accMode='deck';state.accDeck=p.deckLightId;renderPanel();planDraw();return;}
  const g=(state.model.geometry.stairs||[]).find(g=>{const dx=p.x-g.base[0],dz=p.z-g.base[1],u=dx*g.tt[0]+dz*g.tt[1],v=dx*g.nn[0]+dz*g.nn[1];return Math.abs(u)<=g.width/2+.6&&v>=-.4&&v<=g.run+.6;});
- if(/^stair-/.test(p.kind)&&g){if(state.accMode==='stair'){state.accStair=g.id;renderPanel();return;}if(state.accMode==='rail'){state.accTarget='stair:'+g.id;renderPanel();return;}if(state.accMode==='gate'){accAddGate({at:'stair',stairId:g.id});return;}}
+ if(/^stair-/.test(p.kind)&&g){if(state.accMode==='stair'){state.accStair=g.id;renderPanel();return;}if(state.accMode==='rail'){state.accTarget='stair:'+g.id;renderPanel();return;}if(state.accMode==='gate'){accGateDraftAt({at:'stair',stairId:g.id});return;}}
  const es=state.model.geometry.edges,dd=e2=>{const ab=[e2.b[0]-e2.a[0],e2.b[1]-e2.a[1]],l=ab[0]*ab[0]+ab[1]*ab[1]||1,t=Math.max(0,Math.min(1,((p.x-e2.a[0])*ab[0]+(p.z-e2.a[1])*ab[1])/l));return Math.hypot(p.x-e2.a[0]-ab[0]*t,p.z-e2.a[1]-ab[1]*t);};
  const best=es.map(e2=>[e2,dd(e2)]).sort((a,b)=>a[1]-b[1])[0];if(best&&best[1]<1)accTapEdge(best[0],[p.x,p.z]);});
 glCanvas.addEventListener('deck3dtap',e=>{if(state.step!==9||!state.model)return;const q=state.intent,{clientX,clientY}=e.detail;
@@ -8435,9 +8486,9 @@ function tapPlan(pt){if(state.freeDraw){if(nearFreeStart(pt)){finishFreeDraw();r
  if(state.step===10){const mode=state.accMode,q=state.intent;if(!mode){toast('Choose Railing lights, Gates, Deck lights or Stair lights first.');return;}
    if(mode==='deck'){const hit=accDeckAt(pt);if(hit){state.accDeck=hit.id;renderPanel();planDraw();return;}
     const P=core.polygon(q);let inside=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>pt[1])!==(b[1]>pt[1])&&pt[0]<(b[0]-a[0])*(pt[1]-a[1])/(b[1]-a[1])+a[0])inside=!inside;}
-    if(!inside){toast('Tap on the deck to add a light.');return;}const id='dl-'+Date.now().toString(36);state.accDeck=id;setAcc(a=>{a.deckLights.push({id,x:+pt[0].toFixed(3),z:+pt[1].toFixed(3)});},'Deck light added. Drag to move.');return;}
+    if(!inside){const L=(state.model?.parts||[]).some(b=>b.kind==='landing-board'&&b.footprint&&(()=>{let c=false;const F=b.footprint;for(let i=0,j=F.length-1;i<F.length;j=i++){const a=F[i],d=F[j];if((a[1]>pt[1])!==(d[1]>pt[1])&&pt[0]<(d[0]-a[0])*(pt[1]-a[1])/(d[1]-a[1])+a[0])c=!c;}return c;})());if(!L){toast('Tap on the deck or a stair landing to add a light.');return;}}const id='dl-'+Date.now().toString(36);state.accDeck=id;setAcc(a=>{a.deckLights.push({id,x:+pt[0].toFixed(3),z:+pt[1].toFixed(3)});},'Deck light added. Drag to move.');return;}
    if(mode==='stair'||mode==='gate'||mode==='rail'){const st=insideStairs(pt);if(st){const sid=state.model.geometry.stairs[st.index]?.id||q.staircases[st.index]?.id;if(mode==='stair'){state.accStair=sid;renderPanel();return;}
-    if(mode==='rail'){if(accRailKeys(q).includes('stair:'+sid)){state.accTarget='stair:'+sid;renderPanel();planDraw();}else toast('This staircase has no railing.');return;}accAddGate({at:'stair',stairId:sid});return;}}
+    if(mode==='rail'){if(accRailKeys(q).includes('stair:'+sid)){state.accTarget='stair:'+sid;renderPanel();planDraw();}else toast('This staircase has no railing.');return;}accGateDraftAt({at:'stair',stairId:sid});return;}}
    if(edge&&(mode==='rail'||mode==='gate')){accTapEdge(edge,pt);return;}return;}
  if(state.step===9){if(state.pvPlacing){if(!edge){toast('Tap a deck edge with railing.');return;}const fs=pvFrameStatus(state.intent,edge.i);if(!fs.ok){toast(`Edge ${edge.i+1}: ${fs.why}.`);return;}state.pvPlacing=false;pvSelect('edge',edge.i);return;}if(edge)pvSelect('edge',edge.i);else pvSelect(null);return;}
  if(state.step===5){if(state.railTab!=='locations'){
@@ -8467,7 +8518,7 @@ function planEnd(e){if(!state.plan.pointers.has(e.pointerId))return;const l=loca
  if(overallTap){if(tap&&!tap.moved){openOverallField(overallTap,false);openDimEdit('overall',overallTap);}return;}
  if(dimensionTap!==null&&dimensionTap!==undefined){if(tap&&!tap.moved){selectDimension(dimensionTap,false);openDimEdit('edge',dimensionTap);}return;}
  if(drag?.type==='surface'||drag?.type==='surface-resize'){state.surfaceSelected=drag.id;if(drag.next){const sf=(state.intent.surfaces||[]).find(x=>x.id===drag.id),T=sf&&core.SURFACE_TYPES[sf.type];const q=structuredClone(state.intent);Object.assign(q.surfaces.find(x=>x.id===drag.id),drag.next);setProject(q);toast(drag.type==='surface'?`${T.label} moved`:`${T.label} resized to ${fmt(drag.next.width)} × ${fmt(drag.next.length)}`);}else{if(drag.blocked)toast('Concrete surfaces cannot run into the house.');renderPanel();planDraw();}return;}
- if(drag?.type==='decklight'){if(!drag.next){planDraw();return;}const P=core.polygon(state.intent),pt2=drag.next;let inside=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>pt2[1])!==(b[1]>pt2[1])&&pt2[0]<(b[0]-a[0])*(pt2[1]-a[1])/(b[1]-a[1])+a[0])inside=!inside;}
+ if(drag?.type==='decklight'){if(!drag.next){planDraw();return;}const pt2=drag.next;let inside=accOnSurface(state.intent,pt2);
    if(!inside){toast('A deck light must stay on the deck.');planDraw();return;}setAcc(a=>{const x=a.deckLights.find(d=>d.id===drag.id);if(x){x.x=+pt2[0].toFixed(3);x.z=+pt2[1].toFixed(3);}},'Deck light moved.');return;}
  if(drag?.type==='screen'||drag?.type==='screen-rotate'){if(!drag.next){planDraw();return;}const probs=drag.probs||[];
    if(probs.some(p=>p.kind==='outside')){toast('A screen must stand fully on the deck — kept where it was.');planDraw();return;}
