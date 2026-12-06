@@ -1,8 +1,9 @@
 'use strict';
-// Step 8 Privacy & Screens (owner, 5 Dec 2026), in the browser: optional step right after Railings with "Skip for now";
-// Privacy Rail replaces a standard railing section only after James confirms, never on stairs; on an elevated deck it may
-// serve as the guard within RDI's evaluation (review flagged). Infill is vinyl boards or an RDI 3x6 Decorative Screen
-// Panel (pattern + color). Freestanding screens are no longer offered. "Back to standard railing" restores the railing.
+// Step 8 Privacy & Screens (owner, 5-6 Dec 2026), in the browser. Optional step right after Railings with "Skip for now".
+// No edge list: James taps a railing, a Privacy Rail section or a privacy divider in the 2D plan or the 3D view and the
+// panel shows its settings. RDI Privacy Rail replaces a level railing (never stairs) after he confirms, and may be the guard
+// within RDI's evaluation. Screen designs are one set of cards used both as Privacy Rail infill (3x6 + adapter kit) and in
+// freestanding privacy dividers (RDI Horizontal Frame Kit: move, rotate, size by whole panels, collisions warned).
 const test = require('node:test');
 const { assert, harness, openDesign, step, intent, settle, saveFile, reopen } = require('./c6-helpers');
 
@@ -12,94 +13,110 @@ const LOW = { shape: 'rectangle', width: 16, depth: 12, height: 2, houseEdges: [
 const pick = async (page, sel) => { const l = page.locator(`#stepContent ${sel}`); assert.equal(await l.count(), 1, sel); await l.click(); await settle(page); };
 const kinds = (page) => page.evaluate(() => { const C = window.DeckCore, m = C.make(C.sanitize(structuredClone(window.AOSDeckStudioTest.intent()))), c = {};
   for (const p of m.parts) if (/^(privacy|screen)-|railing-post/.test(p.kind)) c[p.kind] = (c[p.kind] || 0) + 1; return c; });
+const toScreen = (page, x, z) => page.evaluate(([a, b]) => window.AOSDeckStudioTest.toScreen(a, b), [x, z]);
+const tapPlan = async (page, x, z) => { await page.mouse.click(...await toScreen(page, x, z)); await settle(page); };
+const head = async (page) => (await page.locator('#stepContent .pv-head').count()) ? (await page.locator('#stepContent .pv-head').innerText()).replace(/\s+/g, ' ') : '';
+const screenGeo = (page) => page.evaluate(() => { const C = window.DeckCore, m = C.make(C.sanitize(structuredClone(window.AOSDeckStudioTest.intent())));
+  return (m.geometry.screens || []).map((g) => ({ id: g.id, c: g.c, angle: g.angle, W: g.W, ok: g.ok, placed: g.placed, problems: g.problems })); });
 
-test('privacy step: after Railings, nothing selected by default, Skip for now moves on to Patio', async () => {
+test('privacy step: after Railings, nothing selected or listed by default, Skip for now moves on to Patio', async () => {
   const { page, errors } = await h.newPage();
   await openDesign(page, LOW);
   await step(page, 5); await page.locator('#nextBtn').click(); await settle(page);
   assert.equal(await page.locator('#stepTitle').innerText(), 'Privacy & Screens');
   assert.equal(await page.locator('#progressText').innerText(), 'Step 8 of 10');
   assert.equal((await intent(page)).privacy, undefined);
-  assert.equal(await page.locator('#stepContent .selected[data-action="privacy-edge"]').count(), 0);
+  assert.equal(await page.locator('#stepContent [data-action="privacy-edge"]').count(), 0, 'no edge list');
+  assert.equal(await page.locator('#stepContent [data-action="privacy-divider-add"]').count(), 1);
   await pick(page, '[data-action="privacy-skip"]');
   assert.equal(await page.locator('#stepTitle').innerText(), 'Patio & Walkway');
   assert.equal((await intent(page)).privacy, undefined, 'skipping adds nothing');
   assert.deepEqual(errors, []);
 });
 
-test('privacy step: Privacy Rail replaces a confirmed edge, stair edge disabled, finishes chosen, back to railing restores it, save/reopen', async () => {
+test('Privacy Rail: tap an edge on the plan, confirm, choose height/infill/screen design and color; stairs refused; back to railing; save/reopen', async () => {
   const { page, errors } = await h.newPage();
   await openDesign(page, LOW); await step(page, 9);
   const before = await kinds(page), railEdges = (await intent(page)).railEdges;
-  assert.ok(await page.locator('#stepContent [data-action="privacy-edge"][data-edge="2"]').isDisabled(), 'stair edge cannot take Privacy Rail');
-  // Keep Railing leaves everything alone.
-  await pick(page, '[data-action="privacy-edge"][data-edge="1"]');
-  assert.ok(await page.locator('#dividerConfirm').isVisible());
+  await tapPlan(page, -6, 12);
+  assert.match(await head(page), /Edge 3/); assert.equal(await page.locator('#stepContent [data-action="privacy-use"]').count(), 0, 'stair edge stays standard');
+  await tapPlan(page, 8, 6);
+  assert.match(await head(page), /Edge 2 .* Standard railing/);
+  await pick(page, '[data-action="privacy-use"]');
   await page.locator('#dividerConfirmCancel').click(); await settle(page);
-  assert.equal((await intent(page)).privacy, undefined);
-  // Use Privacy Rail.
-  await pick(page, '[data-action="privacy-edge"][data-edge="1"]');
-  await page.locator('#dividerConfirmAccept').click(); await settle(page);
-  await pick(page, '[data-action="privacy-height"][data-value="full"]');
-  assert.equal((await intent(page)).privacy.rail[1].configurationId, 'full-solid', 'full height starts with vinyl boards');
-  await pick(page, '[data-pv-infill="rdi-privacy-infill--coastal-cedar"]');
-  const pv = (await intent(page)).privacy.rail[1];
-  assert.equal(pv.configurationId, 'full-solid'); assert.equal(pv.infillFinishId, 'rdi-privacy-infill--coastal-cedar');
-  assert.deepEqual((await intent(page)).railEdges, railEdges, 'railing selection kept for switching back');
-  const after = await kinds(page);
-  assert.equal(after['privacy-post'], 6); assert.equal(after['privacy-board'], 55); // full height: posts at max. 30 in. clear (RDI wind table)
-  assert.ok(after['railing-post'] < before['railing-post']);
-  // Save and reopen.
-  const file = await saveFile(page);
-  const r = await reopen(h, file.file);
-  assert.deepEqual((await intent(r.page)).privacy, await intent(page).then((q) => q.privacy));
-  assert.deepEqual(await kinds(r.page), await kinds(page));
-  // Back to standard railing restores the original railing exactly.
-  await pick(page, '[data-action="privacy-edge-remove"]');
-  assert.equal((await kinds(page))['railing-post'], before['railing-post']);
-  assert.deepEqual(errors, []); assert.deepEqual(r.errors, []);
-});
-
-test('privacy step: on a 48 in. deck Privacy Rail can replace the guard (review flagged); stairs still refused', async () => {
-  const { page, errors } = await h.newPage();
-  await openDesign(page, { ...LOW, height: 4 }); await step(page, 9);
-  assert.ok(await page.locator('#stepContent [data-action="privacy-edge"][data-edge="2"]').isDisabled(), 'stair edge');
-  assert.ok(!(await page.locator('#stepContent [data-action="privacy-edge"][data-edge="1"]').isDisabled()));
-  assert.match(await page.locator('#stepContent [data-action="privacy-edge"][data-edge="1"]').innerText(), /guard · review/);
-  await pick(page, '[data-action="privacy-edge"][data-edge="1"]');
-  await page.locator('#dividerConfirmAccept').click(); await settle(page);
-  await pick(page, '[data-action="privacy-height"][data-value="half-42"]');
-  const k = await kinds(page);
-  assert.ok(k['privacy-post'] > 0);
-  assert.match(await page.locator('#stepContent').innerText(), /used as the deck guard/);
-  assert.deepEqual(errors, []);
-});
-
-test('screen infill: choose a screen panel as the Privacy Rail infill — pattern cards, color, half and full sections; no freestanding screens', async () => {
-  const { page, errors } = await h.newPage();
-  await openDesign(page, { ...LOW, height: 4 }); await step(page, 9);
-  assert.equal(await page.locator('#stepContent [data-action="privacy-tab"]').count(), 0, 'no separate screens option');
-  await pick(page, '[data-action="privacy-edge"][data-edge="1"]');
+  assert.equal((await intent(page)).privacy, undefined, 'Keep Railing leaves everything alone');
+  await pick(page, '[data-action="privacy-use"]');
   await page.locator('#dividerConfirmAccept').click(); await settle(page);
   await pick(page, '[data-action="privacy-height"][data-value="half-42"]');
   await pick(page, '[data-action="privacy-infill-type"][data-value="screen"]');
-  assert.equal(await page.locator('#stepContent [data-action="privacy-screen-pattern"]').count(), 4, 'the four 3x6 patterns');
-  assert.equal(await page.locator('#stepContent [data-action="privacy-screen-pattern"] svg path').count(), 4, 'pattern cards drawn from the cut pattern');
-  await pick(page, '[data-action="privacy-screen-pattern"][data-value="rdi-screen--sanibel-3x6"]');
-  assert.equal(await page.locator('#stepContent [data-pv-panel-color]').count(), 1, 'Sanibel 3x6 is sold in Black only');
-  assert.match(await page.locator('#stepContent').innerText(), /Choose a panel color/);
+  assert.equal(await page.locator('#stepContent [data-action="privacy-screen-pattern"]').count(), 4, 'one card per 3x6 design');
+  await pick(page, '[data-action="privacy-screen-pattern"][data-value="Sanibel"]');
+  assert.equal(await page.locator('#stepContent [data-pv-panel-color]').count(), 1, 'Sanibel 3x6: Black only');
   await pick(page, '[data-pv-panel-color="Black"]');
-  let r = (await intent(page)).privacy.rail[1];
+  const r = (await intent(page)).privacy.rail[1];
   assert.deepEqual([r.configurationId, r.screenPanelId, r.screenColor], ['half-42-screen', 'rdi-screen--sanibel-3x6', 'Black']);
-  assert.equal(await page.locator('#stepContent [data-pv-infill]').count(), 0, 'no board colors when the panel is the whole infill');
-  let k = await kinds(page); assert.ok(k['privacy-screen'] > 0); assert.equal(k['privacy-board'] || 0, 0);
-  // full height keeps the pattern and puts the panel on top of the boards
-  await pick(page, '[data-action="privacy-height"][data-value="full"]');
-  r = (await intent(page)).privacy.rail[1]; assert.equal(r.configurationId, 'full-screen-top'); assert.equal(r.screenPanelId, 'rdi-screen--sanibel-3x6');
-  await pick(page, '[data-action="privacy-infill-type"][data-value="screen-bottom"]');
-  assert.equal((await intent(page)).privacy.rail[1].configurationId, 'full-screen-bottom');
-  k = await kinds(page); assert.ok(k['privacy-screen'] > 0 && k['privacy-board'] > 0);
-  await pick(page, '[data-action="privacy-infill-type"][data-value="boards"]');
-  k = await kinds(page); assert.equal(k['privacy-screen'] || 0, 0);
+  assert.deepEqual((await intent(page)).railEdges, railEdges, 'railing selection kept');
+  const k = await kinds(page); assert.ok(k['privacy-screen'] > 0); assert.ok(k['railing-post'] < before['railing-post']);
+  const file = await saveFile(page), re = await reopen(h, file.file);
+  assert.deepEqual((await intent(re.page)).privacy, (await intent(page)).privacy);
+  await pick(page, '[data-action="privacy-edge-remove"]');
+  assert.equal((await kinds(page))['railing-post'], before['railing-post'], 'standard railing restored');
+  assert.deepEqual(errors, []); assert.deepEqual(re.errors, []);
+});
+
+test('3D view: tapping a railing selects its edge; tapping a privacy divider selects it', async () => {
+  const { page, errors } = await h.newPage();
+  await openDesign(page, { ...LOW, height: 4 }); await step(page, 9);
+  await pick(page, '[data-action="privacy-divider-add"]');
+  await pick(page, '[data-action="pv-deselect"]');
+  await page.locator('#mode3d').click(); await settle(page);
+  const box = await page.locator('#glCanvas').boundingBox();
+  const at = async (x, y, z) => { const p = await page.evaluate(([a, b, c]) => window.AOSDeckStudioTest.project3d(a, b, c), [x, y, z]); await page.mouse.click(box.x + p[0] * box.width, box.y + p[1] * box.height); await settle(page); };
+  const [g] = await screenGeo(page);
+  await at(g.c[0], 4 + 3.5, g.c[1]);
+  assert.match(await head(page), /Privacy divider 1/);
+  await pick(page, '[data-action="pv-deselect"]');
+  await at(7.85, 4 + 2.6, 3.5);
+  assert.match(await head(page), /Edge 2/);
+  assert.deepEqual(errors, []);
+});
+
+test('privacy divider: add (clear spot), one design card per pattern with size choice, drag, rotate, exact entry, collisions warned', async () => {
+  const { page, errors } = await h.newPage();
+  await openDesign(page, { ...LOW, height: 4 }); await step(page, 9);
+  await pick(page, '[data-action="privacy-divider-add"]');
+  let [g] = await screenGeo(page);
+  assert.ok(g.placed && g.ok, 'lands clear of railings and stairs');
+  assert.equal(await page.locator('#stepContent [data-action="privacy-divider-design"]').count(), 8, 'eight designs, no duplicates per size');
+  await pick(page, '[data-action="privacy-divider-design"][data-value="Sanibel"]');
+  assert.equal(await page.locator('#stepContent [data-action="privacy-divider-size"]').count(), 2, 'Sanibel comes in 2x4 and 3x6');
+  await pick(page, '[data-action="privacy-divider-size"][data-value="3x6"]');
+  await pick(page, '[data-pv-screen-color="Black"]');
+  let sc = (await intent(page)).privacy.screens[0];
+  assert.deepEqual([sc.panelId, sc.color, sc.rows], ['rdi-screen--sanibel-3x6', 'Black', 2]);
+  const from = await toScreen(page, ...g.c), to = await toScreen(page, 0, 6);
+  await page.mouse.move(...from); await page.mouse.down(); await page.mouse.move(...to, { steps: 8 }); await page.mouse.up(); await settle(page);
+  [g] = await screenGeo(page); assert.ok(Math.hypot(g.c[0], g.c[1] - 6) < .1, `moved to ${g.c}`);
+  assert.match(await head(page), /Privacy divider 1/, 'still selected after the drag');
+  await page.locator('#stepContent input[data-screen-field="angle"]').fill('0'); await page.locator('#stepContent input[data-screen-field="angle"]').press('Enter'); await settle(page);
+  await pick(page, '[data-action="privacy-screen-runs"][data-value="2"]');
+  [g] = await screenGeo(page); assert.ok(Math.abs(g.W - (2 * 68 + 6) / 12) < 1e-6, 'two whole 3x6 panels wide');
+  await pick(page, '[data-action="privacy-screen-runs"][data-value="4"]');
+  [g] = await screenGeo(page); assert.ok(Math.abs(g.W - (2 * 68 + 6) / 12) < 1e-6, 'four bays would leave the deck: refused');
+  await pick(page, '[data-action="privacy-screen-rotate"][data-value="90"]');
+  [g] = await screenGeo(page); assert.ok([90, 270].includes(Math.round(g.angle)));
+  const before = g;
+  await page.locator('#stepContent input[data-screen-field="x"]').fill('30 0'); await page.locator('#stepContent input[data-screen-field="x"]').press('Enter'); await settle(page);
+  [g] = await screenGeo(page); assert.deepEqual(g.c, before.c, 'an off-deck position is refused');
+  await pick(page, '[data-action="privacy-screen-runs"][data-value="1"]');
+  [g] = await screenGeo(page);
+  const f2 = await toScreen(page, ...g.c), t2 = await toScreen(page, -4, 10.4);
+  await page.mouse.move(...f2); await page.mouse.down(); await page.mouse.move(...t2, { steps: 8 }); await page.mouse.up(); await settle(page);
+  [g] = await screenGeo(page); assert.equal(g.ok, false); assert.match(g.problems.join(), /stairs/);
+  await pick(page, '[data-action="privacy-screen-snap"]');
+  [g] = await screenGeo(page); assert.equal(g.ok, true, String(g.problems));
+  await pick(page, '[data-action="privacy-screen-duplicate"]');
+  const both = await screenGeo(page); assert.equal(both.length, 2); assert.ok(both.every((x) => x.ok), JSON.stringify(both.map((x) => x.problems)));
+  sc = (await intent(page)).privacy.screens[1]; assert.equal(sc.panelId, 'rdi-screen--sanibel-3x6', 'duplicate keeps the design');
   assert.deepEqual(errors, []);
 });
