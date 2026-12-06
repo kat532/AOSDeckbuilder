@@ -126,7 +126,8 @@ const privacy = {
     // Privacy & Screens step (owner, 5 Dec 2026): manufacturer dimensions, SKUs and install references the step draws and counts.
     posts: pr.posts, infillBoardIn: pr.infillBoardIn, infillPackCount: pr.infillPackCount, installReference: pr.installReference, skus: pr.skus, screenInfill: pr.screenInfill },
   freestyle: { id: fs_.id, name: fs_.name, listing: fs_.salesListing, reason: fs_.salesListingReason, isGuard: fs_.isGuard, frameFinish: fs_.frameFinish,
-    panels: fs_.panels.map((p) => ({ id: p.id, name: p.pattern, size: p.size, actualIn: p.actualIn, colors: Object.keys(p.colors || {}), skus: p.colors || {} })), placement: fs_.aosPlacement,
+    // Cut layouts (owner, 6 Dec 2026): free-form panel geometry modeled from RDI's catalog product drawings (geometry only).
+    panels: fs_.panels.map((p) => ({ id: p.id, name: p.pattern, size: p.size, actualIn: p.actualIn, colors: Object.keys(p.colors || {}), skus: p.colors || {}, ...(read('rdi-screen-cut-layouts').panels[p.id] ? { cut: read('rdi-screen-cut-layouts').panels[p.id] } : {}) })), placement: fs_.aosPlacement,
     frames: fs_.frames, frameFacts: fs_.frameFacts, layout: fs_.layout },
 };
 

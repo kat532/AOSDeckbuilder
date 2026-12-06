@@ -119,15 +119,17 @@ test('legacy freestanding screens: Horizontal Frame Kit, panels stacked landscap
 test('patterns: each Decorative Screen Panel is a cut sheet (solid bands minus the cut pattern), inside the panel, deterministic', () => {
   const sigs = new Set();
   for (const P of CAT.privacy.freestyle.panels) {
-    const S = core.screenSheet(P.name, P.size), L = Math.max(...P.actualIn.slice(0, 2)), H = Math.min(...P.actualIn.slice(0, 2));
-    assert.equal(S, core.screenSheet(P.name, P.size), 'cached'); assert.ok(Math.abs(S.W - L) < .2 && Math.abs(S.H - H) < .2, `${P.name} size`);
+    const S = core.screenSheet(P.name, P.size, null, P.cut), L = Math.max(...P.actualIn.slice(0, 2)), H = Math.min(...P.actualIn.slice(0, 2));
+    assert.equal(S, core.screenSheet(P.name, P.size, null, P.cut), 'cached');
+    // free-form designs use the product cut layout modeled from RDI's catalog drawing (owner, 6 Dec 2026: accuracy first)
+    if (['Sprig', 'Sanibel', 'Freesia', 'River Rock'].includes(P.name)) { assert.ok(P.cut && P.cut.rows >= 100, `${P.name} ${P.size} has a cut layout`); assert.equal(S.source, 'cut-layout'); } assert.ok(Math.abs(S.W - L) < .2 && Math.abs(S.H - H) < .2, `${P.name} size`);
     assert.ok(S.quads.length > 50 && S.holes > 10, `${P.name} has a real pattern`);
     let area = 0;
     for (const q of S.quads) { for (let k = 0; k < 8; k += 2) assert.ok(Math.abs(q[k]) <= S.W / 2 + 1e-6 && Math.abs(q[k + 1]) <= S.H / 2 + 1e-6);
       area += ((q[2] - q[0]) + (q[4] - q[6])) / 2 * (q[5] - q[1]); }
-    const fill = area / (S.W * S.H); assert.ok(fill > .2 && fill < .95, `${P.name} ${P.size} solid fraction ${fill.toFixed(2)}`);
+    const fill = area / (S.W * S.H); assert.ok(fill > .3 && fill < .9, `${P.name} ${P.size} solid fraction ${fill.toFixed(2)}`);
     sigs.add(`${S.quads.length}:${S.holes}`);
-    const cropped = core.screenSheet(P.name, P.size, [30, S.H]); assert.ok(cropped.quads.every((q) => Math.abs(q[0]) <= 15 + 1e-6 && Math.abs(q[2]) <= 15 + 1e-6), 'trim crops, never stretches');
+    const cropped = core.screenSheet(P.name, P.size, [30, S.H], P.cut); assert.ok(cropped.quads.every((q) => Math.abs(q[0]) <= 15 + 1e-6 && Math.abs(q[2]) <= 15 + 1e-6), 'trim crops, never stretches');
   }
   assert.equal(sigs.size, 10, 'every pattern differs');
 });
