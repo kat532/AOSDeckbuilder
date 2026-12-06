@@ -25,7 +25,24 @@ function expectedStates(states) {
   for (const [name, list] of Object.entries(states)) {
     if (name === OLD_YARD) continue;
     if (name === OLD_REVIEW) { out[NEW_YARD] = states[OLD_YARD].filter(c => !HOUSE_TABS.includes(c.key)); out[NEW_REVIEW] = list; continue; }
-    out[name] = name.startsWith('2 House & Height') ? list.filter(c => c.key !== YARD_TAB) : list;
+    out[name] = name.startsWith('2 House & Height') ? houseBuilder(list.filter(c => c.key !== YARD_TAB)) : list;
+  }
+  return out;
+}
+// House Builder (owner, 6 Dec 2026): House & Height gains a "House & roof" tab after "Walls & doors", and the doors &
+// windows panel gains a floor picker for new openings (lower / main / upper) and, for the selected opening, its floor;
+// Siding & color gains trim and roof color swatches.
+function houseBuilder(list) {
+  const out = [];
+  for (const c of list) {
+    out.push(c);
+    if (c.key === 'button data-path=houseTab data-value=walls') out.push({ ...c, key: 'button data-path=houseTab data-value=shape' });
+    if (c.key === 'button data-action=opening-add data-value=door') for (const v of ['lower', 'main', 'upper']) out.push({ ...c, key: `button data-action=opening-level-add data-value=${v}` });
+    if (c.key === 'button data-path=houseColor data-value=Brick Red') {
+      for (const v of ['White', 'Cream', 'Almond', 'Gray', 'Bronze', 'Black']) out.push({ ...c, key: `button data-path=house.trim data-value=${v}` });
+      for (const v of ['Charcoal', 'Black', 'Slate Gray', 'Weathered Wood', 'Brown', 'Terra Cotta']) out.push({ ...c, key: `button data-path=house.roofColor data-value=${v}` });
+    }
+    if (c.key === 'button data-action=opening-type data-value=window') for (const v of ['lower', 'main', 'upper']) out.push({ ...c, key: `button data-action=opening-level data-value=${v}` });
   }
   return out;
 }

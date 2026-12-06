@@ -105,7 +105,7 @@ test('C2 Patio & Walkway controls exist only in step 8; House & Height keeps Wal
     if (name === '8 Patio & Walkway') assert.ok(n >= 10, `${name}: the full patio/walkway editor (${n} controls)`);
     else assert.equal(n, 0, `${name}: no patio/walkway controls outside step 8`);
     if (name.startsWith('2 House & Height')) {
-      assert.deepEqual(await page.locator('#stepContent [data-path="houseTab"]').evaluateAll(els => els.map(e => [e.dataset.value, e.innerText.trim()])), [['walls', 'Walls & doors'], ['look', 'Siding & color']], `${name}: two House tabs`);
+      assert.deepEqual(await page.locator('#stepContent [data-path="houseTab"]').evaluateAll(els => els.map(e => [e.dataset.value, e.innerText.trim()])), [['walls', 'Walls & doors'], ['shape', 'House & roof'], ['look', 'Siding & color']], `${name}: House tabs (House & roof added 6 Dec 2026)`);
       assert.equal(await page.locator('#stepContent').getByText(/patio & walkway/i).count(), 0, `${name}: no duplicate patio tab or text`);
     }
   }
