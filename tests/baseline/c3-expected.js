@@ -15,7 +15,7 @@ const { expectedC2 } = require('./c2-expected');
 const DOWNLOADS = ['button data-action=export-concept', 'button data-action=download-json'];
 const SWITCH = ['button data-path=reviewMode data-value=customer', 'button data-path=reviewMode data-value=internal'];
 const TABS = ['button data-path=reviewTab data-value=materials', 'button data-path=reviewTab data-value=framing'];
-const ADJUST = [0, 1, 6, 2, 3, 4, 5, 9, 8].map(i => `button data-action=adjust data-adjust=${i}`);
+const ADJUST = [0, 1, 6, 2, 3, 4, 5, 9, 10, 8].map(i => `button data-action=adjust data-adjust=${i}`);
 const RETURN = 'button data-action=return-review';
 const REVIEW = '9 Review & Present', MATERIALS = '9 Review & Present · Internal · Materials', FRAMING = '9 Review & Present · Internal · Framing', FROM_REVIEW = '1 Shape & Size · opened from Review';
 const k = (key) => ({ key, hidden: false });

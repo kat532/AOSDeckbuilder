@@ -23,7 +23,7 @@ test('R1 navigation: mouse drag on empty plan space moves the view in every step
   const { ctx, page, errors } = await h.newPage();
   await openDesign(page, DESIGN);
   const I = await intent(page);
-  for (const s of [0, 1, 6, 2, 3, 4, 5, 9, 8, 7]) {
+  for (const s of [0, 1, 6, 2, 3, 4, 5, 9, 10, 8, 7]) {
     await step(page, s);
     if (await page.locator('#mode2d').isVisible()) await page.locator('#mode2d').click();
     const o0 = await origin(page);

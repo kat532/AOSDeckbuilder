@@ -19,17 +19,17 @@ const head = async (page) => (await page.locator('#stepContent .pv-head').count(
 const screenGeo = (page) => page.evaluate(() => { const C = window.DeckCore, m = C.make(C.sanitize(structuredClone(window.AOSDeckStudioTest.intent())));
   return (m.geometry.screens || []).map((g) => ({ id: g.id, c: g.c, angle: g.angle, W: g.W, ok: g.ok, placed: g.placed, problems: g.problems })); });
 
-test('privacy step: after Railings, nothing selected or listed by default, Skip for now moves on to Patio', async () => {
+test('privacy step: after Railings, nothing selected or listed by default, Skip for now moves on to Accessories', async () => {
   const { page, errors } = await h.newPage();
   await openDesign(page, LOW);
   await step(page, 5); await page.locator('#nextBtn').click(); await settle(page);
   assert.equal(await page.locator('#stepTitle').innerText(), 'Privacy & Screens');
-  assert.equal(await page.locator('#progressText').innerText(), 'Step 8 of 10');
+  assert.equal(await page.locator('#progressText').innerText(), 'Step 8 of 11');
   assert.equal((await intent(page)).privacy, undefined);
   assert.equal(await page.locator('#stepContent [data-action="privacy-edge"]').count(), 0, 'no edge list');
   assert.equal(await page.locator('#stepContent [data-action="privacy-divider-add"]').count(), 1);
   await pick(page, '[data-action="privacy-skip"]');
-  assert.equal(await page.locator('#stepTitle').innerText(), 'Patio & Walkway');
+  assert.equal(await page.locator('#stepTitle').innerText(), 'Accessories, Gates & Lighting'); // Step 9 follows since 6 Dec 2026
   assert.equal((await intent(page)).privacy, undefined, 'skipping adds nothing');
   assert.deepEqual(errors, []);
 });

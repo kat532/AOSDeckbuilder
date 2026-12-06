@@ -1,0 +1,581 @@
+{
+ "meta": {
+  "id": "accessories-lighting-gates",
+  "version": "1.0",
+  "date": "2026-12-06",
+  "owner": "AOS Home Solutions",
+  "scope": "Step 9 Accessories, Gates & Lighting (owner, 6 Dec 2026). Manufacturer facts are kept separate from AOS notes; values not published by the manufacturer are null."
+ },
+ "sources": [
+  {
+   "id": "dsi-magena-br011",
+   "title": "Magena Star Lighting System brochure (Digger Specialties, BR011, 2026/05)",
+   "kind": "manufacturer",
+   "tier": "primary"
+  },
+  {
+   "id": "dsi-westbury-99519",
+   "title": "Westbury Aluminum Railing brochure (Digger Specialties, 99519, 2026/11) — Gates & Hardware p. 20, Magena Star p. 33",
+   "kind": "manufacturer",
+   "tier": "primary"
+  },
+  {
+   "id": "rdi-led-sellsheet-2026",
+   "title": "RDI LED Lighting sell sheet (RDI25-D-557400 / RDI25-D-587350, rev. 03/2026)",
+   "kind": "manufacturer",
+   "tier": "primary"
+  },
+  {
+   "id": "rdi-2026",
+   "title": "RDI 2026 Product Catalog (RDI25-D-520401) — Lighting pp. 88-91, Avalon gate kits",
+   "kind": "manufacturer",
+   "tier": "primary"
+  }
+ ],
+ "lighting": {
+  "families": [
+   {
+    "id": "magena-star",
+    "brand": "Digger Specialties (Westbury)",
+    "name": "Magena Star",
+    "voltage": "12 V DC low voltage",
+    "lifeHours": 50000,
+    "warrantyYears": 5,
+    "colorTemps": [
+     "5000K",
+     "3000K"
+    ],
+    "src": [
+     "dsi-magena-br011",
+     "dsi-westbury-99519"
+    ],
+    "compatible": {
+     "brands": [
+      "westbury"
+     ],
+     "postSizesIn": [
+      2,
+      2.5,
+      3,
+      4
+     ],
+     "note": "Available in all 12 standard DSI aluminum colors to match Westbury railing (Westbury brochure p. 33)."
+    },
+    "fixtures": [
+     {
+      "id": "ms-post-cap",
+      "name": "Post Cap Light",
+      "mount": "post-cap",
+      "sizesIn": [
+       2,
+       2.5,
+       3,
+       4
+      ],
+      "colorTemps": [
+       "5000K",
+       "3000K"
+      ],
+      "finishIds": [
+       "westbury--satin-black",
+       "westbury--black-fine-texture",
+       "westbury--ninety-bronze",
+       "westbury--bronze-fine-texture",
+       "westbury--gloss-white",
+       "westbury--white-fine-texture",
+       "westbury--gloss-beige",
+       "westbury--brown-fine-texture",
+       "westbury--speckled-walnut",
+       "westbury--sandy-shore",
+       "westbury--chocolate",
+       "westbury--grey-fine-texture"
+      ],
+      "watts": null,
+      "sku": null
+     },
+     {
+      "id": "ms-post-cap-5",
+      "name": "5\" Post Cap Light",
+      "mount": "post-cap",
+      "sizesIn": [
+       5
+      ],
+      "colorTemps": [
+       "5000K"
+      ],
+      "finishIds": [
+       "westbury--satin-black",
+       "westbury--black-fine-texture",
+       "westbury--ninety-bronze",
+       "westbury--bronze-fine-texture",
+       "westbury--gloss-white",
+       "westbury--white-fine-texture",
+       "westbury--gloss-beige",
+       "westbury--brown-fine-texture",
+       "westbury--speckled-walnut",
+       "westbury--sandy-shore",
+       "westbury--chocolate",
+       "westbury--grey-fine-texture"
+      ],
+      "watts": null,
+      "sku": null,
+      "note": "5 in. posts only; 5000K only."
+     },
+     {
+      "id": "ms-downward-cap",
+      "name": "Downward Post Cap Light",
+      "mount": "post-cap",
+      "sizesIn": [
+       2,
+       2.5,
+       3,
+       4
+      ],
+      "colorTemps": [
+       "5000K",
+       "3000K"
+      ],
+      "finishIds": [
+       "westbury--satin-black",
+       "westbury--black-fine-texture",
+       "westbury--ninety-bronze",
+       "westbury--bronze-fine-texture",
+       "westbury--gloss-white",
+       "westbury--white-fine-texture",
+       "westbury--gloss-beige",
+       "westbury--brown-fine-texture",
+       "westbury--speckled-walnut",
+       "westbury--sandy-shore",
+       "westbury--chocolate",
+       "westbury--grey-fine-texture"
+      ],
+      "watts": null,
+      "sku": null
+     },
+     {
+      "id": "ms-combo-cap",
+      "name": "Combo Post Cap Light",
+      "mount": "post-cap",
+      "sizesIn": [
+       2,
+       2.5,
+       3,
+       4
+      ],
+      "colorTemps": [
+       "5000K",
+       "3000K"
+      ],
+      "finishIds": [
+       "westbury--satin-black",
+       "westbury--black-fine-texture",
+       "westbury--ninety-bronze",
+       "westbury--bronze-fine-texture",
+       "westbury--gloss-white",
+       "westbury--white-fine-texture",
+       "westbury--gloss-beige",
+       "westbury--brown-fine-texture",
+       "westbury--speckled-walnut",
+       "westbury--sandy-shore",
+       "westbury--chocolate",
+       "westbury--grey-fine-texture"
+      ],
+      "watts": null,
+      "sku": null
+     },
+     {
+      "id": "ms-side",
+      "name": "Side Light",
+      "mount": "post-side",
+      "colorTemps": [
+       "5000K",
+       "3000K"
+      ],
+      "finishIds": [
+       "westbury--satin-black",
+       "westbury--black-fine-texture",
+       "westbury--ninety-bronze",
+       "westbury--bronze-fine-texture",
+       "westbury--gloss-white",
+       "westbury--white-fine-texture",
+       "westbury--gloss-beige",
+       "westbury--brown-fine-texture",
+       "westbury--speckled-walnut",
+       "westbury--sandy-shore",
+       "westbury--chocolate",
+       "westbury--grey-fine-texture"
+      ],
+      "watts": null,
+      "sku": null
+     },
+     {
+      "id": "ms-teardrop",
+      "name": "Teardrop Side Light",
+      "mount": "post-side",
+      "colorTemps": [
+       "5000K",
+       "3000K"
+      ],
+      "finishIds": [
+       "westbury--satin-black",
+       "westbury--black-fine-texture",
+       "westbury--ninety-bronze",
+       "westbury--bronze-fine-texture",
+       "westbury--gloss-white",
+       "westbury--white-fine-texture",
+       "westbury--gloss-beige",
+       "westbury--brown-fine-texture",
+       "westbury--speckled-walnut",
+       "westbury--sandy-shore",
+       "westbury--chocolate",
+       "westbury--grey-fine-texture"
+      ],
+      "watts": null,
+      "sku": null,
+      "availability": "verify",
+      "note": "Brochure color table: some finishes are listed for one model only — confirm color with the supplier."
+     },
+     {
+      "id": "ms-riser",
+      "name": "Low Voltage Riser Light",
+      "mount": "riser",
+      "colorTemps": [
+       "5000K",
+       "3000K"
+      ],
+      "finishIds": [],
+      "watts": null,
+      "sku": null,
+      "note": "Color not applicable (brochure)."
+     }
+    ],
+    "components": [
+     {
+      "id": "ms-xfmr-12",
+      "name": "12 Volt / 12 Watt Transformer with Photo Eye",
+      "watts": 12
+     },
+     {
+      "id": "ms-xfmr-50",
+      "name": "12 Volt / 50 Watt Transformer with Cover, Photo Eye, Timer and Dimmer",
+      "watts": 50
+     },
+     {
+      "id": "ms-dimmer",
+      "name": "Dimmer for 12 Watt LED Low Voltage Supply with Remote"
+     },
+     {
+      "id": "ms-split-2",
+      "name": "2 Output Splitter",
+      "outputs": 2
+     },
+     {
+      "id": "ms-split-5",
+      "name": "5 Output Splitter",
+      "outputs": 5
+     },
+     {
+      "id": "ms-harness-2",
+      "name": "2' Low Voltage Harness",
+      "lengthFt": 2
+     },
+     {
+      "id": "ms-harness-5",
+      "name": "5' Low Voltage Harness",
+      "lengthFt": 5
+     },
+     {
+      "id": "ms-harness-9",
+      "name": "9' Low Voltage Harness",
+      "lengthFt": 9
+     }
+    ],
+    "aosNotes": "Fixture wattages are not published in the brochure: transformer sizing is by DSI's design help sheet (supplier to confirm)."
+   },
+   {
+    "id": "rdi-led",
+    "brand": "RDI",
+    "name": "RDI LED Lighting",
+    "voltage": "low voltage, plug-and-play",
+    "lifeHours": 50000,
+    "src": [
+     "rdi-led-sellsheet-2026",
+     "rdi-2026"
+    ],
+    "compatible": {
+     "note": "Aluminum rail lighted post caps are only compatible with Avalon 2-1/2 in. and 4-1/4 in. posts (RDI 2026 catalog p. 89). Wired LED and solar caps match most RDI vinyl, aluminum, composite and steel railing — by product line."
+    },
+    "fixtures": [
+     {
+      "id": "rdi-3in1-cap-25",
+      "name": "2-1/2\" 3-in-1 LED Light Post Cap",
+      "mount": "post-cap",
+      "sizesIn": [
+       2.5
+      ],
+      "systems": [
+       "rdi-avalon"
+      ],
+      "watts": 1.6,
+      "sku": {
+       "rdi--white": "73021946",
+       "rdi--matte-black": "73021947",
+       "rdi--matte-bronze": "73021948"
+      }
+     },
+     {
+      "id": "rdi-solar-cap-25",
+      "name": "2-1/2\" Solar Light Post Cap",
+      "mount": "post-cap",
+      "sizesIn": [
+       2.5
+      ],
+      "systems": [
+       "rdi-avalon"
+      ],
+      "watts": 0,
+      "solar": true,
+      "sku": {
+       "rdi--white": "73044955",
+       "rdi--matte-black": "73044954",
+       "rdi--matte-bronze": "73044941"
+      }
+     },
+     {
+      "id": "rdi-solar-down-cap-25",
+      "name": "2-1/2\" Solar Down Light Post Cap",
+      "mount": "post-cap",
+      "sizesIn": [
+       2.5
+      ],
+      "systems": [
+       "rdi-avalon"
+      ],
+      "watts": 0,
+      "solar": true,
+      "sku": {
+       "rdi--white": "73044936",
+       "rdi--matte-black": "73044935",
+       "rdi--matte-bronze": "73044953"
+      }
+     },
+     {
+      "id": "rdi-led-cap-425",
+      "name": "4-1/4\" LED Light Post Cap",
+      "mount": "post-cap",
+      "sizesIn": [
+       4.25
+      ],
+      "systems": [
+       "rdi-avalon"
+      ],
+      "watts": 0.8,
+      "sku": {
+       "rdi--white": "73050524",
+       "rdi--matte-black": "73050523",
+       "rdi--matte-bronze": "73050525"
+      }
+     },
+     {
+      "id": "rdi-under-rail",
+      "name": "92\" Under-Rail LED Lighting",
+      "mount": "under-rail",
+      "systems": [
+       "rdi-avalon"
+      ],
+      "wattsPerStrip": 3,
+      "stripIn": 92,
+      "sku": "73019376",
+      "note": "Adhesive-backed strip; listed with aluminum (Avalon) lighted accessories."
+     },
+     {
+      "id": "rdi-flush-deck",
+      "name": "Flush Deck Light",
+      "mount": "deck",
+      "watts": 0.4,
+      "sku": "73019403",
+      "generic": true,
+      "note": "Listed with every RDI rail family; used here as the brand-independent recessed deck light."
+     },
+     {
+      "id": "rdi-side-stair",
+      "name": "Side/Stair Light",
+      "mount": "riser",
+      "watts": 0.4,
+      "sku": {
+       "rdi--white": "73019411"
+      },
+      "availability": "verify",
+      "note": "Listed with RDI vinyl rail accessories (White); confirm riser mounting with the supplier."
+     }
+    ],
+    "components": [
+     {
+      "id": "rdi-xfmr-50",
+      "name": "Bluetooth Transformer for LED Lighting System (50W)",
+      "watts": 50,
+      "sku": "73041277",
+      "note": "Photocell, built-in dimmer and timer; Bluetooth/WiFi."
+     },
+     {
+      "id": "rdi-split-2",
+      "name": "2-Way Splitter",
+      "outputs": 2,
+      "sku": "73019370"
+     },
+     {
+      "id": "rdi-split-5",
+      "name": "5-Way Splitter",
+      "outputs": 5,
+      "sku": "73019371"
+     },
+     {
+      "id": "rdi-wire-2",
+      "name": "2' Electrical Lighting Wire",
+      "lengthFt": 2,
+      "sku": "73032449"
+     },
+     {
+      "id": "rdi-wire-5",
+      "name": "5' Electrical Lighting Wire",
+      "lengthFt": 5,
+      "sku": "73019375"
+     },
+     {
+      "id": "rdi-wire-7",
+      "name": "7' Electrical Lighting Wire",
+      "lengthFt": 7,
+      "sku": "73019373"
+     },
+     {
+      "id": "rdi-wire-9",
+      "name": "9' Electrical Lighting Wire",
+      "lengthFt": 9,
+      "sku": "73019374"
+     }
+    ]
+   }
+  ],
+  "aosNotes": "AOS wood railing: no manufacturer post light is verified for 4x4 wood posts (Magena Star 4 in. caps are for 4 in. aluminum posts; RDI vinyl caps are for vinyl sleeves). Deck and stair lights remain available."
+ },
+ "gates": {
+  "westbury": {
+   "src": [
+    "dsi-westbury-99519"
+   ],
+   "note": "DSI offers matching gates for most Westbury aluminum railing styles; C Series gates are adjustable except Veranda (welded). Tuscany gate suggested with Montego.",
+   "bySystem": {
+    "westbury-tuscany": {
+     "type": "adjustable",
+     "openingsIn": [
+      36,
+      48,
+      60
+     ]
+    },
+    "westbury-riviera": {
+     "type": "adjustable",
+     "openingsIn": [
+      36,
+      48,
+      60
+     ]
+    },
+    "westbury-verticable": {
+     "type": "adjustable",
+     "openingsIn": [
+      36,
+      48,
+      60
+     ]
+    },
+    "westbury-bella-cavo": {
+     "type": "adjustable",
+     "openingsIn": [
+      36,
+      48
+     ]
+    },
+    "westbury-sorrento": {
+     "type": "adjustable",
+     "openingsIn": [
+      36,
+      48,
+      60
+     ]
+    },
+    "westbury-veranda": {
+     "type": "welded",
+     "openingsIn": [
+      36,
+      48,
+      60
+     ]
+    },
+    "westbury-montego": {
+     "type": "adjustable",
+     "openingsIn": [
+      36,
+      48,
+      60
+     ],
+     "gateSystem": "westbury-tuscany",
+     "note": "Tuscany gate suggested with Montego (DSI)."
+    }
+   },
+   "hinges": [
+    "Tru Close Hinge",
+    "Kwik Fit Hinge",
+    "Medium Duty Hinge"
+   ],
+   "latches": [
+    "Lokk Latch Deluxe",
+    "Lokk Latch Vertical Pull",
+    "Magna-Latch Magnetic",
+    "Gravity Latch"
+   ],
+   "extras": [
+    "Canebolt (Drop Pin Kit)"
+   ],
+   "sku": null
+  },
+  "rdi": {
+   "src": [
+    "rdi-2026"
+   ],
+   "bySystem": {
+    "rdi-avalon": {
+     "type": "kit",
+     "maxOpeningIn": 48,
+     "heightsIn": [
+      36,
+      42
+     ],
+     "notWith": [
+      "rdi-avalon--cable-rail"
+     ],
+     "sku": {
+      "36": {
+       "rdi--white": "73020655",
+       "rdi--matte-black": "73020654",
+       "rdi--matte-bronze": "73019478"
+      },
+      "42": {
+       "rdi--white": "73020658",
+       "rdi--matte-black": "73020657",
+       "rdi--matte-bronze": "73019479"
+      }
+     },
+     "contents": "uprights, cross braces and gate kit hardware (2 hinges, 1 gravity latch — black only); complete the gate with a rail panel and top rail purchased separately"
+    }
+   },
+   "hinges": [
+    "Gate kit hinges (2)"
+   ],
+   "latches": [
+    "Gravity latch (black, in kit)"
+   ]
+  },
+  "aosNotes": "AOS wood railing: no manufacturer gate in the library (an AOS-built wood gate would need an owner specification)."
+ }
+}

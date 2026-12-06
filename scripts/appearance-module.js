@@ -170,6 +170,25 @@ function create(cat){
   return {edgeFrames,guardVerified:/^verified/.test(pr.isGuard||''),guard:pr.guardEvaluation||null,rail,screens,reviewAck:Boolean(x.reviewAck),
    railSpec:{postAlongIn:(pr.posts?.endMidIn||[2,4])[0],postAcrossIn:(pr.posts?.endMidIn||[2,4])[1],cornerIn:(pr.posts?.cornerIn||[3.3])[0],railLengthIn:ir.railLengthIn||66.875,boardIn:(pr.infillBoardIn||[6])[0],packCount:pr.infillPackCount||6},
    skus:pr.skus||{},frames:fs.frames||[],screenLayout:fs.layout||null};}
+ // ---- Step 9 Accessories, Gates & Lighting (owner, 6 Dec 2026) ----------------------------------------------------------
+ // Lighting and gates follow each railing section's ACTUAL product (railPick per edge or stair): Westbury -> Magena Star
+ // (DSI posts 2/2.5/3/4 in.); RDI Avalon -> RDI LED (lighted caps fit Avalon 2-1/2 and 4-1/4 in. posts only); anything
+ // else -> no railing light is offered (deck and stair lights stay available). Gates: Westbury per series, RDI Avalon kits.
+ const ACC=cat?.accessories||null,FAM=new Map((ACC?.lighting?.families||[]).map(f=>[f.id,f])),FIX=new Map();for(const f of FAM.values())for(const x of f.fixtures)FIX.set(x.id,{...x,family:f.id,familyName:f.name});
+ function lightOptions(q,ref){const p=railPick(q,ref);if(!p||!p.systemId)return {family:null,why:'Choose a manufacturer railing in Step 7 to see matching railing lights.'};
+  const P=railProfile(q,ref),postW=P?.postW||null,sys=p.systemId,brand=p.brandId;let fam=null;
+  if(brand==='westbury')fam=FAM.get('magena-star');else if(sys==='rdi-avalon')fam=FAM.get('rdi-led');
+  if(!fam)return {family:null,systemId:sys,why:brand==='aos-wood-railing'?'No manufacturer post light is verified for AOS wood 4x4 posts.':'No lighting in the library is verified for this railing system.'};
+  const fits=x=>(!x.sizesIn||(postW&&x.sizesIn.some(z=>Math.abs(z-postW)<.01)))&&(!x.systems||x.systems.includes(sys));
+  const list=fam.fixtures.filter(x=>x.mount!=='deck'&&x.mount!=='riser'&&fits(x)).map(x=>({...x,family:fam.id}));
+  return {family:fam.id,familyName:fam.name,systemId:sys,finishId:p.finishId,postW,caps:list.filter(x=>x.mount==='post-cap'),sides:list.filter(x=>x.mount==='post-side'),under:list.find(x=>x.mount==='under-rail')||null,colorTemps:fam.colorTemps||null};}
+ function gateOptions(q,ref){const p=railPick(q,ref);if(!p||!p.systemId)return {ok:false,why:'Choose a manufacturer railing in Step 7 to add a matching gate.'};const G=ACC?.gates||{};
+  if(p.brandId==='westbury'){const g=G.westbury?.bySystem?.[p.systemId];if(!g)return {ok:false,why:'No Westbury gate is listed for this series.'};
+   return {ok:true,brand:'westbury',systemId:g.gateSystem||p.systemId,type:g.type,openingsIn:g.openingsIn,hinges:G.westbury.hinges,latches:G.westbury.latches,note:g.note||null,finishId:p.finishId,modelId:p.modelId};}
+  const g=G.rdi?.bySystem?.[p.systemId];if(!g)return {ok:false,why:p.brandId==='aos-wood-railing'?'No manufacturer gate for AOS wood railing in the library.':'No gate is listed for this railing system.'};
+  if((g.notWith||[]).includes(p.modelId))return {ok:false,why:'RDI gate kits cannot be used with Avalon cable rail.'};
+  return {ok:true,brand:'rdi',systemId:p.systemId,type:g.type,openingsIn:[36,48].filter(w=>w<=g.maxOpeningIn),maxOpeningIn:g.maxOpeningIn,heightsIn:g.heightsIn,sku:g.sku,contents:g.contents,hinges:G.rdi.hinges,latches:G.rdi.latches,finishId:p.finishId,modelId:p.modelId};}
+ const fixture=id=>FIX.get(id)||null,families=()=>[...FAM.values()];
  function railProfile(q,ref){const p=railPick(q,ref);if(!p||!p.systemId)return null;const base=PROFILE[p.systemId];if(!base)return null;
   const s=systems.get(p.systemId),m=base.models&&base.models[p.modelId]||{},f=finishes.get(p.finishId),hex=f?f.look.hex:null;if(!hex)return null;
   const out={...base,...m,systemId:p.systemId,modelId:p.modelId||null,finishId:p.finishId,models:undefined};
@@ -205,7 +224,7 @@ function create(cat){
  // width and thickness) for the engine's fascia geometry; null (engine default: nominal 1x12 lumber) when no product is
  // selected or the collection lists no fascia. Geometry of the deck itself never depends on this.
  function fascia(q){const p=deckPick(q);if(!p)return null;const l=deckLine.get(p.lineId);return l&&l.fasciaProfile?{...l.fasciaProfile,lineId:l.id}:null;}
- return {deck,rail,railProfile,railSpan,railDrink,privacy,PROFILE,designs,designOf,shade,style,fascia,deckPick,deckUnchosen,NEUTRAL,railPick,deckColor:id=>deckColor.get(id)||null,line:id=>deckLine.get(id)||null,brandOfLine:id=>deckBrand.get(id)||null,
+ return {lightOptions,gateOptions,fixture,families,accessoriesCatalog:ACC,deck,rail,railProfile,railSpan,railDrink,privacy,PROFILE,designs,designOf,shade,style,fascia,deckPick,deckUnchosen,NEUTRAL,railPick,deckColor:id=>deckColor.get(id)||null,line:id=>deckLine.get(id)||null,brandOfLine:id=>deckBrand.get(id)||null,
   finish:id=>finishes.get(id)||null,system:id=>systems.get(id)||null,railBrand:id=>railBrand.get(id)||null};
 }
 global.AOSAppearance={create};

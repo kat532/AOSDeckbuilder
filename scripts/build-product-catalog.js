@@ -129,7 +129,10 @@ const privacy = {
     // Cut layouts (owner, 6 Dec 2026): free-form panel geometry modeled from RDI's catalog product drawings (geometry only).
     panels: fs_.panels.map((p) => ({ id: p.id, name: p.pattern, size: p.size, actualIn: p.actualIn, colors: Object.keys(p.colors || {}), skus: p.colors || {}, ...(read('rdi-screen-cut-layouts').panels[p.id] ? { cut: read('rdi-screen-cut-layouts').panels[p.id] } : {}) })), placement: fs_.aosPlacement,
     frames: fs_.frames, frameFacts: fs_.frameFacts, layout: fs_.layout },
+  // Step 9 Accessories, Gates & Lighting (owner, 6 Dec 2026): manufacturer lighting families/fixtures and gate rules.
 };
+const ACC = read('accessories-lighting-gates');
+
 
 const catalog = {
   schema: 'aos-app-catalog', version: 1,
@@ -139,7 +142,7 @@ const catalog = {
   deckingDefaults: index.applicationDeckingDefaults,
   deckingRules: Object.fromEntries(standard.rules.map((r) => [r.id, r.rule])),
   customerPdfPolicy: index.customerPdfPolicy,
-  decking, railing, privacy,
+  decking, railing, privacy, accessories: { lighting: ACC.lighting, gates: ACC.gates, sources: ACC.sources },
 };
 
 const json = JSON.stringify(catalog);
