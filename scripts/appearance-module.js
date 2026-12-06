@@ -175,14 +175,28 @@ function create(cat){
  // (DSI posts 2/2.5/3/4 in.); RDI Avalon -> RDI LED (lighted caps fit Avalon 2-1/2 and 4-1/4 in. posts only); anything
  // else -> no railing light is offered (deck and stair lights stay available). Gates: Westbury per series, RDI Avalon kits.
  const ACC=cat?.accessories||null,FAM=new Map((ACC?.lighting?.families||[]).map(f=>[f.id,f])),FIX=new Map();for(const f of FAM.values())for(const x of f.fixtures)FIX.set(x.id,{...x,family:f.id,familyName:f.name});
- function lightOptions(q,ref){const p=railPick(q,ref);if(!p||!p.systemId)return {family:null,why:'Choose a manufacturer railing in Step 7 to see matching railing lights.'};
-  const P=railProfile(q,ref),postW=P?.postW||null,sys=p.systemId,brand=p.brandId;let fam=null;
+ // Effective railing (owner, 6 Dec 2026): what Step 7 SHOWS for this section. A saved catalog selection (with its edge or
+ // stair overrides) wins; a design that never changed the railing uses the Step 7 default, which is the legacy
+ // railStyle/railColor (per-edge railOverrides) mapped exactly as Step 7 maps it (Westbury Tuscany -> C10). Step 9 never
+ // asks James to reselect the default railing.
+ const LEGACY_FIN={'Textured Black':'westbury--black-fine-texture','Bronze':'westbury--bronze-fine-texture','White':'westbury--white-fine-texture'};
+ function effectiveRail(q,ref){const p=railPick(q,ref);if(p&&p.systemId)return p;if(!q||(q.catalogRailing&&typeof q.catalogRailing==='object'))return null;
+  const s=ref&&ref.stair,edge=s?s.edge:ref&&ref.edge,o=(Number.isInteger(edge)&&q.railOverrides&&q.railOverrides[edge])||{},style=o.railStyle||q.railStyle,color=o.railColor||q.railColor;
+  return style==='Westbury Tuscany'?{brandId:'westbury',systemId:'westbury-tuscany',modelId:'westbury-tuscany--c10',finishId:LEGACY_FIN[color]||null,legacy:true}:null;}
+ function lightOptions(q,ref){const p=effectiveRail(q,ref);if(!p||!p.systemId)return {family:null,why:'This railing has no manufacturer product selected in Step 7, so no matching railing light can be verified.'};
+  const P=railProfile(q,ref),base=PROFILE[p.systemId],postW=P?.postW||(base?{...base,...(base.models&&base.models[p.modelId]||{})}.postW:null)||null,sys=p.systemId,brand=p.brandId;let fam=null;
   if(brand==='westbury')fam=FAM.get('magena-star');else if(sys==='rdi-avalon')fam=FAM.get('rdi-led');
   if(!fam)return {family:null,systemId:sys,why:brand==='aos-wood-railing'?'No manufacturer post light is verified for AOS wood 4x4 posts.':'No lighting in the library is verified for this railing system.'};
   const fits=x=>(!x.sizesIn||(postW&&x.sizesIn.some(z=>Math.abs(z-postW)<.01)))&&(!x.systems||x.systems.includes(sys));
   const list=fam.fixtures.filter(x=>x.mount!=='deck'&&x.mount!=='riser'&&fits(x)).map(x=>({...x,family:fam.id}));
-  return {family:fam.id,familyName:fam.name,systemId:sys,finishId:p.finishId,postW,caps:list.filter(x=>x.mount==='post-cap'),sides:list.filter(x=>x.mount==='post-side'),under:list.find(x=>x.mount==='under-rail')||null,colorTemps:fam.colorTemps||null};}
- function gateOptions(q,ref){const p=railPick(q,ref);if(!p||!p.systemId)return {ok:false,why:'Choose a manufacturer railing in Step 7 to add a matching gate.'};const G=ACC?.gates||{};
+  // Configuration, not just brand: a drink rail (deck board over the post tops) leaves no post top for a cap light, and the
+  // RDI under-rail strip is listed for the Avalon top rails, not the Oberon drink-rail profile. Side lights still fit.
+  const dk=!!railDrink(q,ref),notes=[];if(dk)notes.push('Drink rail: the deck-board cap covers the post tops, so post cap lights are not offered; side lights still fit.');
+  const under=dk?null:list.find(x=>x.mount==='under-rail')||null;
+  return {family:fam.id,familyName:fam.name,systemId:sys,brandId:brand,modelId:p.modelId,finishId:p.finishId,postW,legacy:!!p.legacy,drink:dk,notes,caps:dk?[]:list.filter(x=>x.mount==='post-cap'),sides:list.filter(x=>x.mount==='post-side'),under,colorTemps:fam.colorTemps||null};}
+ // Step 7 card hint: does this exact railing configuration have matching manufacturer lights? (family name or null)
+ function lightingFor(sel){if(!sel||!sel.systemId)return null;const O=lightOptions({catalogRailing:{edges:{},stairs:{},...sel}},null);return O.family&&(O.caps.length||O.sides.length||O.under)?O.familyName:null;}
+ function gateOptions(q,ref){const p=effectiveRail(q,ref);if(!p||!p.systemId)return {ok:false,why:'This railing has no manufacturer product selected in Step 7, so no matching gate can be verified.'};const G=ACC?.gates||{};
   if(p.brandId==='westbury'){const g=G.westbury?.bySystem?.[p.systemId];if(!g)return {ok:false,why:'No Westbury gate is listed for this series.'};
    return {ok:true,brand:'westbury',systemId:g.gateSystem||p.systemId,type:g.type,openingsIn:g.openingsIn,hinges:G.westbury.hinges,latches:G.westbury.latches,note:g.note||null,finishId:p.finishId,modelId:p.modelId};}
   const g=G.rdi?.bySystem?.[p.systemId];if(!g)return {ok:false,why:p.brandId==='aos-wood-railing'?'No manufacturer gate for AOS wood railing in the library.':'No gate is listed for this railing system.'};
@@ -224,7 +238,7 @@ function create(cat){
  // width and thickness) for the engine's fascia geometry; null (engine default: nominal 1x12 lumber) when no product is
  // selected or the collection lists no fascia. Geometry of the deck itself never depends on this.
  function fascia(q){const p=deckPick(q);if(!p)return null;const l=deckLine.get(p.lineId);return l&&l.fasciaProfile?{...l.fasciaProfile,lineId:l.id}:null;}
- return {lightOptions,gateOptions,fixture,families,accessoriesCatalog:ACC,deck,rail,railProfile,railSpan,railDrink,privacy,PROFILE,designs,designOf,shade,style,fascia,deckPick,deckUnchosen,NEUTRAL,railPick,deckColor:id=>deckColor.get(id)||null,line:id=>deckLine.get(id)||null,brandOfLine:id=>deckBrand.get(id)||null,
+ return {lightOptions,gateOptions,lightingFor,effectiveRail,fixture,families,accessoriesCatalog:ACC,deck,rail,railProfile,railSpan,railDrink,privacy,PROFILE,designs,designOf,shade,style,fascia,deckPick,deckUnchosen,NEUTRAL,railPick,deckColor:id=>deckColor.get(id)||null,line:id=>deckLine.get(id)||null,brandOfLine:id=>deckBrand.get(id)||null,
   finish:id=>finishes.get(id)||null,system:id=>systems.get(id)||null,railBrand:id=>railBrand.get(id)||null};
 }
 global.AOSAppearance={create};

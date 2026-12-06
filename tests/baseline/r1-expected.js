@@ -10,7 +10,7 @@ const { expectedC6 } = require('./c6-expected');
 function expectedR1(base) {
   const c6 = expectedC6(base), chrome = [];
   for (const k0 of c6.chrome) { const k = k0 === 'button #measureBtn text=DIMS ALL' ? 'button #measureBtn data-control=measurements' : k0; if (k === 'button #openBtn text=Projects') chrome.push('button #newPlanBtn data-control=new-plan'); chrome.push(k);
-    if (k === 'button #cameraUnderBtn text=⤒ Under') chrome.push('button #planEditBtn text=✎ Edit', 'button #planMoveBtn text=✥ Move view'); }
+    if (k === 'button #cameraUnderBtn text=⤒ Under') chrome.push('button #cameraNightBtn text=☾ Night', 'button #planEditBtn text=✎ Edit', 'button #planMoveBtn text=✥ Move view'); } // Day/Night in the 3D toolbar (owner, 6 Dec 2026)
   if (!chrome.includes('button #measureBtn data-control=measurements')) throw new Error('C6 inventory lost the Dims button');
   if (!chrome.includes('button #planEditBtn text=✎ Edit')) throw new Error('C6 inventory lost the 3D Under button');
   if (!chrome.includes('button #newPlanBtn data-control=new-plan')) throw new Error('C6 inventory lost the Projects button');

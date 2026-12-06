@@ -30,6 +30,12 @@
    "title": "RDI 2026 Product Catalog (RDI25-D-520401) — Lighting pp. 88-91, Avalon gate kits",
    "kind": "manufacturer",
    "tier": "primary"
+  },
+  {
+   "id": "dealer-magena-2026",
+   "title": "Authorized Westbury/Magena Star dealer listings, checked 6 Dec 2026: uglydeck.com (post cap lights \"Wattage 0.8, 1.6\"), thedeckstoreonline.com (Teardrop: \"Draws .4 Watts\", 36 lumens; power supply: 12 W \"can handle up to 16 LED deck lights\", 50 W \"will power up to 65 lights\"), monsma.com (4 in. Combo Black MFG #156152TBK). diggerspecialties.com low-voltage deck lights page lists sizes, color temperatures and the 12 W / 50 W supplies but no fixture watts.",
+   "kind": "dealer",
+   "tier": "secondary"
   }
  ],
  "lighting": {
@@ -91,7 +97,15 @@
        "westbury--grey-fine-texture"
       ],
       "watts": null,
-      "sku": null
+      "sku": null,
+      "wattsReported": {
+       "values": [
+        0.8,
+        1.6
+       ],
+       "source": "dealer-magena-2026",
+       "status": "dealer-reported; DSI does not publish fixture watts — verify with DSI"
+      }
      },
      {
       "id": "ms-post-cap-5",
@@ -150,7 +164,15 @@
        "westbury--grey-fine-texture"
       ],
       "watts": null,
-      "sku": null
+      "sku": null,
+      "wattsReported": {
+       "values": [
+        0.8,
+        1.6
+       ],
+       "source": "dealer-magena-2026",
+       "status": "dealer-reported; DSI does not publish fixture watts — verify with DSI"
+      }
      },
      {
       "id": "ms-combo-cap",
@@ -181,7 +203,15 @@
        "westbury--grey-fine-texture"
       ],
       "watts": null,
-      "sku": null
+      "sku": null,
+      "wattsReported": {
+       "values": [
+        0.8,
+        1.6
+       ],
+       "source": "dealer-magena-2026",
+       "status": "dealer-reported; DSI does not publish fixture watts — verify with DSI"
+      }
      },
      {
       "id": "ms-side",
@@ -233,7 +263,14 @@
       "watts": null,
       "sku": null,
       "availability": "verify",
-      "note": "Brochure color table: some finishes are listed for one model only — confirm color with the supplier."
+      "note": "Brochure color table: some finishes are listed for one model only — confirm color with the supplier.",
+      "wattsReported": {
+       "values": [
+        0.4
+       ],
+       "source": "dealer-magena-2026",
+       "status": "dealer-reported; DSI does not publish fixture watts — verify with DSI"
+      }
      },
      {
       "id": "ms-riser",
@@ -290,7 +327,21 @@
       "lengthFt": 9
      }
     ],
-    "aosNotes": "Fixture wattages are not published in the brochure: transformer sizing is by DSI's design help sheet (supplier to confirm)."
+    "aosNotes": "Fixture wattages are not published in the brochure: transformer sizing is by DSI's design help sheet (supplier to confirm).",
+    "transformerRule": {
+     "source": "dealer-magena-2026",
+     "status": "dealer-reported; verify with DSI design help sheet",
+     "byCount": [
+      {
+       "maxLights": 16,
+       "component": "ms-xfmr-12"
+      },
+      {
+       "maxLights": 65,
+       "component": "ms-xfmr-50"
+      }
+     ]
+    }
    },
    {
     "id": "rdi-led",

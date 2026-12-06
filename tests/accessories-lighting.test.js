@@ -16,10 +16,13 @@ const APP = W.DeckAppearance;
 const R = (b, s, m, f) => ({ brandId: b, systemId: s, modelId: m, finishId: f, edges: {}, stairs: {} });
 const WB = R('westbury', 'westbury-tuscany', 'westbury-tuscany--c10', 'westbury--satin-black');
 const AV = R('rdi', 'rdi-avalon', 'rdi-avalon--square-balusters', 'rdi--matte-black');
+const WOOD = R('aos-wood-railing', 'aos-wood-railing', 'aos-wood-railing--ttop-alum', 'aos-wood--green-treated');
+const NONE = { railStyle: 'No rail product selected' };
 const deck = (rail, acc) => ({ ...core.sanitize({}), shape: 'rectangle', width: 16, depth: 12, height: 4, houseEdges: [0], ledgerEdges: [0], railEdges: [1, 2, 3],
   staircases: [{ id: 's', edge: 2, width: 4, offset: 4, enabled: true, rails: { left: true, right: true } }], ...(rail ? { catalogRailing: rail } : {}), ...(acc ? { accessories: acc } : {}) });
 const make = (d) => JSON.parse(JSON.stringify(core.make(core.sanitize(structuredClone(d)))));
 const n = (m, re) => m.parts.filter(p => re.test(p.kind)).length;
+const physical = (m) => { const set = new Map(); for (const p of m.parts) if (p.kind === 'light-cap' && !/ (lid|top)$/.test(p.label)) { const k = p.x.toFixed(2) + ',' + p.z.toFixed(2); set.set(k, (set.get(k) || 0) + 1); } return set; };
 const codes = (m) => m.alerts.map(a => a.code);
 
 test('library: Magena Star and RDI LED families, gates by system, with sources; unpublished values stay null', () => {
@@ -43,7 +46,9 @@ test('compatibility follows each section\'s railing: Westbury → Magena Star, A
   const a = APP.lightOptions(deck(AV), { edge: 1 });
   assert.equal(a.family, 'rdi-led'); assert.ok(a.caps.some(f => f.id === 'rdi-3in1-cap-25')); assert.ok(a.under);
   assert.ok(!a.caps.some(f => f.id === 'rdi-led-cap-425'), '4¼ in. caps do not fit Avalon 2½ in. posts');
-  const none = APP.lightOptions(deck(null), { edge: 1 });
+  const wood = APP.lightOptions(deck(WOOD), { edge: 1 });
+  assert.equal(wood.family, null); assert.ok(wood.why);
+  const none = APP.lightOptions({ ...deck(null), ...NONE }, { edge: 1 });
   assert.equal(none.family, null); assert.ok(none.why);
   // gates
   assert.deepEqual([...APP.gateOptions(deck(WB), { edge: 1 }).openingsIn], [36, 48, 60]);
@@ -64,7 +69,7 @@ test('Westbury: Magena caps replace post caps on every post of the chosen sectio
   const caps = m.materials.accessories.fixtures.find(f => f.id === 'ms-post-cap');
   assert.ok(caps && caps.count > 0);
   assert.equal(n(m, /^post-cap$/), 0, 'decorative caps are replaced by the light caps');
-  assert.equal(n(m, /^light-cap$/), caps.count);
+  assert.equal(physical(m).size, caps.count, 'one modeled cap light per counted fixture');
   assert.ok(m.materials.accessories.fixtures.find(f => f.id === 'ms-side').count > 0);
   const g = m.materials.accessories.gates[0];
   assert.equal(g.openingIn, 48); assert.equal(g.at, 'edge');
@@ -94,7 +99,7 @@ test('incompatible or impossible gates are refused with a reason, never silently
   assert.equal(n(tooWide, /^gate-/), 0);
   const cable = make(deck(R('rdi', 'rdi-avalon', 'rdi-avalon--cable', 'rdi--matte-black'), { gates: [{ id: 'g', at: 'edge', edge: 3, offset: 0, widthIn: 36 }] }));
   if (APP.gateOptions(deck(R('rdi', 'rdi-avalon', 'rdi-avalon--cable', 'rdi--matte-black')), { edge: 3 }).ok === false) assert.ok(codes(cable).includes('gate-incompatible'));
-  const wood = make(deck(null, { gates: [{ id: 'g', at: 'edge', edge: 3, offset: 0, widthIn: 36 }] }));
+  const wood = make(deck(WOOD, { gates: [{ id: 'g', at: 'edge', edge: 3, offset: 0, widthIn: 36 }] }));
   assert.ok(codes(wood).includes('gate-incompatible')); assert.equal(n(wood, /^gate-/), 0);
 });
 
@@ -117,8 +122,69 @@ test('deck lights are placed only on the deck; stair riser lights per riser / ev
   assert.equal(r1 % 2, 0);
 });
 
-test('night-preview glow is presentation only: present in parts, never counted as a fixture', () => {
-  const m = make(deck(WB, { deckLights: [{ id: 'a', x: 0, z: 6 }] }));
-  assert.ok(n(m, /^light-glow$/) > 0);
-  assert.equal(m.materials.accessories.fixtures.reduce((s, f) => s + f.count, 0), 1);
+test('night view: each fixture is a light source (geometry.lights), never a painted pool and never counted', () => {
+  const m = make(deck(WB, { deckLights: [{ id: 'a', x: 0, z: 6 }], railLights: { level: { cap: { 'magena-star': 'ms-combo-cap' } } } }));
+  assert.equal(n(m, /^light-glow$/), 0, 'no painted light pools');
+  const L = m.geometry.lights; assert.ok(Array.isArray(L) && L.length > 0);
+  for (const o of L) { assert.equal(o.p.length, 3); assert.ok(o.r > 0 && o.r <= 7); assert.ok([0, 1, 2].includes(o.t)); }
+  assert.ok(L.some(o => o.t === 2), 'flush deck light throws upward'); assert.ok(L.some(o => o.t === 1), 'combo cap throws downward');
+  assert.equal(m.materials.accessories.lights, undefined, 'light sources are presentation, not takeoff');
+  assert.equal(make(deck(WB)).geometry.lights, undefined);
+});
+
+// ---- Usability & lighting refinement (owner, 6 Dec 2026) ---------------------------------------------------------------
+test('default railing (Step 7 shows Westbury Tuscany C10, never changed) is recognised for lights and gates', () => {
+  const d = deck(null); assert.equal(d.catalogRailing, undefined); assert.equal(d.railStyle, 'Westbury Tuscany');
+  const O = APP.lightOptions(d, { edge: 1 });
+  assert.equal(O.family, 'magena-star'); assert.equal(O.systemId, 'westbury-tuscany'); assert.equal(O.postW, 2.5); assert.ok(O.legacy);
+  assert.ok(APP.gateOptions(d, { edge: 1 }).ok);
+  const m = make(deck(null, { railLights: { level: { cap: { 'magena-star': 'ms-post-cap' } } }, gates: [{ id: 'g', at: 'edge', edge: 1, offset: 0, widthIn: 36 }] }));
+  assert.ok(m.materials.accessories.fixtures.find(f => f.id === 'ms-post-cap').count > 0);
+  assert.equal(m.materials.accessories.gates.length, 1);
+  // a per-edge legacy override to "No rail product selected" is honoured
+  const o = { ...deck(null), railOverrides: { 1: { railStyle: 'No rail product selected' } } };
+  assert.equal(APP.lightOptions(o, { edge: 1 }).family, null); assert.equal(APP.lightOptions(o, { edge: 2 }).family, 'magena-star');
+});
+
+test('level and stair groups: top stair posts lit through either group, one fixture per physical post, counts match 3D', () => {
+  const lv = make(deck(WB, { railLights: { level: { cap: { 'magena-star': 'ms-post-cap' } } } }));
+  const st = make(deck(WB, { railLights: { stair: { cap: { 'magena-star': 'ms-post-cap' } } } }));
+  const both = make(deck(WB, { railLights: { level: { cap: { 'magena-star': 'ms-post-cap' } }, stair: { cap: { 'magena-star': 'ms-combo-cap' } } } }));
+  const cnt = (m, id) => (m.materials.accessories.fixtures.find(f => f.id === id) || { count: 0 }).count;
+  const P = (m) => physical(m);
+  for (const m of [lv, st, both]) { for (const v of P(m).values()) assert.equal(v, 1, 'never two caps on one post'); }
+  const shared = [...P(lv).keys()].filter(k => P(st).has(k));
+  assert.ok(shared.length >= 2, 'top stair posts are lit by the level group and by the stair group');
+  assert.equal(P(both).size, cnt(both, 'ms-post-cap') + cnt(both, 'ms-combo-cap'));
+  assert.equal(P(both).size, new Set([...P(lv).keys(), ...P(st).keys()]).size, 'union of both groups, shared posts once');
+  assert.equal(cnt(lv, 'ms-post-cap'), P(lv).size); assert.equal(cnt(st, 'ms-post-cap'), P(st).size);
+  assert.equal(n(both, /^post-cap$/) + P(both).size, n(make(deck(WB)), /^post-cap$/), 'each light cap replaces exactly one decorative cap');
+});
+
+test('a tapped section overrides its group; mixed railing systems never receive another brand\'s light', () => {
+  const ov = make(deck(WB, { railLights: { level: { cap: { 'magena-star': 'ms-post-cap' } }, 'edge:1': { cap: { 'magena-star': 'ms-downward-cap' } } } }));
+  assert.ok(ov.materials.accessories.fixtures.find(f => f.id === 'ms-downward-cap').count > 0);
+  const mixed = { ...WB, edges: { 3: { ...AV, edges: undefined, stairs: undefined } } };
+  const m = make(deck(mixed, { railLights: { level: { cap: { 'magena-star': 'ms-post-cap' } } } }));
+  assert.ok(m.materials.accessories.fixtures.every(f => f.family === 'magena-star'));
+  assert.ok(m.alerts.some(a => a.code === 'light-not-compatible' && /edge 4/.test(a.message)), 'the Avalon edge is reported, not silently given Magena');
+  const m2 = make(deck(mixed, { railLights: { level: { cap: { 'magena-star': 'ms-post-cap', 'rdi-led': 'rdi-3in1-cap-25' } } } }));
+  assert.ok(m2.materials.accessories.fixtures.some(f => f.id === 'rdi-3in1-cap-25') && m2.materials.accessories.fixtures.some(f => f.id === 'ms-post-cap'));
+});
+
+test('configuration matters: a drink rail rules out post-cap lights (side lights still fit); Step 7 hint follows it', () => {
+  const dr = { ...WB, drinkRail: true };
+  const O = APP.lightOptions(deck(dr), { edge: 1 });
+  if (APP.railDrink(deck(dr), { edge: 1 })) { assert.equal(O.caps.length, 0); assert.ok(O.sides.length > 0); assert.ok(O.notes.length); }
+  assert.equal(APP.lightingFor({ brandId: 'westbury', systemId: 'westbury-tuscany', modelId: 'westbury-tuscany--c10', finishId: 'westbury--satin-black' }), 'Magena Star');
+  assert.equal(APP.lightingFor({ brandId: 'rdi', systemId: 'rdi-avalon', modelId: 'rdi-avalon--square-balusters', finishId: 'rdi--matte-black' }), 'RDI LED Lighting');
+  assert.equal(APP.lightingFor({ brandId: 'aos-wood-railing', systemId: 'aos-wood-railing', modelId: 'aos-wood-railing--ttop-alum', finishId: 'aos-wood--green-treated' }), null);
+});
+
+test('Magena Star supply sized by the dealer-reported light count rule and flagged to verify; watts never invented', () => {
+  const m = make(deck(WB, { railLights: { level: { cap: { 'magena-star': 'ms-post-cap' } } } }));
+  const x = m.materials.accessories.components.find(c => /^ms-xfmr/.test(c.id));
+  assert.equal(x.id, 'ms-xfmr-12'); assert.equal(x.count, 1); assert.ok(x.verify); assert.match(x.basis, /verify with DSI/);
+  const f = m.materials.accessories.fixtures.find(f => f.id === 'ms-post-cap');
+  assert.equal(f.watts, null); assert.deepEqual([...f.wattsReported], [0.8, 1.6]);
 });
