@@ -185,3 +185,22 @@ test('without the presentation hook the engine ignores privacy (structure-only c
   const m = make(deck(2, { rail: { 1: FULL }, screens: [SCR()] }));
   assert.equal(count(m, /^(privacy|screen)-/), 0);
 });
+
+test('Screen Frame on a railing edge: any design, whole panels centred; inside the railing where a guard is required, replaces it on a low deck; never on stairs', () => withHook(() => {
+  const F = (h, edge, x) => make(deck(h, { rail: { [edge]: { assembly: 'frame', panelId: 'rdi-screen--aztek-2x4', color: 'Black', rows: 2, ...x } } }));
+  const guard = F(4, 1), plain4 = make(deck(4)), s = guard.materials.privacy.screens[0];
+  assert.deepEqual([s.edge, s.pattern, s.size, s.rows, s.keepsRailing, s.replacesRailing], [1, 'Aztek', '2x4', 2, true, false]);
+  assert.ok(s.runs >= 1 && s.openEachEndIn >= 0, 'whole panels, centred');
+  assert.equal(guard.stats.deckRailLF, plain4.stats.deckRailLF, 'the railing stays as the guard');
+  assert.ok(codes(guard).includes('privacy-frame-inside'));
+  assert.ok(guard.parts.filter((p) => /^screen-/.test(p.kind)).every((p) => p.pvEdge === 1), 'tagged to its edge for selection');
+  const low = F(2, 1), plain2 = make(deck(2));
+  assert.ok(low.stats.deckRailLF < plain2.stats.deckRailLF - 10, 'replaces the railing on a low deck');
+  assert.ok(codes(low).includes('privacy-frame-replace'));
+  assert.ok(codes(F(4, 2)).includes('privacy-stair-edge')); assert.equal(count(F(4, 2), /^screen-/), 0);
+  const big = F(4, 3, { panelId: 'rdi-screen--river-rock-3x6', rows: 3 }).materials.privacy.screens[0];
+  assert.deepEqual([big.size, big.rows, big.frameKit.sku], ['3x6', 2, '73050434'], '3x6 frame holds two panels');
+  // every design is reachable on an edge through one of the two assemblies
+  for (const P of CAT.privacy.freestyle.panels) assert.ok(count(F(4, 1, { panelId: P.id, color: P.colors[0] }), /^screen-panel$/) > 0, P.id);
+}));
+

@@ -338,7 +338,7 @@ body.pdf-open{overflow:hidden}
 .rail-section .finish-row{margin-top:6px}.rail-section-warn{margin:8px 0 4px;font-size:12px;color:#8f1d2c}.rail-section-tip{margin:6px 0 0;font-size:10.5px;color:#5d6673}.rail-section .rail-targets{margin-top:8px}
 .pv-intro{display:flex;align-items:center;gap:10px;justify-content:space-between;border:1px solid #d9dde3;border-radius:12px;padding:10px 12px;margin:2px 0 10px;background:#f7f8fa}.pv-intro p{margin:0;font-size:12px;color:#33414f}.pv-skip{flex:0 0 auto;min-height:44px;padding:8px 16px;border-radius:10px;border:0;background:#18202b;color:#fff;font-weight:800;font-size:13px;cursor:pointer}
 .pv-edges button{flex-direction:column;align-items:flex-start;gap:0}.pv-edges button small{font-size:10px;color:#5d6673;font-weight:600}.pv-edges button.current{box-shadow:0 0 0 2px #ba3444 inset}.pv-ack{display:flex;gap:8px;align-items:flex-start;margin:12px 0 4px;font-size:11.5px;color:#33414f}.pv-ack input{margin-top:2px;width:18px;height:18px}
-.rail-targets button.pv-bad small{color:#b21d31;font-weight:700}.pv-size{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;font-size:12px;font-weight:600;color:#3b4552}.pv-size .seg button{display:flex;flex-direction:column;line-height:1.1}.pv-size .seg button small{font-size:9.5px;font-weight:600;opacity:.75}.pv-pos{grid-template-columns:repeat(3,minmax(0,1fr))}.pv-howto{background:#eef4fc;border-radius:8px;padding:7px 9px}.linkish{background:none;border:0;color:#1f5fbf;font-weight:700;cursor:pointer;padding:0 2px;min-height:0;font-size:12.5px}.pv-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:4px 0 6px}.pv-head b{font-size:15px}.pv-head span{font-size:12px;color:#5b6573;flex:1}.pv-sizes{margin:6px 0}.pv-designs .rail-thumb{background:#ecebe6;object-fit:contain}.rail-card .pv-pattern{background:#eceae4;border-radius:3px}
+.rail-targets button.pv-bad small{color:#b21d31;font-weight:700}.pv-size{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;font-size:12px;font-weight:600;color:#3b4552}.pv-size .seg button{display:flex;flex-direction:column;line-height:1.1}.pv-size .seg button small{font-size:9.5px;font-weight:600;opacity:.75}.pv-pos{grid-template-columns:repeat(3,minmax(0,1fr))}.pv-howto{background:#eef4fc;border-radius:8px;padding:7px 9px}.pv-add{width:100%;min-height:48px;font-size:15px;font-weight:800;margin:4px 0 10px}.pv-placing{background:#fff4e5;border:1px solid #f0b766;border-radius:10px;padding:9px 11px;font-size:13px;margin-bottom:8px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.pv-needs-frame small{color:#8a5a00}.linkish{background:none;border:0;color:#1f5fbf;font-weight:700;cursor:pointer;padding:0 2px;min-height:0;font-size:12.5px}.pv-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:4px 0 6px}.pv-head b{font-size:15px}.pv-head span{font-size:12px;color:#5b6573;flex:1}.pv-sizes{margin:6px 0}.pv-designs .rail-thumb{background:#ecebe6;object-fit:contain}.rail-card .pv-pattern{background:#eceae4;border-radius:3px}
 .rail-brands.rail-cards{grid-template-columns:repeat(3,minmax(0,1fr))}.rail-types.rail-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.rail-drink-tag{font-size:9.5px;font-weight:800;color:#1f6b3a;background:#e5f4ea;border-radius:4px;padding:1px 5px;margin-left:4px;text-transform:none;letter-spacing:0}.rail-tag{font-style:normal;font-size:9px;font-weight:700;color:#8a5a00;background:#fff3d6;border-radius:4px;padding:0 4px;margin-top:2px}.rail-designs.rail-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
 .rail-card .rail-thumb,.rail-design .rail-thumb{width:58px;height:36px;color:#2b333d;margin-bottom:2px}.rail-card-more .rail-more-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#eef1f4;font-size:22px;color:#5d6673}
 .rail-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.rail-cards-sm .rail-card{min-height:54px}.rail-card[disabled]{opacity:.5;cursor:not-allowed}.rail-more-grid{margin-top:4px;padding:2px 0 4px}
@@ -625,6 +625,11 @@ function create(cat){
  // (4/8/2026) evaluates it for IBC/IRC 2024 guard loads within stated limits (guardEvaluation). Freestyle screens are never guards.
  const PV=cat?.privacy||null,pvHex=id=>PV?.finishes?.[id]?.look?.hex||null,pvName=id=>PV?.finishes?.[id]?.name||'';
  function privacy(q){const x=q&&q.privacy;if(!PV||!x||typeof x!=='object')return null;const pr=PV.privacyRail,fs=PV.freestyle,ir=pr.installReference||{};
+  // Screen Frame on a railing edge (owner, 6 Dec 2026): { assembly:'frame', panelId, color, rows } — RDI Horizontal Frame Kit
+  // + Line Post Kits along the edge holding Decorative Screen Panels (any of the 10 designs). Not a guard.
+  const edgeFrames=[];for(const [k,v] of Object.entries(x.rail||{})){if(v?.assembly!=='frame'||!/^\d+$/.test(k))continue;const panel=fs.panels.find(p=>p.id===v.panelId)||fs.panels[0];
+   const max=panel.size==='3x6'?2:3,color=panel.colors.includes(v.color)?v.color:null;
+   edgeFrames.push({edge:Number(k),panel,rows:Math.max(1,Math.min(max,Math.round(Number(v.rows)||max))),maxRows:max,color,colorHex:color?pvHex('rdi-screen--'+color.toLowerCase()):'#9aa0a6',frameHex:pvHex('rdi-privacy--matte-black')||'#1e1e1f'});}
   const rail=[];for(const [k,v] of Object.entries(x.rail||{})){const cfg=pr.configurations.find(c=>c.id===v?.configurationId);if(!cfg||!/^\d+$/.test(k))continue;
    const fr=pr.frameFinishIds.includes(v.frameFinishId)?v.frameFinishId:PV.defaults.privacyRail.frameFinishId,inf=pr.infillFinishIds.includes(v.infillFinishId)?v.infillFinishId:PV.defaults.privacyRail.infillFinishId;
    // Screen infill (owner, 5 Dec 2026): a 3x6 Decorative Screen Panel in the section via RDI's adapter kit — top or bottom of a
@@ -641,7 +646,7 @@ function create(cat){
    screens.push({id:String(sc.id||''),free,cx:free?Number(sc.cx):null,cz:free?Number(sc.cz):null,angle:free?((Number(sc.angle)||0)%360+360)%360:null,
     edge:Number.isInteger(sc.edge)?sc.edge:null,offset:Number(sc.offset)||0,setback:Math.max(.5,Math.min(6,Number(sc.setback)||1)),panel,rows,runs,maxRows:max,
     color,colorHex:color?pvHex('rdi-screen--'+color.toLowerCase()):'#9aa0a6',frameHex:pvHex('rdi-privacy--matte-black')||'#1e1e1f'});}
-  return {guardVerified:/^verified/.test(pr.isGuard||''),guard:pr.guardEvaluation||null,rail,screens,reviewAck:Boolean(x.reviewAck),
+  return {edgeFrames,guardVerified:/^verified/.test(pr.isGuard||''),guard:pr.guardEvaluation||null,rail,screens,reviewAck:Boolean(x.reviewAck),
    railSpec:{postAlongIn:(pr.posts?.endMidIn||[2,4])[0],postAcrossIn:(pr.posts?.endMidIn||[2,4])[1],cornerIn:(pr.posts?.cornerIn||[3.3])[0],railLengthIn:ir.railLengthIn||66.875,boardIn:(pr.infillBoardIn||[6])[0],packCount:pr.infillPackCount||6},
    skus:pr.skus||{},frames:fs.frames||[],screenLayout:fs.layout||null};}
  function railProfile(q,ref){const p=railPick(q,ref);if(!p||!p.systemId)return null;const base=PROFILE[p.systemId];if(!base)return null;
@@ -3392,7 +3397,17 @@ function make(raw){if(!raw)return {intent:null,parts:[],counts:{},alerts:[],stat
    const GE=PRIV.guard,gate=privacyGuardCheck(H,x.cfg,PRIV);
    if(!gate.ok){alerts.push({level:'warning',code:gate.code,message:`Privacy Rail on edge ${e.i+1}: ${gate.why} The railing stays; Privacy Rail was not placed.`});continue;}
    privEdges.set(e.i,x);}
- for(const e of es){if(q.houseEdges.includes(e.i)||!q.railEdges.includes(e.i)||privEdges.has(e.i))continue;
+ // Screen Frame on a railing edge (owner, 6 Dec 2026): RDI Horizontal Frame Kit + Line Post Kits holding Decorative Screen
+ // Panels. It is not a guard: where a guard is required it stands just inside the railing, which stays; on a low deck (no
+ // guard required) it replaces the railing. Level edges only (never a staircase edge), never a house wall.
+ const frameEdges=new Map();
+ if(PRIV)for(const f of PRIV.edgeFrames||[]){const e=es[f.edge];
+   if(!e||q.houseEdges.includes(e.i)){alerts.push({level:'review',code:'privacy-edge-invalid',message:`Screen Frame on edge ${f.edge+1}: not a deck perimeter edge; not placed.`});continue;}
+   if(privEdges.has(e.i))continue;
+   if(q.staircases.some(s=>s.edge===e.i)){alerts.push({level:'review',code:'privacy-stair-edge',message:`Screen Frame on edge ${e.i+1}: the edge has a staircase; screens never go on stair edges. Not placed.`});continue;}
+   frameEdges.set(e.i,{...f,replace:!GUARD_REQ&&q.railEdges.includes(e.i)});}
+ const frameReplace=new Set([...frameEdges].filter(([,f])=>f.replace).map(([i])=>i));
+ for(const e of es){if(q.houseEdges.includes(e.i)||!q.railEdges.includes(e.i)||privEdges.has(e.i)||frameReplace.has(e.i))continue;
    const openings=q.staircases.filter(s=>s.edge===e.i).map(s=>({start:(e.len-s.width)/2+s.offset,end:(e.len+s.width)/2+s.offset})).sort((a,b)=>a.start-b.start);
    const edgeCol=rk({edge:e.i},RAILS[railFinish(q,e.i).railColor]||railCol);
    // R1 rail inset: at a stair opening the deck guard ends on the stair railing line (1½ in. + half a post inside
@@ -3443,8 +3458,16 @@ function make(raw){if(!raw)return {intent:null,parts:[],counts:{},alerts:[],stat
  // Freestyle decorative screens (owner, 5 Dec 2026): freestanding Horizontal Frame Kits standing on the deck, placed and
  // rotated freely by James; panels landscape and stacked; collisions are warned and shown, a screen off the deck is not placed.
  const SCREEN_GEOMS=[];
- if(PRIV){const gs=PRIV.screens.map(sc=>({sc,g:screenGeom(sc,es)})).filter(x=>x.g);
-  gs.forEach(({sc,g},k)=>{const p0=parts.length;try{const label=`Privacy divider ${k+1}`,probs=screenConflicts(q,es,poly,g,gs.map(x=>x.g).filter(o=>o!==g));
+ // Edge Screen Frames as whole-panel runs along the edge, centred; the space left at the ends is reported, never stretched.
+ const EDGE_FRAMES=[];
+ for(const [i,f] of frameEdges){const e=es[i],n=es.length,P=f.panel,dims=(P.actualIn||[23.88,47.88]).slice(0,2),pw=Math.max(...dims)/12,T=SCREEN_POST;
+   const a0=screenEdgeClearance(q,(i-1+n)%n),a1=e.len-screenEdgeClearance(q,(i+1)%n),span=a1-a0,runs=Math.floor((span-T+1e-6)/(pw+T));
+   if(runs<1){alerts.push({level:'review',code:'privacy-frame-short',message:`Screen Frame on edge ${i+1}: the edge is too short for one ${P.size.replace('x',' × ')} ft panel; not placed.`});continue;}
+   const W=runs*pw+(runs+1)*T,tc=(a0+a1)/2,inset=f.replace?RAIL_LINE:screenEdgeClearance(q,i),ang=Math.atan2(e.t[1],e.t[0])*180/Math.PI;
+   EDGE_FRAMES.push({id:`edge-${i}`,free:true,cx:e.a[0]+e.t[0]*tc-e.n[0]*inset,cz:e.a[1]+e.t[1]*tc-e.n[1]*inset,angle:((ang%360)+360)%360,panel:P,rows:f.rows,runs,maxRows:f.maxRows,color:f.color,colorHex:f.colorHex,frameHex:f.frameHex,
+    edgeFrame:{edge:i,replace:f.replace,openEachEndIn:+((span-W)/2*12).toFixed(1)}});}
+ if(PRIV){const gs=[...EDGE_FRAMES,...PRIV.screens].map(sc=>({sc,g:screenGeom(sc,es)})).filter(x=>x.g);let dn=0;
+  gs.forEach(({sc,g},k)=>{const p0=parts.length,EF=sc.edgeFrame;try{const label=EF?`Screen Frame on edge ${EF.edge+1}`:`Privacy divider ${++dn}`,probs=EF?[]:screenConflicts(q,es,poly,g,gs.map(x=>x.g).filter(o=>o!==g));
    if(probs.some(p=>p.kind==='outside')){alerts.push({level:'review',code:'privacy-screen-outside',message:`${label} is not fully on the deck at that position; not placed.`});SCREEN_GEOMS.push({...g,ok:false,placed:false,problems:probs.map(p=>p.text)});return;}
    for(const p of probs)alerts.push({level:'warning',code:'privacy-screen-collision',message:`${label} ${p.text}. Move or rotate it.`});
    SCREEN_GEOMS.push({...g,ok:!probs.length,placed:true,problems:probs.map(p=>p.text)});
@@ -3457,7 +3480,8 @@ function make(raw){if(!raw)return {intent:null,parts:[],counts:{},alerts:[],stat
    const kit=(PRIV.frames||[]).find(f=>f.id===(P.size==='3x6'?'fs-frame-3x6-kit':'fs-frame-2x4-kit')),line=(PRIV.frames||[]).find(f=>f.id===(P.size==='3x6'?'fs-line-post-3x6':'fs-line-post-2x4'));
    PRIV_TAKE.screens.push({id:sc.id,index:k,panelId:P.id,pattern:P.name,size:P.size,color:sc.color,rows:g.rows,runs:g.runs,panels:g.rows*g.runs,
     frameKit:kit?{id:kit.id,sku:kit.sku}:null,linePostKits:g.runs-1,linePostKit:line?{id:line.id,sku:line.sku}:null,panelSku:sc.color?(P.skus||{})[sc.color]||null:null,
-    widthFt:+g.W.toFixed(2),heightFt:+g.Ht.toFixed(2),angle:g.angle,cx:+g.c[0].toFixed(3),cz:+g.c[1].toFixed(3),conflicts:probs.map(p=>p.text)});}finally{for(let j=p0;j<parts.length;j++)parts[j].screenId=sc.id;}});}
+    widthFt:+g.W.toFixed(2),heightFt:+g.Ht.toFixed(2),angle:g.angle,cx:+g.c[0].toFixed(3),cz:+g.c[1].toFixed(3),conflicts:probs.map(p=>p.text),...(EF?{edge:EF.edge,replacesRailing:EF.replace,keepsRailing:!EF.replace,openEachEndIn:EF.openEachEndIn}:{})});}finally{for(let j=p0;j<parts.length;j++){if(EF)parts[j].pvEdge=EF.edge;else parts[j].screenId=sc.id;}}});
+  for(const [i,f] of frameEdges)alerts.push(f.replace?{level:'review',code:'privacy-frame-replace',message:`Screen Frame on edge ${i+1} replaces the railing. It is not a guard — allowed only because this deck needs no guard (about ${Math.round(H*12)} in. above grade).`}:{level:'info',code:'privacy-frame-inside',message:`Screen Frame on edge ${i+1} stands just inside the railing, which stays as the guard (decorative screens are not guards).`});}
  for(const stair of q.staircases){
    const g0=stairModels.find(x=>x.id===stair.id);if(!g0)continue;
    if(g0.landing){
@@ -3619,7 +3643,7 @@ function make(raw){if(!raw)return {intent:null,parts:[],counts:{},alerts:[],stat
  const firstStair=stairModels[0]||{enabled:false,base:[0,0],edge:0,tt:[1,0],nn:[0,1],run:0,width:0,risers:0,rise:0,pitchRise:0,pitch:0};
  const run=firstStair.run,risers=firstStair.risers,rise=firstStair.rise;
  let deckRailLF=0,stairRailLF=0;
- for(let e of es){if(!q.railEdges.includes(e.i)||q.houseEdges.includes(e.i)||privEdges.has(e.i))continue;
+ for(let e of es){if(!q.railEdges.includes(e.i)||q.houseEdges.includes(e.i)||privEdges.has(e.i)||frameReplace.has(e.i))continue;
    deckRailLF+=e.len-q.staircases.filter(s=>s.edge===e.i).reduce((a,s)=>a+s.width,0);}
  for(const stair of q.staircases){const g=stairModels.find(x=>x.id===stair.id);if(!g)continue;
    if(!g.flights){stairRailLF+=(Number(stair.rails.left)+Number(stair.rails.right))*Math.hypot(g.run,H);continue;}
@@ -4809,7 +4833,7 @@ const nextStep=id=>STEP_FLOW[Math.min(STEP_FLOW.length-1,flowPosition(id)+1)];
 const previousStep=id=>STEP_FLOW[Math.max(0,flowPosition(id)-1)];
 const titles=['Shape & Size','House & Height','Stairs & Landings','Decking Layout','Decking Selection','Railings','Framing & Ledger','Review & Present','Patio & Walkway','Privacy & Screens'];
 const hints=['Choose and shape','Tap house edges','Tap an edge to add','Choose board pattern','Choose finish colors','Tap to add/remove','Choose beams and support early','Present the design','Concrete around the deck','Optional · skip if not wanted'];
-const state={privacyEdge:null,privacyScreen:null,pvSelType:null,catalogDraft:null,railDraft:null,railMore:false,railAdvanced:false,railTargetMenu:false,railAllColors:false,railTwoTone:false,dimensionLabels:[],intent:null,model:null,step:0,view:'2d',houseTab:'walls',surfaceSelected:null,layoutTab:'direction',finishTab:'field',railTab:'locations',railTarget:'all',reviewMode:'customer',reviewTab:'materials',reviewReturn:false,openingRef:'left',stairRef:'left',posError:null,edgeError:null,dividerSelected:0,stairSelected:0,selectedCorner:null,previewPoly:null,cornerPreview:null,cornerPreviewError:'',cornerKey:null,cornerSize:1,cornerAngle:45,cornerOrientation:'first',shapeTool:null,featureDraft:{kind:'bump',width:4,depth:2,fraction:.5},featureSelected:null,shapePicker:false,freeDraw:false,freePts:[],freeHover:null,freeRedo:[],measure:'all',drawSnap:true,drawMode:'auto',selectedEdge:null,framingDetails:false,history:[null],historyAt:0,plan:{scale:18,panX:0,panY:0,targetZ:6,pointers:new Map(),drag:null,tap:null},toastTimeout:0};
+const state={privacyEdge:null,privacyScreen:null,pvSelType:null,pvPlacing:false,catalogDraft:null,railDraft:null,railMore:false,railAdvanced:false,railTargetMenu:false,railAllColors:false,railTwoTone:false,dimensionLabels:[],intent:null,model:null,step:0,view:'2d',houseTab:'walls',surfaceSelected:null,layoutTab:'direction',finishTab:'field',railTab:'locations',railTarget:'all',reviewMode:'customer',reviewTab:'materials',reviewReturn:false,openingRef:'left',stairRef:'left',posError:null,edgeError:null,dividerSelected:0,stairSelected:0,selectedCorner:null,previewPoly:null,cornerPreview:null,cornerPreviewError:'',cornerKey:null,cornerSize:1,cornerAngle:45,cornerOrientation:'first',shapeTool:null,featureDraft:{kind:'bump',width:4,depth:2,fraction:.5},featureSelected:null,shapePicker:false,freeDraw:false,freePts:[],freeHover:null,freeRedo:[],measure:'all',drawSnap:true,drawMode:'auto',selectedEdge:null,framingDetails:false,history:[null],historyAt:0,plan:{scale:18,panX:0,panY:0,targetZ:6,pointers:new Map(),drag:null,tap:null},toastTimeout:0};
 const planCanvas=$('planCanvas'),ctx=planCanvas.getContext('2d'),glCanvas=$('glCanvas'),renderer3d=new window.Deck3D(glCanvas);
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 // Construction-style lengths (display only; geometry keeps its exact values): 21.25 -> 21′ 3″, 16 -> 16′ 0″.
@@ -5432,27 +5456,51 @@ function pvSel(q){const pv=privacyOf(q);if(state.pvSelType==='divider'&&pv.scree
 function pvSelect(t,id){state.pvSelType=t;if(t==='edge')state.privacyEdge=id;else if(t==='divider')state.privacyScreen=id;else{state.privacyEdge=null;state.privacyScreen=null;}renderPanel();planDraw();if(renderer3d.model)renderer3d.requestDraw();}
 function pvDesignCards(list,curName,act,color){return `<div class="rail-cards rail-designs pv-designs">${list.map(d=>{const P=d.sizes['3x6']||d.sizes['2x4'],on=d.name===curName;
   return `<button type="button" class="rail-card${on?' selected':''}" data-action="${act}" data-value="${esc(d.name)}" aria-pressed="${on}">${fsThumb(P,1,on?color:null)}<b>${esc(d.name)}</b><small>${Object.keys(d.sizes).map(z=>z.replace('x',' × ')+' ft').join(' · ')}</small></button>`;}).join('')}</div>`;}
+// Step 8 workflow (owner, 6 Dec 2026): Add Privacy Railing → tap a level railing section (2D or 3D) → choose the assembly
+// (RDI Privacy Rail, or the RDI Screen Frame) → choose the decorative infill design, size and finish. Every RDI screen design
+// is reachable: the Privacy Rail adapter takes 3x6 panels; 2x4-only designs use the Screen Frame (not a guard).
+function pvFrameStatus(q,i){if(q.houseEdges.includes(i))return {ok:false,why:'House wall'};if(q.staircases.some(s=>s.edge===i))return {ok:false,why:'Has stairs — stair railing stays standard'};return {ok:true,guard:q.height*12>30+1e-6};}
+function pvAssemblyCards(q,i,cur){const st=privacyEdgeStatus(q,i),fs=pvFrameStatus(q,i),guard=q.height*12>30+1e-6,sp=cur?.configurationId?pvSplit(cur.configurationId):{};
+ const cards=PV_HEIGHTS.map(([id,hIn,t,sub])=>({id,on:!!cur&&cur.assembly!=='frame'&&sp.height===id,ok:st.ok,th:pvSectionThumb(id,'boards',null,null),t:`Privacy Rail · ${t.replace(' privacy','')}`,sub:`${hIn} in.${guard?' · serves as the guard':''}`}));
+ const fp=PV_FS.panels.find(p=>p.id===cur?.panelId)||PV_FS.panels.find(p=>p.id==='rdi-screen--sprig-2x4');
+ cards.push({id:'frame',on:cur?.assembly==='frame',ok:fs.ok,th:fsThumb(fp,1,cur?.assembly==='frame'?cur.color:null),t:'Screen Frame',sub:guard?'All 10 designs · stands inside the railing (not a guard)':'All 10 designs · replaces the railing (no guard needed)'});
+ return `<div class="rail-cards rail-designs pv-assemblies">${cards.map(c=>`<button type="button" class="rail-card${c.on?' selected':''}" data-action="privacy-assembly" data-value="${c.id}" data-edge="${i}" aria-pressed="${c.on}"${c.ok?'':' disabled'}>${c.th}<b>${esc(c.t)}</b><small>${esc(c.sub)}</small></button>`).join('')}</div>`;}
+// All designs for an edge; with Privacy Rail the 2x4-only designs say they need the Screen Frame (tapping one switches).
+function pvEdgeDesignCards(list,curName,color,railMode){return `<div class="rail-cards rail-designs pv-designs">${list.map(d=>{const P=d.sizes['3x6']||d.sizes['2x4'],on=d.name===curName,needsFrame=railMode&&!d.sizes['3x6'];
+  return `<button type="button" class="rail-card${on?' selected':''}${needsFrame?' pv-needs-frame':''}" data-action="privacy-edge-design" data-value="${esc(d.name)}" aria-pressed="${on}">${fsThumb(P,1,on?color:null)}<b>${esc(d.name)}</b><small>${needsFrame?'2 × 4 ft only · uses the Screen Frame':Object.keys(d.sizes).map(z=>z.replace('x',' × ')+' ft').join(' · ')}</small></button>`;}).join('')}</div>`;}
 function renderPrivacyPanel(q){const pv=privacyOf(q),es=core.edges(core.polygon(q)),m=state.model,sel=pvSel(q);
- let h=sel?'':`<div class="pv-intro"><p><b>Optional.</b> Tap a deck railing (2D or 3D) to make it RDI Privacy Rail, or add a freestanding privacy divider. Nothing is added by default.</p><button type="button" class="pv-skip" data-action="privacy-skip">Skip for now →</button></div>`;
- if(!sel){const items=[...Object.keys(pv.rail).map(i=>`<button type="button" data-action="privacy-edge" data-edge="${i}"><span>Privacy Rail</span><small>Edge ${+i+1}</small></button>`),...pv.screens.map((s,k)=>`<button type="button" data-action="privacy-divider-pick" data-value="${esc(s.id)}"><span>Privacy divider ${k+1}</span><small>${esc(PV_FS.panels.find(p=>p.id===s.panelId)?.name||'')}</small></button>`)];
+ let h='';
+ if(state.pvPlacing){h+=`<div class="pv-placing"><b>Tap a level railing section</b> in the 2D plan or the 3D view. Stairs and house walls can't take privacy railing.<button type="button" class="linkish" data-action="privacy-place-cancel">Cancel</button></div>`;}
+ if(!sel){const items=[...Object.entries(pv.rail).map(([i,x])=>`<button type="button" data-action="privacy-edge" data-edge="${i}"><span>${x.assembly==='frame'?'Screen Frame':'Privacy Rail'}</span><small>Edge ${+i+1}</small></button>`),...pv.screens.map((s,k)=>`<button type="button" data-action="privacy-divider-pick" data-value="${esc(s.id)}"><span>Privacy divider ${k+1}</span><small>${esc(PV_FS.panels.find(p=>p.id===s.panelId)?.name||'')}</small></button>`)];
+  if(!state.pvPlacing)h+=`<div class="pv-intro"><p><b>Optional.</b> Replace a level railing section with RDI privacy railing or a decorative screen. Nothing is added by default.</p><button type="button" class="pv-skip" data-action="privacy-skip">Skip for now →</button></div>
+   <button type="button" class="primary pv-add" data-action="privacy-add-mode">＋ Add Privacy Railing</button>`;
   if(items.length)h+=`<p class="cat-label">In this design</p><div class="rail-targets">${items.join('')}</div>`;
-  h+=`<div class="action-row"><button type="button" data-action="privacy-divider-add">+ Add privacy divider</button></div><p class="cat-note">A divider is a freestanding RDI Horizontal Frame Kit with decorative screen panels, standing on the deck. Stairs always keep their railing.</p>`;}
- else if(sel.t==='edge'){const i=sel.i,e=es[i],x=pv.rail[i],st=privacyEdgeStatus(q,i);
-  h+=`<div class="pv-head"><b>Edge ${i+1} · ${fmt(e.len)}</b><span>${x?'RDI Privacy Rail':q.houseEdges.includes(i)?'House wall':q.railEdges.includes(i)?'Standard railing':'No railing'}</span><button type="button" class="linkish" data-action="pv-deselect">Done</button></div>`;
-  if(!x){if(st.ok)h+=`<p class="cat-note">${st.guard?'Guard required here — Privacy Rail can serve as the guard (RDI PE report 4/8/2026; review flagged). ':''}Privacy Rail replaces this edge's railing; the railing selection is kept so you can switch back.</p><div class="action-row"><button type="button" class="primary" data-action="privacy-use" data-edge="${i}">Use RDI Privacy Rail here</button></div>`;
-   else h+=`<p class="cat-note"><b>${esc(st.why)}.</b>${q.staircases.some(s=>s.edge===i)?' Privacy Rail is level only; stair railing stays standard.':''}</p>`;}
-  else{const cfg=PV_RAIL.configurations.find(c=>c.id===x.configurationId),sp=pvSplit(x.configurationId),SI=PV_RAIL.screenInfill||{panelIds:[]},panel=PV_FS.panels.find(p=>p.id===x.screenPanelId&&SI.panelIds.includes(p.id))||PV_FS.panels.find(p=>p.id===SI.panelIds[0]);
+  if(!state.pvPlacing)h+=`<p class="cat-note">Shortcut: tap a <b>+</b> marker on the plan. Also available: <button type="button" class="linkish" data-action="privacy-divider-add">a freestanding privacy divider</button> (RDI Horizontal Frame Kit standing on the deck).</p>`;}
+ else if(sel.t==='edge'){const i=sel.i,e=es[i],x=pv.rail[i],frame=x?.assembly==='frame';
+  h+=`<div class="pv-head"><b>Edge ${i+1} · ${fmt(e.len)}</b><span>${x?(frame?'RDI Screen Frame':'RDI Privacy Rail'):q.houseEdges.includes(i)?'House wall':q.railEdges.includes(i)?'Standard railing':'No railing'}</span><button type="button" class="linkish" data-action="pv-deselect">Done</button></div>`;
+  const fst=pvFrameStatus(q,i);
+  if(!fst.ok&&!x)h+=`<p class="cat-note"><b>${esc(fst.why)}.</b> Privacy railing and screens go on level deck edges only.</p>`;
+  else{h+=`<p class="cat-label">${x?'Assembly':'Choose the assembly'} <span class="rail-tag">James chooses (PS-Q03)</span></p>`+pvAssemblyCards(q,i,x);
+   if(!x)h+=`<p class="cat-note">Choosing one replaces this section${q.height*12>30+1e-6?' (the Screen Frame keeps the railing as the guard and stands just inside it)':''}. The railing selection is kept so you can switch back.</p>`;}
+  if(x&&!frame){const cfg=PV_RAIL.configurations.find(c=>c.id===x.configurationId),sp=pvSplit(x.configurationId),SI=PV_RAIL.screenInfill||{panelIds:[]},st=privacyEdgeStatus(q,i),panel=PV_FS.panels.find(p=>p.id===x.screenPanelId&&SI.panelIds.includes(p.id))||PV_FS.panels.find(p=>p.id===SI.panelIds[0]);
    if(!st.ok)h+=`<p class="cat-note rail-verify-note"><b>Not placed:</b> ${esc(st.why)}.</p>`;
-   h+=`<p class="cat-label">Height</p><div class="rail-cards rail-designs">${PV_HEIGHTS.map(([id,hIn,t,sub])=>`<button type="button" class="rail-card${sp.height===id?' selected':''}" data-action="privacy-height" data-value="${id}" aria-pressed="${sp.height===id}">${pvSectionThumb(id,sp.height===id?sp.infill:'boards',null,null)}<b>${t}</b><small>${sub}</small></button>`).join('')}</div>`;
    if(sp.height){const opts=sp.height==='full'?[['boards','Vinyl boards','Solid privacy'],['screen-top','Screen on top','Boards below'],['screen-bottom','Screen at bottom','Boards above']]:[['boards','Vinyl boards','Solid'],['screen','Decorative screen','3 × 6 ft panel']];
     h+=`<p class="cat-label">Infill</p><div class="rail-cards rail-designs">${opts.map(([id,t,sub])=>`<button type="button" class="rail-card${sp.infill===id?' selected':''}" data-action="privacy-infill-type" data-value="${id}" aria-pressed="${sp.infill===id}">${pvSectionThumb(sp.height,id,id==='boards'?null:panel,x.screenColor)}<b>${t}</b><small>${sub}</small></button>`).join('')}</div>`;}
-   else h+=`<p class="cat-note"><b>Choose a height</b> to place Privacy Rail on edge ${i+1}.</p>`;
-   if(cfg&&sp.infill!=='boards'){h+=`<p class="cat-label">Screen design <span class="rail-tag">RDI 3 × 6 ft · adapter kit</span></p>`+pvDesignCards(pvDesigns(['3x6']),panel.name,'privacy-screen-pattern',x.screenColor);
-    h+=`<p class="cat-label">Panel color <span class="rail-tag">James chooses (D-05)</span></p><div class="cat-chips">${panel.colors.map(c=>catChip('data-pv-panel-color',c,c,pvFin('rdi-screen--'+c.toLowerCase()).look.hex,c===x.screenColor,false,'')).join('')}</div>`;}
-   if(cfg){h+=`<p class="cat-label">Frame</p><div class="cat-chips">${PV_RAIL.frameFinishIds.map(id=>catChip('data-pv-frame',id,pvFin(id).name,pvFin(id).look.hex,id===x.frameFinishId,false,id==='rdi-privacy--matte-black'?'AOS default':'')).join('')}</div>`;
+   if(cfg){h+=`<p class="cat-label">Decorative screen design <span class="rail-tag">3 × 6 ft panels fit Privacy Rail (adapter kit)</span></p>`+pvEdgeDesignCards(pvDesigns(),sp.infill!=='boards'?panel.name:null,x.screenColor,true);
+    if(sp.infill!=='boards')h+=`<p class="cat-label">Panel finish <span class="rail-tag">James chooses (D-05)</span></p><div class="cat-chips">${panel.colors.map(c=>catChip('data-pv-panel-color',c,c,pvFin('rdi-screen--'+c.toLowerCase()).look.hex,c===x.screenColor,false,'')).join('')}</div>`;
+    h+=`<p class="cat-label">Frame</p><div class="cat-chips">${PV_RAIL.frameFinishIds.map(id=>catChip('data-pv-frame',id,pvFin(id).name,pvFin(id).look.hex,id===x.frameFinishId,false,id==='rdi-privacy--matte-black'?'AOS default':'')).join('')}</div>`;
     if(sp.infill!=='screen')h+=`<p class="cat-label">Infill boards</p><div class="cat-chips">${PV_RAIL.infillFinishIds.map(id=>catChip('data-pv-infill',id,pvFin(id).name,pvFin(id).look.hex,id===x.infillFinishId,false,id==='rdi-privacy-infill--white'?'AOS default':'')).join('')}</div>`;}
-   h+=`<div class="action-row"><button type="button" data-action="privacy-edge-remove" data-edge="${i}">${q.railEdges.includes(i)?'← Back to standard railing':'Remove Privacy Rail'}</button></div>`;
-   const t=m?.materials?.privacy?.rail?.find(r=>r.edge===i);if(t)h+=`<p class="cat-note">${t.modules} section${t.modules>1?'s':''} (${t.clearSpacingIn} in. clear) · ${t.posts.end+t.posts.mid+t.posts.corner} posts · ${t.infillBoards?`${t.infillBoards} infill boards · `:''}${t.screenPanel?`${t.decorativePanels} screen panel${t.decorativePanels>1?'s':''} + adapter kits${t.screenPanel.trimmed?` (${t.screenPanel.trimmed} trimmed)`:''} · `:''}${t.lengthFt.toFixed(1)} ft</p>`;}}
+   const t=m?.materials?.privacy?.rail?.find(r=>r.edge===i);if(t)h+=`<p class="cat-note">${t.modules} section${t.modules>1?'s':''} (${t.clearSpacingIn} in. clear) · ${t.posts.end+t.posts.mid+t.posts.corner} posts · ${t.infillBoards?`${t.infillBoards} infill boards · `:''}${t.screenPanel?`${t.decorativePanels} screen panel${t.decorativePanels>1?'s':''} + adapter kits${t.screenPanel.trimmed?` (${t.screenPanel.trimmed} trimmed)`:''} · `:''}${t.lengthFt.toFixed(1)} ft</p>`;}
+  if(frame){const P=PV_FS.panels.find(p=>p.id===x.panelId)||PV_FS.panels[0],d=pvDesigns().find(z=>z.name===P.name),max=P.size==='3x6'?2:3,rows=Math.min(max,Number(x.rows)||max),t=(m?.materials?.privacy?.screens||[]).find(r=>r.edge===i);
+   h+=`<p class="cat-label">Decorative screen design</p>`+pvEdgeDesignCards(pvDesigns(),P.name,x.color,false);
+   if(Object.keys(d.sizes).length>1)h+=`<div class="seg rail-opts pv-sizes">${Object.keys(d.sizes).map(z=>`<button type="button" data-action="privacy-frame-size" data-value="${z}" class="${P.size===z?'selected':''}" aria-pressed="${P.size===z}">${z.replace('x',' × ')} ft panels</button>`).join('')}</div>`;
+   else h+=`<p class="cat-note">${esc(P.name)} is made in ${P.size.replace('x',' × ')} ft only.</p>`;
+   h+=`<p class="cat-label">Panel finish <span class="rail-tag">James chooses (D-05)</span></p><div class="cat-chips">${P.colors.map(c=>catChip('data-pv-frame-color',c,c,pvFin('rdi-screen--'+c.toLowerCase()).look.hex,c===x.color,false,'')).join('')}</div>`;
+   const ps=Math.min(...P.actualIn.slice(0,2))/12;
+   h+=`<p class="cat-label">Height <span class="rail-tag">whole panels</span></p><div class="seg rail-opts">${Array.from({length:max},(_,j)=>j+1).map(n=>`<button type="button" data-action="privacy-frame-rows" data-value="${n}" class="${rows===n?'selected':''}" aria-pressed="${rows===n}">${n} high<small>${fmt(n*ps+(n+1)*1.5/12+4/12)}</small></button>`).join('')}</div>`;
+   if(t)h+=`<p class="cat-note">${t.runs} panel${t.runs>1?'s':''} wide × ${t.rows} high · Frame Kit${t.linePostKits?` + ${t.linePostKits} Line Post Kit${t.linePostKits>1?'s':''}`:''} · Matte Black frame${t.openEachEndIn>.5?` · ${fmt(t.openEachEndIn/12)} open at each end (panels are never stretched)`:''}</p>`;
+   h+=`<p class="cat-note">${t?.keepsRailing?'<b>The railing stays as the guard</b>; the frame stands just inside it.':'<b>Not a guard.</b> It replaces the railing only because this deck needs no guard.'} Mounting and blocking: technical review.</p>`;}
+  if(x)h+=`<div class="action-row"><button type="button" data-action="privacy-edge-remove" data-edge="${i}">${q.railEdges.includes(i)?'← Back to standard railing':'Remove'}</button></div>`;}
  else{const k=pv.screens.findIndex(s=>s.id===sel.id),cur=pv.screens[k],P=PV_FS.panels.find(p=>p.id===cur.panelId)||PV_FS.panels[0],g=(m?.geometry?.screens||[]).find(x=>x.id===cur.id),max=P.size==='3x6'?2:3,rows=Math.min(max,Number(cur.rows??cur.panels)||max),runs=Math.max(1,Math.min(core.SCREEN_MAX_RUNS,Number(cur.runs)||1)),d=pvDesigns().find(z=>z.name===P.name);
   h+=`<div class="pv-head"><b>Privacy divider ${k+1}</b><span>RDI Horizontal Frame Kit</span><button type="button" class="linkish" data-action="pv-deselect">Done</button></div>`;
   h+=`<p class="cat-note pv-howto"><b>Drag it on the plan</b> to move; it snaps square to a nearby edge. Drag the round handle to rotate.</p>`;
@@ -6990,7 +7038,24 @@ function privacyAddEdge(i){const q=state.intent,d=PV_CAT.defaults.privacyRail,ad
  if(q.railEdges.includes(i))askDividerConfirmation(`Replace the railing on edge ${i+1}?`,`Privacy Rail will stand where this edge's railing is now. The railing selection is kept, so you can switch the edge back to standard railing at any time.`,'Use Privacy Rail',add,'Keep Railing');else add();}
 function privacyAction(b){const q=state.intent,act=b.dataset.action;let v=b.dataset.value;
  if(act==='privacy-skip'){stepTo(nextStep(9));return true;}
- if(act==='pv-deselect'){pvSelect(null);return true;}
+ if(act==='pv-deselect'){state.pvPlacing=false;pvSelect(null);return true;}
+ if(act==='privacy-add-mode'){state.pvPlacing=true;state.pvSelType=null;renderPanel();planDraw();toast('Tap a level railing section in 2D or 3D.');return true;}
+ if(act==='privacy-place-cancel'){state.pvPlacing=false;renderPanel();planDraw();return true;}
+ if(act==='privacy-assembly'){const i=Number(b.dataset.edge),cur=q.privacy?.rail?.[i],d=PV_CAT.defaults.privacyRail,SI=PV_RAIL.screenInfill||{panelIds:[]};
+  if(v==='frame'){if(!pvFrameStatus(q,i).ok)return true;const keep=cur?.assembly==='frame'?cur:null,pid=keep?.panelId||(SI.panelIds.includes(cur?.screenPanelId)?cur.screenPanelId:'rdi-screen--sprig-2x4'),P=PV_FS.panels.find(p=>p.id===pid);
+   state.pvSelType='edge';state.privacyEdge=i;setPrivacy(pv=>{pv.rail[i]={assembly:'frame',panelId:pid,color:keep?.color??(P.colors.includes(cur?.screenColor)?cur.screenColor:null),rows:keep?.rows||(P.size==='3x6'?2:3)};},`Edge ${i+1}: RDI Screen Frame${q.height*12>30+1e-6?' inside the railing':''}. Choose the design and finish.`);return true;}
+  if(!privacyEdgeStatus(q,i).ok)return true;const infill=cur&&cur.assembly!=='frame'&&cur.configurationId?pvSplit(cur.configurationId).infill:'boards';let inf=infill;if(v==='full'&&inf==='screen')inf='screen-top';if(v!=='full'&&/^screen-/.test(inf))inf='screen';
+  const fromFrame=cur?.assembly==='frame'?PV_FS.panels.find(p=>p.id===cur.panelId):null,f3=fromFrame&&SI.panelIds.includes(fromFrame.id)?fromFrame.id:null;
+  const id=pvCfgId(v,f3&&inf==='boards'?(v==='full'?'screen-top':'screen'):inf);state.pvSelType='edge';state.privacyEdge=i;
+  setPrivacy(pv=>{const base=cur&&cur.assembly!=='frame'?cur:{frameFinishId:d.frameFinishId,infillFinishId:d.infillFinishId};pv.rail[i]={...base,configurationId:id,...(f3?{screenPanelId:f3,screenColor:cur.color??null}:{}),...(/screen/.test(id)&&!base.screenPanelId&&!f3?{screenPanelId:SI.panelIds[0]}:{})};delete pv.rail[i].assembly;delete pv.rail[i].panelId;delete pv.rail[i].rows;delete pv.rail[i].color;},`Edge ${i+1}: ${PV_RAIL.configurations.find(c=>c.id===id)?.label}.`);return true;}
+ if(act==='privacy-edge-design'){const i=state.privacyEdge,cur=q.privacy?.rail?.[i];if(!cur)return true;const d=pvDesigns().find(z=>z.name===v);if(!d)return true;
+  if(cur.assembly==='frame'){const curP=PV_FS.panels.find(p=>p.id===cur.panelId),P=d.sizes[curP?.size]||d.sizes['2x4']||d.sizes['3x6'];setPrivacy(pv=>{const x=pv.rail[i];x.panelId=P.id;const max=P.size==='3x6'?2:3;x.rows=Math.min(Number(x.rows)||max,max);if(!P.colors.includes(x.color))x.color=null;},`${P.name} ${P.size.replace('x',' × ')} ft panels.`);return true;}
+  if(!d.sizes['3x6']){const P=d.sizes['2x4'];setPrivacy(pv=>{pv.rail[i]={assembly:'frame',panelId:P.id,color:P.colors.includes(cur.screenColor)?cur.screenColor:null,rows:3};},`${P.name} is made in 2 × 4 ft only, which Privacy Rail's adapter kit can't hold — switched edge ${i+1} to the RDI Screen Frame${q.height*12>30+1e-6?' (inside the railing, which stays as the guard)':''}.`);return true;}
+  const P=d.sizes['3x6'],sp=pvSplit(cur.configurationId),id=sp.infill==='boards'?pvCfgId(sp.height,sp.height==='full'?'screen-top':'screen'):cur.configurationId;
+  setPrivacy(pv=>{pv.rail[i]={...pv.rail[i],configurationId:id,screenPanelId:P.id,screenColor:P.colors.includes(cur.screenColor)?cur.screenColor:null};},`Edge ${i+1}: ${P.name} 3 × 6 ft screen infill.`);return true;}
+ if(act==='privacy-frame-size'||act==='privacy-frame-rows'||b.hasAttribute('data-pv-frame-color')){const i=state.privacyEdge,cur=q.privacy?.rail?.[i];if(cur?.assembly!=='frame')return true;
+  setPrivacy(pv=>{const x=pv.rail[i];if(act==='privacy-frame-rows')x.rows=Number(v);else if(act==='privacy-frame-size'){const P0=PV_FS.panels.find(p=>p.id===x.panelId),P=pvDesigns().find(z=>z.name===P0?.name)?.sizes[v];if(P){x.panelId=P.id;const max=P.size==='3x6'?2:3;x.rows=Math.min(Number(x.rows)||max,max);if(!P.colors.includes(x.color))x.color=null;}}else x.color=b.dataset.pvFrameColor;});return true;}
+
  if(act==='privacy-edge'){pvSelect('edge',Number(b.dataset.edge));return true;}
  if(act==='privacy-use'){const i=Number(b.dataset.edge);if(privacyEdgeStatus(q,i).ok)privacyAddEdge(i);return true;}
  if(act==='privacy-divider-pick'){pvSelect('divider',v);return true;}
@@ -7023,7 +7088,7 @@ function privacyAction(b){const q=state.intent,act=b.dataset.action;let v=b.data
  return false;}
 $('stepContent').addEventListener('change',e=>{const t=e.target;if(t.matches('[data-action="privacy-ack"]'))setPrivacy(pv=>{pv.reviewAck=t.checked;},t.checked?'Technical review acknowledged.':'');});
 $('stepContent').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
- if(state.step===9&&(/^privacy-/.test(b.dataset.action||'')||b.hasAttribute('data-pv-frame')||b.hasAttribute('data-pv-infill')||b.hasAttribute('data-pv-screen-color')||b.hasAttribute('data-pv-panel-color'))||(state.step===9&&b.dataset.action==='pv-deselect')){privacyAction(b);return;}
+ if(state.step===9&&(/^privacy-/.test(b.dataset.action||'')||b.hasAttribute('data-pv-frame')||b.hasAttribute('data-pv-infill')||b.hasAttribute('data-pv-screen-color')||b.hasAttribute('data-pv-panel-color')||b.hasAttribute('data-pv-frame-color'))||(state.step===9&&b.dataset.action==='pv-deselect')){privacyAction(b);return;}
  // Product library v1.2 decking: brand and collection only browse; a color completes the pick.
  if(b.hasAttribute('data-catalog-brand')){state.catalogDraft={brandId:b.dataset.catalogBrand,lineId:null};renderPanel();return;}
  if(b.hasAttribute('data-catalog-line')){const brand=deckBrandById(state.catalogDraft?.brandId||deckSel(state.intent)?.brand.id),line=brand?.lines.find(x=>x.id===b.dataset.catalogLine);
@@ -7883,7 +7948,7 @@ function drawPlanScreens(q){const sel=state.pvSelType==='divider'?state.privacyS
 // Which screen (or its rotate handle) is under a plan point.
 function screenAt(p){const sel=state.pvSelType==='divider'?state.privacyScreen:null,pad=10/state.plan.scale,list=pvScreenGeoms();
  const sg=list.find(g=>g.id===sel);if(sg&&Math.hypot(p[0]-screenHandle(sg)[0],p[1]-screenHandle(sg)[1])<14/state.plan.scale)return {g:sg,rotate:true};
- for(let i=list.length-1;i>=0;i--){const g=list[i],v=[p[0]-g.c[0],p[1]-g.c[1]],u=v[0]*g.d[0]+v[1]*g.d[1],w=v[0]*g.n[0]+v[1]*g.n[1];if(Math.abs(u)<=g.W/2+pad&&Math.abs(w)<=g.T/2+pad)return {g,rotate:false};}return null;}
+ for(let i=list.length-1;i>=0;i--){const g=list[i];if(/^edge-/.test(g.id))continue;const v=[p[0]-g.c[0],p[1]-g.c[1]],u=v[0]*g.d[0]+v[1]*g.d[1],w=v[0]*g.n[0]+v[1]*g.n[1];if(Math.abs(u)<=g.W/2+pad&&Math.abs(w)<=g.T/2+pad)return {g,rotate:false};}return null;}
 function stairSideMark(g,side){const o=side*(g.width/2+16/state.plan.scale);return [g.base[0]+g.tt[0]*o+g.nn[0]*g.run/2,g.base[1]+g.tt[1]*o+g.nn[1]*g.run/2];}
 function nearestEdge(pt){const es=state.model.geometry.edges,threshold=(window.innerWidth<801?32:23)/state.plan.scale;let match=null,dist=threshold;
  for(let e of es){const diff=[pt[0]-e.a[0],pt[1]-e.a[1]],u=clamp(diff[0]*e.t[0]+diff[1]*e.t[1],0,e.len),x=e.a[0]+u*e.t[0],z=e.a[1]+u*e.t[1],d=Math.hypot(pt[0]-x,pt[1]-z);if(d<dist){match=e;dist=d;}}return match;}
@@ -7901,10 +7966,10 @@ const local=e=>{let b=planCanvas.getBoundingClientRect();return {x:e.clientX-b.l
 // Step 8 (owner, 6 Dec 2026): tap a railing, Privacy Rail section or privacy divider in the 3D view to select it.
 glCanvas.addEventListener('deck3dtap',e=>{if(state.step!==9||!state.model)return;const q=state.intent,{clientX,clientY}=e.detail;
  const p=renderer3d.pickAt(clientX,clientY,p=>p.screenId||Number.isInteger(p.pvEdge)||/^(railing-post|top-rail|bottom-rail|baluster|rail-|drink-|stair-(rail-post|top-rail|bottom-rail|baluster|handrail))/.test(p.kind));
- if(!p){pvSelect(null);return;}if(p.screenId){pvSelect('divider',p.screenId);return;}if(Number.isInteger(p.pvEdge)){pvSelect('edge',p.pvEdge);return;}
- if(/^stair-/.test(p.kind)){toast('Stair railing stays standard — Privacy Rail is level only.');return;}
+ if(!p){if(!state.pvPlacing)pvSelect(null);return;}if(p.screenId&&!state.pvPlacing){pvSelect('divider',p.screenId);return;}if(Number.isInteger(p.pvEdge)){state.pvPlacing=false;pvSelect('edge',p.pvEdge);return;}
+ if(/^stair-/.test(p.kind)){toast('Stair railing stays standard — privacy railing is level only.');return;}
  const es=state.model.geometry.edges,d=(e2)=>{const ab=[e2.b[0]-e2.a[0],e2.b[1]-e2.a[1]],l=ab[0]*ab[0]+ab[1]*ab[1]||1,t=Math.max(0,Math.min(1,((p.x-e2.a[0])*ab[0]+(p.z-e2.a[1])*ab[1])/l));return Math.hypot(p.x-e2.a[0]-ab[0]*t,p.z-e2.a[1]-ab[1]*t);};
- const best=es.filter(e2=>q.railEdges.includes(e2.i)&&!q.houseEdges.includes(e2.i)).map(e2=>[e2,d(e2)]).sort((a,b)=>a[1]-b[1])[0];if(best&&best[1]<1)pvSelect('edge',best[0].i);});
+ const best=es.filter(e2=>q.railEdges.includes(e2.i)&&!q.houseEdges.includes(e2.i)).map(e2=>[e2,d(e2)]).sort((a,b)=>a[1]-b[1])[0];if(best&&best[1]<1){const fs=pvFrameStatus(q,best[0].i);if(state.pvPlacing&&!fs.ok){toast(`Edge ${best[0].i+1}: ${fs.why}.`);return;}state.pvPlacing=false;pvSelect('edge',best[0].i);}});
 planCanvas.addEventListener('pointerdown',e=>{
  planCanvas.setPointerCapture(e.pointerId);const l=local(e);state.plan.pointers.set(e.pointerId,l);state.plan.tap={x:l.x,y:l.y,moved:false};if(state.plan.pointers.size>1){state.plan.drag=null;state.plan.tap=null;return;}
  if(state.freeDraw||!state.intent)return;state.lastShapeError='';const p=inv(l.x,l.y);
@@ -8027,7 +8092,7 @@ function tapPlan(pt){if(state.freeDraw){if(nearFreeStart(pt)){finishFreeDraw();r
    if(!validStairPlacement(q,state.stairSelected,edge.i,offset,width)){toast('Not enough room here, or another staircase overlaps.');return;}
    setProject(q);fit2d();toast('Staircase positioned.');return;
  }
- if(state.step===9){if(edge)pvSelect('edge',edge.i);else pvSelect(null);return;}
+ if(state.step===9){if(state.pvPlacing){if(!edge){toast('Tap a deck edge with railing.');return;}const fs=pvFrameStatus(state.intent,edge.i);if(!fs.ok){toast(`Edge ${edge.i+1}: ${fs.why}.`);return;}state.pvPlacing=false;pvSelect('edge',edge.i);return;}if(edge)pvSelect('edge',edge.i);else pvSelect(null);return;}
  if(state.step===5){if(state.railTab!=='locations'){
      // Railing selection improvements: a stair badge picks that staircase's railing (tap again: back to all railings).
      const sg=state.model.geometry.stairs||[];for(let k=0;k<sg.length;k++){const g=sg[k],st=state.intent.staircases[k];if(!st||!(st.rails?.left||st.rails?.right))continue;

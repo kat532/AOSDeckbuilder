@@ -146,6 +146,11 @@ function create(cat){
  // (4/8/2026) evaluates it for IBC/IRC 2024 guard loads within stated limits (guardEvaluation). Freestyle screens are never guards.
  const PV=cat?.privacy||null,pvHex=id=>PV?.finishes?.[id]?.look?.hex||null,pvName=id=>PV?.finishes?.[id]?.name||'';
  function privacy(q){const x=q&&q.privacy;if(!PV||!x||typeof x!=='object')return null;const pr=PV.privacyRail,fs=PV.freestyle,ir=pr.installReference||{};
+  // Screen Frame on a railing edge (owner, 6 Dec 2026): { assembly:'frame', panelId, color, rows } — RDI Horizontal Frame Kit
+  // + Line Post Kits along the edge holding Decorative Screen Panels (any of the 10 designs). Not a guard.
+  const edgeFrames=[];for(const [k,v] of Object.entries(x.rail||{})){if(v?.assembly!=='frame'||!/^\d+$/.test(k))continue;const panel=fs.panels.find(p=>p.id===v.panelId)||fs.panels[0];
+   const max=panel.size==='3x6'?2:3,color=panel.colors.includes(v.color)?v.color:null;
+   edgeFrames.push({edge:Number(k),panel,rows:Math.max(1,Math.min(max,Math.round(Number(v.rows)||max))),maxRows:max,color,colorHex:color?pvHex('rdi-screen--'+color.toLowerCase()):'#9aa0a6',frameHex:pvHex('rdi-privacy--matte-black')||'#1e1e1f'});}
   const rail=[];for(const [k,v] of Object.entries(x.rail||{})){const cfg=pr.configurations.find(c=>c.id===v?.configurationId);if(!cfg||!/^\d+$/.test(k))continue;
    const fr=pr.frameFinishIds.includes(v.frameFinishId)?v.frameFinishId:PV.defaults.privacyRail.frameFinishId,inf=pr.infillFinishIds.includes(v.infillFinishId)?v.infillFinishId:PV.defaults.privacyRail.infillFinishId;
    // Screen infill (owner, 5 Dec 2026): a 3x6 Decorative Screen Panel in the section via RDI's adapter kit — top or bottom of a
@@ -162,7 +167,7 @@ function create(cat){
    screens.push({id:String(sc.id||''),free,cx:free?Number(sc.cx):null,cz:free?Number(sc.cz):null,angle:free?((Number(sc.angle)||0)%360+360)%360:null,
     edge:Number.isInteger(sc.edge)?sc.edge:null,offset:Number(sc.offset)||0,setback:Math.max(.5,Math.min(6,Number(sc.setback)||1)),panel,rows,runs,maxRows:max,
     color,colorHex:color?pvHex('rdi-screen--'+color.toLowerCase()):'#9aa0a6',frameHex:pvHex('rdi-privacy--matte-black')||'#1e1e1f'});}
-  return {guardVerified:/^verified/.test(pr.isGuard||''),guard:pr.guardEvaluation||null,rail,screens,reviewAck:Boolean(x.reviewAck),
+  return {edgeFrames,guardVerified:/^verified/.test(pr.isGuard||''),guard:pr.guardEvaluation||null,rail,screens,reviewAck:Boolean(x.reviewAck),
    railSpec:{postAlongIn:(pr.posts?.endMidIn||[2,4])[0],postAcrossIn:(pr.posts?.endMidIn||[2,4])[1],cornerIn:(pr.posts?.cornerIn||[3.3])[0],railLengthIn:ir.railLengthIn||66.875,boardIn:(pr.infillBoardIn||[6])[0],packCount:pr.infillPackCount||6},
    skus:pr.skus||{},frames:fs.frames||[],screenLayout:fs.layout||null};}
  function railProfile(q,ref){const p=railPick(q,ref);if(!p||!p.systemId)return null;const base=PROFILE[p.systemId];if(!base)return null;
