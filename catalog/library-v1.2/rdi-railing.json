@@ -731,6 +731,40 @@
           "rdi-2026",
           "rdi-cocktail-rail"
         ]
+      },
+      "screenPanelRail": {
+        "basis": "manufacturer",
+        "src": [
+          "rdi-2026"
+        ],
+        "pages": "catalog pp. 24-25, 52-53, SKU pp. 68-69",
+        "name": "Finyl Line T-Top Level Rail Kit for 3' x 6' Decorative Screen Panel Infill",
+        "kit": {
+          "lengthFt": 6,
+          "heightIn": 36,
+          "topRail": "T-Top",
+          "levelOnly": true,
+          "skus": {
+            "rdi--white": "73050461",
+            "rdi--clay": "73054371"
+          },
+          "contents": "top and bottom rails with aluminum stiffeners, 2 uprights, bracket kit and installation hardware",
+          "panelsSoldSeparately": true
+        },
+        "panelIds": [
+          "rdi-screen--boardwalk-3x6",
+          "rdi-screen--sanibel-3x6",
+          "rdi-screen--river-rock-3x6",
+          "rdi-screen--optic-3x6"
+        ],
+        "panelActualIn": [
+          34,
+          68,
+          0.3
+        ],
+        "guard": "RDI sells it as a Finyl Line level rail kit (code-compliant vinyl railing line); the catalog does not cite a code report for the screen-panel kit.",
+        "posts": "Finyl Line vinyl post sleeves (5 x 5 in.) over structural posts; sleeve SKU and mounting not listed with the kit — supplier to confirm.",
+        "aosNotes": "Uprights, rail profiles and how the 34 x 68 in. panel is trimmed in a 36 in. kit are not published: AOS draws them approximately. Level only (no stair kit)."
       }
     },
     {

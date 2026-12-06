@@ -30,7 +30,8 @@ test('library: Privacy Rail guard evaluation from the RDI PE report; Freestyle f
   assert.deepEqual(g.src, ['rdi-privacy-pe-2026', 'rdi-privacy-install']);
   assert.deepEqual([g.loads.topRailPointLb, g.loads.topRailPlf, g.maxPanelHeightIn.half, g.maxPanelHeightIn.full, g.wind.maxHeightAboveGradeFt], [200, 50, 42, 72, 15]);
   assert.deepEqual(g.maxClearSpacingByPanelHeightIn.map(r => r.clearIn), [64, 50, 38, 30]);
-  assert.deepEqual(P.privacyRail.configurations.map(c => c.id), ['full-solid', 'full-screen-top', 'full-screen-bottom', 'half-42', 'half-36']);
+  assert.deepEqual(P.privacyRail.configurations.map(c => c.id), ['full-solid', 'full-screen-top', 'full-screen-bottom', 'half-42', 'half-36', 'half-42-screen', 'half-36-screen']);
+  assert.deepEqual(P.privacyRail.screenInfill.panelIds, ['rdi-screen--boardwalk-3x6', 'rdi-screen--sanibel-3x6', 'rdi-screen--river-rock-3x6', 'rdi-screen--optic-3x6']);
   assert.equal(P.freestyle.isGuard, 'not-assumed', 'decorative screens are never guards');
   assert.match(P.freestyle.layout.orientation, /stacked/);
   assert.equal(P.freestyle.frames.find(f => f.id === 'fs-frame-2x4-kit').maxPanelsStacked, 3);
@@ -104,7 +105,7 @@ test('mixing: privacy edges share one corner post; next to standard railing ther
   }
 }));
 
-test('screens: Horizontal Frame Kit, panels stacked landscape; size changes by whole panels; line post kits; takeoff', () => withHook(() => {
+test('legacy freestanding screens: Horizontal Frame Kit, panels stacked landscape; size changes by whole panels; line post kits; takeoff', () => withHook(() => {
   const m = make(deck(2, { screens: [SCR({ rows: 3, runs: 2 })] })), s = m.materials.privacy.screens[0], g = m.geometry.screens[0];
   assert.equal(count(m, /^screen-post$/), 3, 'two end posts + one line post');
   assert.deepEqual([s.rows, s.runs, s.panels, s.linePostKits, s.frameKit.sku, s.linePostKit.sku, s.panelSku], [3, 2, 6, 1, '73050431', '73050432', '73042822']);
@@ -115,21 +116,44 @@ test('screens: Horizontal Frame Kit, panels stacked landscape; size changes by w
   assert.ok(codes(make(deck(2, { screens: [SCR({ color: null })] }))).includes('privacy-screen-color'));
 }));
 
-test('screens: each pattern is drawn as its own solid pattern, inside the panel, in the panel color', () => withHook(() => {
+test('patterns: each Decorative Screen Panel is a cut sheet (solid bands minus the cut pattern), inside the panel, deterministic', () => {
   const sigs = new Set();
   for (const P of CAT.privacy.freestyle.panels) {
-    const L = Math.max(...P.actualIn.slice(0, 2)), S = Math.min(...P.actualIn.slice(0, 2)), el = core.screenPattern(P.name, L, S);
-    assert.deepEqual(el, core.screenPattern(P.name, L, S), 'deterministic');
-    assert.ok(el.length > 8 && el.length < 250, `${P.name} ${el.length} elements`);
-    for (const e of el) { const c = Math.abs(Math.cos(e.rot)), s = Math.abs(Math.sin(e.rot)); assert.ok(Math.abs(e.u) + e.w / 2 * c + e.h / 2 * s <= L / 2 + 1e-6 && Math.abs(e.v) + e.w / 2 * s + e.h / 2 * c <= S / 2 + 1e-6, `${P.name} element inside`); }
-    sigs.add(P.name + ':' + el.length);
-    const m = make(deck(2, { screens: [SCR({ panelId: P.id, color: P.colors[0], rows: 1 })] })), parts = m.parts.filter(p => p.kind === 'screen-panel');
-    assert.equal(parts.length, el.length); assert.ok(parts.every(p => p.color === parts[0].color));
+    const S = core.screenSheet(P.name, P.size), L = Math.max(...P.actualIn.slice(0, 2)), H = Math.min(...P.actualIn.slice(0, 2));
+    assert.equal(S, core.screenSheet(P.name, P.size), 'cached'); assert.ok(Math.abs(S.W - L) < .2 && Math.abs(S.H - H) < .2, `${P.name} size`);
+    assert.ok(S.quads.length > 50 && S.holes > 10, `${P.name} has a real pattern`);
+    let area = 0;
+    for (const q of S.quads) { for (let k = 0; k < 8; k += 2) assert.ok(Math.abs(q[k]) <= S.W / 2 + 1e-6 && Math.abs(q[k + 1]) <= S.H / 2 + 1e-6);
+      area += ((q[2] - q[0]) + (q[4] - q[6])) / 2 * (q[5] - q[1]); }
+    const fill = area / (S.W * S.H); assert.ok(fill > .2 && fill < .95, `${P.name} ${P.size} solid fraction ${fill.toFixed(2)}`);
+    sigs.add(`${S.quads.length}:${S.holes}`);
+    const cropped = core.screenSheet(P.name, P.size, [30, S.H]); assert.ok(cropped.quads.every((q) => Math.abs(q[0]) <= 15 + 1e-6 && Math.abs(q[2]) <= 15 + 1e-6), 'trim crops, never stretches');
   }
-  assert.ok(sigs.size >= 8, 'patterns differ');
+  assert.equal(sigs.size, 10, 'every pattern differs');
+});
+
+test('Privacy Rail screen infill: 3x6 panel per section via the adapter kit — full top/bottom, half sections; pattern, color, SKUs', () => withHook(() => {
+  const rail = (c, x = {}) => make(deck(4, { rail: { 1: { ...FULL, configurationId: c, screenPanelId: 'rdi-screen--river-rock-3x6', screenColor: 'Black', ...x } } }));
+  for (const c of ['full-screen-top', 'full-screen-bottom', 'half-42-screen', 'half-36-screen']) {
+    const m = rail(c), r = m.materials.privacy.rail[0], panels = m.parts.filter((p) => p.kind === 'privacy-screen');
+    assert.equal(panels.length, r.modules, `${c}: one panel per section`);
+    assert.ok(panels.every((p) => p.sheet && p.sheet.quads.length > 20 && p.color === panels[0].color), `${c}: drawn as the cut pattern`);
+    assert.deepEqual([r.screenPanel.pattern, r.screenPanel.color, r.screenPanel.sku, r.screenPanel.adapterSku, r.decorativePanels, r.panelAdapters], ['River Rock', 'Black', '73045667', '73044015', r.modules, r.modules]);
+    assert.ok(codes(m).includes('privacy-guard-review'), `${c}: guard use flagged for review`);
+  }
+  assert.equal(rail('half-42-screen').materials.privacy.rail[0].infillBoards, 0, 'half section: the panel is the infill');
+  assert.ok(codes(rail('half-42-screen')).includes('privacy-guard-infill'), 'panel in the guard zone: 4 in. sphere check');
+  assert.ok(!codes(rail('full-screen-top')).includes('privacy-guard-infill'));
+  assert.ok(codes(rail('full-screen-top')).includes('privacy-screen-trim'), 'full height at 30 in. clear trims the 68 in. panel');
+  assert.ok(codes(rail('half-42-screen', { screenColor: null })).includes('privacy-screen-color'), 'no preselected color (D-05)');
+  const white = rail('half-42-screen', { screenPanelId: 'rdi-screen--boardwalk-3x6', screenColor: 'White' }).materials.privacy.rail[0].screenPanel;
+  assert.deepEqual([white.pattern, white.sku], ['Boardwalk', '73045664']);
+  const wrong = rail('half-42-screen', { screenPanelId: 'rdi-screen--sanibel-2x4' }).materials.privacy.rail[0].screenPanel;
+  assert.equal(wrong.pattern, 'Boardwalk', 'only 3x6 panels fit the adapter kit');
+  assert.ok(codes(make(deck(4, { rail: { 2: { ...FULL, configurationId: 'half-42-screen' } } }))).includes('privacy-stair-edge'), 'never on stairs');
 }));
 
-test('screens: collisions with railing, stairs, doors and other screens are warned; off the deck is not placed', () => withHook(() => {
+test('legacy freestanding screens: collisions with railing, stairs, doors and other screens are warned; off the deck is not placed', () => withHook(() => {
   assert.deepEqual(conflicts(make(deck(4, { screens: [SCR()] }))), []);
   assert.match(conflicts(make(deck(4, { screens: [SCR({ cx: 7.7, angle: 90, rows: 2 })] }))).join(), /railing on edge 2/);
   assert.match(conflicts(make(deck(4, { screens: [SCR({ cx: -4, cz: 10.8 })] }))).join(), /blocks the stairs on edge 3/);

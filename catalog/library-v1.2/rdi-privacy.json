@@ -332,6 +332,28 @@
           "label": "Half privacy 36 in (42 in posts cut down)",
           "heightIn": 36,
           "infillBoards": 5
+        },
+        {
+          "id": "half-42-screen",
+          "label": "Half privacy 42 in with 3x6 decorative panel",
+          "heightIn": 42,
+          "requires": "decorative panel adapter",
+          "basis": "manufacturer",
+          "src": [
+            "rdi-2026"
+          ],
+          "note": "RDI 2026 catalog SKU page: the 3' x 6' Privacy Rail Adapter Kit lets 3' x 6' Decorative Screen Panels be used as infill 'on top or bottom of full privacy rail kit, or with half privacy rail kit'."
+        },
+        {
+          "id": "half-36-screen",
+          "label": "Half privacy 36 in with 3x6 decorative panel",
+          "heightIn": 36,
+          "requires": "decorative panel adapter",
+          "basis": "manufacturer",
+          "src": [
+            "rdi-2026"
+          ],
+          "note": "RDI 2026 catalog SKU page: the 3' x 6' Privacy Rail Adapter Kit lets 3' x 6' Decorative Screen Panels be used as infill 'on top or bottom of full privacy rail kit, or with half privacy rail kit'. 36 in uses 42 in posts cut down."
         }
       ],
       "frameFinishIds": [
@@ -564,6 +586,25 @@
           "Post part numbers EPN-0668/EPN-0669 inconsistent between pages",
           "Installation wind table has no 60-66 in. row (66-72 in. row used)"
         ]
+      },
+      "screenInfill": {
+        "basis": "manufacturer",
+        "src": [
+          "rdi-2026"
+        ],
+        "panelIds": [
+          "rdi-screen--boardwalk-3x6",
+          "rdi-screen--sanibel-3x6",
+          "rdi-screen--river-rock-3x6",
+          "rdi-screen--optic-3x6"
+        ],
+        "adapter": "3' x 6' Privacy Rail Adapter Kit (top, bottom and side insert adapters), one per panel",
+        "panelActualIn": [
+          34,
+          68,
+          0.3
+        ],
+        "aosNotes": "Panels are trimmed to the section opening where it is narrower than 68 in. (for example full-height sections at 30 in. clear); RDI does not state limits for trimming — confirm with the supplier."
       }
     },
     {

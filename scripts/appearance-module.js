@@ -148,7 +148,12 @@ function create(cat){
  function privacy(q){const x=q&&q.privacy;if(!PV||!x||typeof x!=='object')return null;const pr=PV.privacyRail,fs=PV.freestyle,ir=pr.installReference||{};
   const rail=[];for(const [k,v] of Object.entries(x.rail||{})){const cfg=pr.configurations.find(c=>c.id===v?.configurationId);if(!cfg||!/^\d+$/.test(k))continue;
    const fr=pr.frameFinishIds.includes(v.frameFinishId)?v.frameFinishId:PV.defaults.privacyRail.frameFinishId,inf=pr.infillFinishIds.includes(v.infillFinishId)?v.infillFinishId:PV.defaults.privacyRail.infillFinishId;
-   rail.push({edge:Number(k),cfg:{...cfg,screen:/screen-top/.test(cfg.id)?'top':/screen-bottom/.test(cfg.id)?'bottom':null},frameFinishId:fr,infillFinishId:inf,frameHex:pvHex(fr),infillHex:pvHex(inf),frameName:pvName(fr),infillName:pvName(inf),screenHex:pvHex('rdi-screen--black')});}
+   // Screen infill (owner, 5 Dec 2026): a 3x6 Decorative Screen Panel in the section via RDI's adapter kit — top or bottom of a
+   // full section, or the infill of a half section. James picks the pattern and the color (no preselected color, D-05).
+   const screen=/screen-top/.test(cfg.id)?'top':/screen-bottom/.test(cfg.id)?'bottom':/^half-.*-screen$/.test(cfg.id)?'half':null,SI=pr.screenInfill||{};
+   const sp=screen?(fs.panels.find(p=>p.id===v.screenPanelId&&(SI.panelIds||[]).includes(p.id))||fs.panels.find(p=>p.id===(SI.panelIds||[])[0])):null,scol=sp&&sp.colors.includes(v.screenColor)?v.screenColor:null;
+   rail.push({edge:Number(k),cfg:{...cfg,screen},frameFinishId:fr,infillFinishId:inf,frameHex:pvHex(fr),infillHex:pvHex(inf),frameName:pvName(fr),infillName:pvName(inf),
+    screenPanel:sp||null,screenColor:scol,screenHex:scol?pvHex('rdi-screen--'+scol.toLowerCase()):'#4a4a4a'});}
   // Freestyle screens (owner, 5 Dec 2026): { id, cx, cz, angle (deg), panelId, color, rows (panels stacked), runs (bays) }.
   // Older saves { edge, offset, setback, panels } still load: the engine places them from the edge; panels -> rows.
   const screens=[];for(const sc of Array.isArray(x.screens)?x.screens:[]){const panel=fs.panels.find(p=>p.id===sc?.panelId);if(!panel)continue;
