@@ -77,12 +77,12 @@ test('Full House Outline: rectangle / L / bump-out walls by role, the deck wall 
     for (const w of H.ws) { const m = [w.mid[0] + w.n[0] * .3, w.mid[1] + w.n[1] * .3]; assert.ok(pointIn(m, H.polyW), `${shape}: wall normals point into the house`); }
     assert.deepEqual(codes(make(q)).filter(c => /^house-/.test(c)), [], shape);
   }
-  for (const type of ['gable', 'hip', 'shed', 'flat']) {
+  for (const type of ['gable', 'hip', 'shed', 'flat']) { // saved preset roof types all open as the automatic gable
     const m = make({ ...base, house: { mode: 'full', shape: 'L-left', ext: { 0: [16, 4] }, roof: { type, pitch: 8 } } });
     const roof = m.parts.find(p => p.kind === 'house-roof' && p.mesh);
     assert.ok(roof && roof.mesh.length % 3 === 0, type);
     for (let k = 0; k < roof.mesh.length; k += 3) { const [a, b, c] = roof.mesh.slice(k, k + 3), u = b.map((v, i) => v - a[i]), v = c.map((x, i) => x - a[i]); assert.ok(u[2] * v[0] - u[0] * v[2] >= -1e-6, `${type}: roof faces up`); }
-    assert.equal(m.parts.some(p => p.kind === 'house-gable'), type === 'gable' || type === 'shed', type);
+    assert.ok(m.parts.some(p => p.kind === 'house-gable'), `${type}: simplified to the automatic gable roof (6 Dec 2026)`);
     assert.equal(m.parts.some(p => p.kind === 'house-eave'), false, 'a full house uses its own roof, not the eave strip');
   }
 });
@@ -126,4 +126,59 @@ test('patio/walkway in a full house footprint is hidden (in-house); outside it i
   const m = make({ ...q, surfaces: [{ id: 'p', type: 'patio', x: c[0], z: c[1], width: 8, length: 8, angle: 0 }, { id: 'w', type: 'walkway', x: 0, z: 30, width: 4, length: 8, angle: 0 }] });
   const st = Object.fromEntries(m.geometry.surfaces ? m.geometry.surfaces.map(s => [s.id, s.status]) : []);
   if (Object.keys(st).length) { assert.equal(st.p, 'in-house'); assert.equal(st.w, 'ok'); }
+});
+
+
+// ---- Simplification (owner, 6 Dec 2026): free-drawn outline, automatic gable roof, ridge direction -------------------
+const frame = (q) => { const s = core.sanitize(structuredClone(q)), e = core.edges(core.polygon(s)); return { s, e, F: core.houseFrame(s, e) }; };
+const L_UV = [[-8, 0], [22, 0], [22, 30], [-22, 30], [-22, -12], [-12, -12], [-12, 0]];
+const drawn = (uv, extra = {}) => { const { F } = frame(base); return { ...base, house: { mode: 'full', outline: uv.map(p => F.toW(...p)), ...extra } }; };
+
+test('drawing starts from the deck house wall(s): seed is the deck edge chain, in order', () => {
+  const { s, e } = frame(base); assert.deepEqual(JSON.parse(JSON.stringify(core.houseSeed(s, e).pts)), [[-8, 0], [8, 0]].map(p => { const w = core.houseFrame(s, e).toW(...p); return [+w[0].toFixed(4), +w[1].toFixed(4)]; }));
+  const corner = { ...base, houseEdges: [0, 1], ledgerEdges: [0], railEdges: [2, 3] }, c = frame(corner);
+  const seed = core.houseSeed(c.s, c.e); assert.equal(seed.edges, 2); assert.equal(seed.pts.length, 3);
+});
+
+test('a drawn outline: walls follow it, the deck wall is attached exactly, the deck never changes', () => {
+  const q = drawn(L_UV), m = make(q), H = HWof(q);
+  assert.equal(H.kind, 'full'); assert.equal(H.ws.length, 7);
+  assert.ok(H.ws.some(w => w.deckEdge === 0), 'the deck house edge lies on the drawn front wall');
+  assert.deepEqual(codes(m).filter(c => /^house-/.test(c)), []);
+  assert.deepEqual(deckParts(m), deckParts(make(base)));
+  assert.ok(m.geometry.houseModel && m.geometry.houseModel.poly.length === 7);
+});
+
+test('automatic gable roof: rectilinear outlines get cross-gables, ridge direction is the only choice, walls filled to the roof', () => {
+  for (const ridge of ['along', 'across']) {
+    const m = make(drawn(L_UV, ridge === 'across' ? { ridge } : {})), hm = m.geometry.houseModel;
+    assert.equal(hm.ridges.length, 2, `${ridge}: main block and wing each get a ridge`);
+    const roof = m.parts.find(p => p.kind === 'house-roof'); assert.ok(roof.mesh.length >= 12);
+    for (let k = 0; k < roof.mesh.length; k += 3) { const [a, b, c] = roof.mesh.slice(k, k + 3), u = b.map((v, i) => v - a[i]), v = c.map((x, i) => x - a[i]); assert.ok(u[2] * v[0] - u[0] * v[2] >= -1e-6, 'roof faces up'); }
+    assert.ok(m.parts.some(p => p.kind === 'house-gable'), 'gable ends filled');
+    // main ridge direction follows the choice (in the deck wall frame: along = u, across = v)
+    const { F } = frame(base), r = hm.ridges[0].map(p => F.toUV(p)), du = Math.abs(r[1][0] - r[0][0]), dv = Math.abs(r[1][1] - r[0][1]);
+    assert.ok(ridge === 'along' ? du > dv : dv > du, ridge);
+  }
+  // an outline with an angled wall still gets one believable gable over the whole shape
+  const ang = make(drawn([[-8, 0], [8, 0], [16, 8], [16, 26], [-16, 26], [-16, 8]]));
+  assert.equal(ang.geometry.houseModel.ridges.length, 1); assert.ok(ang.parts.some(p => p.kind === 'house-roof'));
+  // the old roof controls are gone from the sanitized project (pitch/overhang/type no longer used for drawn houses)
+  assert.equal(core.sanitize(drawn(L_UV, { ridge: 'across' })).house.ridge, 'across');
+});
+
+test('openings on drawn walls are anchored by position and follow wall moves; deck-wall openings keep the deck-edge form', () => {
+  const { F } = frame(base), q = drawn(L_UV);
+  const side = { id: 's', type: 'window', edge: -1, at: F.toW(-12, -6), width: 3, height: 4, sill: 3 }, deckWin = { id: 'd', type: 'window', edge: 0, offset: 2, width: 3, height: 4, sill: 3 };
+  assert.deepEqual(status(make({ ...q, openings: [side, deckWin] })), { s: 'ok', d: 'ok' });
+  // move the wing side wall 2 ft: the window still sits on it (within the snap distance) ...
+  const moved = drawn(L_UV.map(p => p[0] === -12 ? [-11.5, p[1]] : p));
+  assert.equal(status(make({ ...moved, openings: [side] })).s, 'ok');
+  // ... and with no outline it is kept but hidden
+  assert.equal(status(make({ ...base, house: { mode: 'quick' }, openings: [side] })).s, 'no-wall');
+});
+
+test('older preset projects (59dedf7) still open: the preset becomes the outline and gets the gable roof', () => {
+  const m = make({ ...base, house: { mode: 'full', shape: 'L-left', ext: { 0: [16, 4] }, roof: { type: 'hip', pitch: 8 } } });
+  assert.ok(m.parts.some(p => p.kind === 'house-roof')); assert.ok(m.geometry.houseModel.ridges.length >= 1);
 });
