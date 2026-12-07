@@ -33,7 +33,7 @@ test('draw the house from the deck wall, close it, edit it on the plan, choose t
   const { page, errors } = await h.newPage();
   await openDesign(page, D); await step(page, 1); const deck0 = (await model(page)).deck;
   await pick(page, '[data-path="houseTab"][data-value="shape"]'); await pick(page, '[data-action="house-draw"]');
-  assert.match(await page.locator('#stepContent').innerText(), /deck wall is already in place/i);
+  assert.match(await page.locator('#stepContent').innerText(), /house edge of the deck is already in place/i);
   // continue along the deck wall line past the deck (snaps onto the line), around the back, a wing toward the yard, close
   for (const [u, v] of [[16.3, .3], [16, 28.3], [-22.4, 28], [-22, -11.8], [-12, -12], [-12, .2]]) await tapUV(page, u, v);
   await tapUV(page, -8, 0); // the first corner closes it
@@ -58,7 +58,10 @@ test('draw the house from the deck wall, close it, edit it on the plan, choose t
   assert.ok(walls.includes('Deck wall') && !walls.some(w => /^Back wall/.test(w)), walls.join(' | '));
   await pick(page, '[data-action="opening-level-add"][data-value="lower"]'); await pick(page, '[data-action="opening-add"][data-value="patio"]');
   q = await intent(page); assert.equal(q.openings.at(-1).edge, 0, 'added to the deck wall by default'); assert.equal(q.openings.at(-1).level, 'lower');
-  const fw = await page.evaluate(() => [...document.querySelectorAll('#stepContent [data-action="opening-wall"]')].find(b => /^Front wall/.test(b.textContent))?.dataset.value);
+  // the wing wall beside the deck faces it (offered); the wing's front, 4 ft off to the side, does not (not offered)
+  const offered = await page.evaluate(() => [...document.querySelectorAll('#stepContent [data-action="opening-wall"]')].map(b => [b.textContent, b.dataset.value]));
+  assert.ok(!offered.some(([t]) => /^Front wall/.test(t)), offered.join(' | '));
+  const fw = offered.find(([t]) => !/^Deck wall/.test(t))?.[1]; assert.ok(fw !== undefined, offered.join(' | '));
   await pick(page, '[data-action="opening-level-add"][data-value="main"]'); await pick(page, `[data-action="opening-wall"][data-value="${fw}"]`); await pick(page, '[data-action="opening-add"][data-value="window"]');
   q = await intent(page); assert.ok(Array.isArray(q.openings.at(-1).at), 'placed on a drawn wall by position');
   m = await model(page); assert.ok(m.st.every(s => s === 'ok')); assert.equal(m.deck, deck0);

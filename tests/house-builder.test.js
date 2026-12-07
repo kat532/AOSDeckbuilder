@@ -182,3 +182,49 @@ test('older preset projects (59dedf7) still open: the preset becomes the outline
   const m = make({ ...base, house: { mode: 'full', shape: 'L-left', ext: { 0: [16, 4] }, roof: { type: 'hip', pitch: 8 } } });
   assert.ok(m.parts.some(p => p.kind === 'house-roof')); assert.ok(m.geometry.houseModel.ridges.length >= 1);
 });
+
+// Roof v2 (owner, 6 Dec 2026 "Final Corrections"): the roof must be one continuous surface. Seen from above, every point of
+// the house is covered by exactly one roof face (no holes, no overlapping planes), nothing dips below the wall tops
+// (no exposed interior), and the overhang reaches 1 ft past outside walls only.
+const ROOF_CASES = {
+  L: [[-8, 0], [22, 0], [22, 30], [-22, 30], [-22, -12], [-12, -12], [-12, 0]],
+  T: [[-8, 0], [8, 0], [8, 6], [26, 6], [26, 26], [-26, 26], [-26, 6], [-8, 6]],
+  bump: [[-24, 0], [24, 0], [24, 28], [6, 28], [6, 36], [-6, 36], [-6, 28], [-24, 28]],
+  U: [[-24, 0], [24, 0], [24, 30], [14, 30], [14, 14], [-14, 14], [-14, 30], [-24, 30]],
+  wing: [[-8, 0], [8, 0], [8, 10], [30, 10], [30, 22], [8, 22], [8, 30], [-20, 30], [-20, 0]],
+  step: [[-8, 0], [12, 0], [12, 24], [-8, 24], [-8, 30], [-30, 30], [-30, 4], [-8, 4]],
+};
+test('roof v2: L/T/bump/U/wing/step outlines in both ridge directions are covered exactly once, closed, overhang outside only', () => {
+  const inPoly = (p, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+  const segD = (p, a, b) => { const d = [b[0] - a[0], b[1] - a[1]], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / (d[0] ** 2 + d[1] ** 2))); return Math.hypot(p[0] - a[0] - t * d[0], p[1] - a[1] - t * d[1]); };
+  const dist = (p, P) => Math.min(...P.map((a, i) => segD(p, a, P[(i + 1) % P.length])));
+  for (const [name, uv] of Object.entries(ROOF_CASES)) for (const ridge of ['along', 'across']) {
+    const d = drawn(uv, ridge === 'across' ? { ridge } : {}), HW = HWof(d), R = core.gableRoof(HW.ws, HW.F, 100, ridge), T = [];
+    for (let k = 0; k < R.top.length; k += 3) T.push(R.top.slice(k, k + 3).map(v => [...HW.F.toUV([v[0], v[2]]), v[1]]));
+    const hitsE = (p, e) => T.filter(t => { const s = (a, b) => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]), d1 = s(t[0], t[1]), d2 = s(t[1], t[2]), d3 = s(t[2], t[0]); return (d1 > e && d2 > e && d3 > e) || (d1 < -e && d2 < -e && d3 < -e); });
+    // a sample exactly on a shared triangle edge touches two faces and lies inside none: count it as covered once
+    const hits = (p) => { const h = hitsE(p, 1e-7); return h.length || hitsE(p, -1e-7).length < 2 ? h : [hitsE(p, -1e-7)[0]]; };
+    const us = uv.map(p => p[0]), vs = uv.map(p => p[1]);
+    let n = 0;
+    for (let u = Math.min(...us) - 2.3; u < Math.max(...us) + 2.3; u += 0.737) for (let v = Math.min(...vs) - 2.3; v < Math.max(...vs) + 2.3; v += 0.613) {
+      const p = [u, v], inside = inPoly(p, uv), dd = dist(p, uv), h = hits(p);
+      if (inside) { assert.equal(h.length, 1, `${name}/${ridge}: house point ${p} covered by ${h.length} roof faces`); n++;
+        const t = h[0], w = (() => { const den = (t[1][1] - t[2][1]) * (t[0][0] - t[2][0]) + (t[2][0] - t[1][0]) * (t[0][1] - t[2][1]), a = ((t[1][1] - t[2][1]) * (p[0] - t[2][0]) + (t[2][0] - t[1][0]) * (p[1] - t[2][1])) / den, b = ((t[2][1] - t[0][1]) * (p[0] - t[2][0]) + (t[0][0] - t[2][0]) * (p[1] - t[2][1])) / den; return a * t[0][2] + b * t[1][2] + (1 - a - b) * t[2][2]; })();
+        assert.ok(w >= 100 - 1e-6, `${name}/${ridge}: roof above the wall tops at ${p}`); }
+      else if (dd > 0.02 && dd < 0.98) assert.equal(h.length, 1, `${name}/${ridge}: overhang at ${p} (${dd.toFixed(2)} ft out) covered once`);
+      else if (dd > 1.45) assert.equal(h.length, 0, `${name}/${ridge}: nothing beyond the overhang at ${p}`);
+    }
+    assert.ok(n > 200, name);
+    assert.ok(R.gable.length && R.fascia.length, `${name}: gable ends and fascia`);
+    // every block's ridge stays at or below the main ridge
+    assert.ok(R.blocks.every(b => b.rh <= R.blocks[0].rh + 1e-9), `${name}/${ridge}: no ridge above the main ridge`);
+  }
+});
+
+test('roof v2: an L wing in the classic layout becomes a cross gable running into the main roof up to its ridge (valley)', () => {
+  const HW = HWof(drawn(ROOF_CASES.L)), R = core.gableRoof(HW.ws, HW.F, 100, 'along'), [main, wing] = R.blocks;
+  assert.equal(main.R, 'u'); assert.equal(wing.R, 'v', 'wing ridge runs into the main block');
+  assert.deepEqual(JSON.parse(JSON.stringify(wing.ext.map(x => Math.round(x * 100) / 100 + 0))), [-22, -12, 0, 15], 'carried into the main block up to its ridge line');
+  const HW2 = HWof(drawn(ROOF_CASES.L, { ridge: 'across' })), R2 = core.gableRoof(HW2.ws, HW2.F, 100, 'across');
+  assert.equal(R2.blocks[0].R, 'v'); assert.equal(R2.blocks[1].ext, null, 'against a gable end the wing simply tucks under');
+});

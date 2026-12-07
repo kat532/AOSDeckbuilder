@@ -2099,22 +2099,82 @@ function houseOutlineUV(q,es){const h=houseCfg(q),k=primaryHouseEdge(q,es);if(!h
 // ridge so valleys form where the planes meet. Any other outline gets one gable over the whole shape. Walls are filled
 // up to the roof wherever it rises above the wall top (gable ends).
 const ROOF_PITCH=6/12,ROOF_OVERHANG=1;
+// Roof v2 (owner, 6 Dec 2026, "House Builder Final Corrections"): square-cornered outlines. The outline is split into
+// rectangles (largest first = main block, which takes the chosen ridge). Every other block hangs off the neighbour it shares
+// the most wall with: where that neighbour's ridge runs along the shared wall, the block gets a cross gable that runs into
+// the neighbour up to its ridge (valleys form where the two roofs meet); otherwise it runs along its own long side. No block
+// rises above its parent's ridge. The finished roof is the upper surface of all blocks, built cell by cell over a grid that
+// follows every block edge, ridge and overhang, so faces never overlap and never leave holes; any vertical step left
+// between two roofs and every gable end is closed with wall, and the open edges get fascia. Overhang only on outside walls.
+function gableRoofRect(ws,F,base,ridge,uv){const G=global.AOSGeometry,out={top:[],under:[],gable:[],fascia:[],step:[],ridges:[]},o=ROOF_OVERHANG,P=ROOF_PITCH,E=.02,key=x=>Math.round(x*100)/100;
+ const tri=(L,a,b,c,want)=>{const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],nn=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];L.push(...(nn[0]*want[0]+nn[1]*want[1]+nn[2]*want[2]>=0?[a,b,c]:[a,c,b]));};
+ const W3=(p,y)=>{const w=F.toW(p[0],p[1]);return [w[0],y,w[1]];},dirW=d=>[F.P.t[0]*d[0]+F.P.n[0]*d[1],0,F.P.t[1]*d[0]+F.P.n[1]*d[1]],inP=p=>pointInPolyH(p,uv);
+ const us0=[...new Set(uv.map(p=>key(p[0])))].sort((a,b)=>a-b),vs0=[...new Set(uv.map(p=>key(p[1])))].sort((a,b)=>a-b),ni=us0.length-1,nj=vs0.length-1;
+ const ins=[...Array(ni)].map((_,i)=>[...Array(nj)].map((_,j)=>inP([(us0[i]+us0[i+1])/2,(vs0[j]+vs0[j+1])/2]))),used=ins.map(r=>r.map(()=>false)),free=(i,j)=>ins[i][j]&&!used[i][j],blocks=[];
+ for(let g=0;g<80;g++){let best=null,ba=0;
+  for(let i0=0;i0<ni;i0++)for(let j0=0;j0<nj;j0++){if(!free(i0,j0))continue;let jm=nj-1;
+   for(let i1=i0;i1<ni&&free(i1,j0);i1++){let j=j0;while(j+1<=jm&&free(i1,j+1))j++;jm=j;const A=(us0[i1+1]-us0[i0])*(vs0[jm+1]-vs0[j0]);if(A>ba+1e-9){ba=A;best=[i0,i1,j0,jm];}}}
+  if(!best)break;const [i0,i1,j0,j1]=best;for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++)used[i][j]=true;blocks.push({u0:us0[i0],u1:us0[i1+1],v0:vs0[j0],v1:vs0[j1+1]});}
+ const span=(b,ax)=>ax==='u'?b.u1-b.u0:b.v1-b.v0,lo=(b,ax)=>ax==='u'?b.u0:b.v0,hi=(b,ax)=>ax==='u'?b.u1:b.v1,other=ax=>ax==='u'?'v':'u';
+ // where two blocks touch: line 'u' = a line of constant u (running along v)
+ const touch=(a,b)=>{for(const ax of ['u','v']){const at=Math.abs(hi(a,ax)-lo(b,ax))<E?hi(a,ax):Math.abs(lo(a,ax)-hi(b,ax))<E?lo(a,ax):null;if(at===null)continue;const oa=other(ax),l=Math.max(lo(a,oa),lo(b,oa)),h=Math.min(hi(a,oa),hi(b,oa));if(h-l>E)return {line:ax,at,lo:l,hi:h,len:h-l};}return null;};
+ const setRidge=(b,R,pb)=>{b.R=R;b.ci=R==='u'?1:0;const c=other(R);b.hs=span(b,c)/2;b.cm=lo(b,c)+b.hs;b.pb=pb===undefined?P:Math.min(P,pb/b.hs);b.rh=b.pb*b.hs;b.dom=[[b.u0,b.u1,b.v0,b.v1]];b.solid=[[b.u0,b.u1,b.v0,b.v1]];};
+ if(!blocks.length)return out;setRidge(blocks[0],ridge==='across'?'v':'u');const done=[blocks[0]],todo=blocks.slice(1);
+ while(todo.length){let pick=null;for(const b of todo)for(const d of done){const t=touch(b,d);if(t&&(!pick||t.len>pick.t.len+E))pick={b,d,t};}
+  if(!pick){const b=todo[0];setRidge(b,span(b,'u')>=span(b,'v')?'u':'v');todo.shift();done.push(b);continue;}
+  const {b,d:par,t}=pick,perp=t.line,along=other(t.line),attachLen=span(b,along);
+  if(par.R===along&&attachLen/2<=par.hs+E){setRidge(b,perp,par.rh);
+   // cross gable: carried into the parent up to the parent's ridge
+   const l=Math.max(lo(b,along),lo(par,along)),h=Math.min(hi(b,along),hi(par,along)),a0=Math.min(t.at,par.cm),a1=Math.max(t.at,par.cm);
+   if(a1-a0>E&&h-l>E){const r=perp==='u'?[a0,a1,l,h]:[l,h,a0,a1];b.dom.push(r);b.solid.push(r);b.ext=r;}}
+  else setRidge(b,span(b,'u')>span(b,'v')+E?'u':span(b,'v')>span(b,'u')+E?'v':perp,par.rh);
+  todo.splice(todo.indexOf(b),1);done.push(b);}
+ // overhang strips along the outside portions of each block's own walls, and corner squares where two outside walls meet
+ const cutsU=us0,cutsV=vs0;
+ for(const b of blocks){const sides=[['u',b.u0,-1],['u',b.u1,1],['v',b.v0,-1],['v',b.v1,1]];
+  for(const [ax,at,sg] of sides){const oa=other(ax),cs=[lo(b,oa),...(oa==='u'?cutsU:cutsV).filter(x=>x>lo(b,oa)+E&&x<hi(b,oa)-E),hi(b,oa)];
+   for(let k=0;k+1<cs.length;k++){const m=(cs[k]+cs[k+1])/2,pt=ax==='u'?[at+sg*.05,m]:[m,at+sg*.05];if(inP(pt))continue;const o0=Math.min(at,at+sg*o),o1=Math.max(at,at+sg*o);b.dom.push(ax==='u'?[o0,o1,cs[k],cs[k+1]]:[cs[k],cs[k+1],o0,o1]);}}
+  for(const su of [-1,1])for(const sv of [-1,1]){const cu=su<0?b.u0:b.u1,cv=sv<0?b.v0:b.v1;if(inP([cu+su*.05,cv+sv*.05])||inP([cu+su*.05,cv-sv*.05])||inP([cu-su*.05,cv+sv*.05]))continue;
+   b.dom.push([Math.min(cu,cu+su*o),Math.max(cu,cu+su*o),Math.min(cv,cv+sv*o),Math.max(cv,cv+sv*o)]);}
+  const rs=b.solid.flatMap(r=>b.R==='u'?[r[0],r[1]]:[r[2],r[3]]),rp=t=>b.R==='u'?[t,b.cm]:[b.cm,t];out.ridges.push([F.toW(...rp(Math.min(...rs))),F.toW(...rp(Math.max(...rs)))]);}
+ // the grid: every domain edge and every ridge line
+ const U=new Set(),V=new Set();for(const b of blocks){for(const r of b.dom){U.add(key(r[0]));U.add(key(r[1]));V.add(key(r[2]));V.add(key(r[3]));}(b.R==='u'?V:U).add(key(b.cm));}
+ const us=[...U].sort((a,b)=>a-b),vs=[...V].sort((a,b)=>a-b),NI=us.length-1,NJ=vs.length-1;
+ const cell=(i,j)=>{if(i<0||j<0||i>=NI||j>=NJ)return null;const c=[(us[i]+us[i+1])/2,(vs[j]+vs[j+1])/2],fs=[];
+  for(const b of blocks){if(!b.dom.some(r=>c[0]>r[0]&&c[0]<r[1]&&c[1]>r[2]&&c[1]<r[3]))continue;const s=c[b.ci]>=b.cm?1:-1,a=b.ci===0?[-b.pb*s,0]:[0,-b.pb*s];fs.push({a,k:base+b.pb*b.hs+b.pb*s*b.cm});}
+  return fs.length?{c,fs,inside:inP(c),r:[us[i],us[i+1],vs[j],vs[j+1]]}:null;};
+ const C=[...Array(NI)].map((_,i)=>[...Array(NJ)].map((_,j)=>cell(i,j))),at=(i,j)=>i<0||j<0||i>=NI||j>=NJ?null:C[i][j];
+ const env=(cl,p)=>Math.max(...cl.fs.map(f=>f.a[0]*p[0]+f.a[1]*p[1]+f.k));
+ // roof faces: in each cell, each block's plane where it is the highest
+ for(const row of C)for(const cl of row){if(!cl)continue;const [x0,x1,y0,y1]=cl.r;
+  cl.fs.forEach((f,i)=>{let poly=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
+   for(let j=0;j<cl.fs.length&&poly.length>=3;j++){if(j===i)continue;const g=cl.fs[j],d=[f.a[0]-g.a[0],f.a[1]-g.a[1]],dk=f.k-g.k;
+    if(Math.hypot(...d)<1e-9){if(dk<-1e-9||(Math.abs(dk)<=1e-9&&j<i))poly=[];continue;}poly=G.halfplane(poly,d,-dk,true);}
+   for(let k=1;k+1<poly.length;k++){const v=[poly[0],poly[k],poly[k+1]].map(p=>W3(p,f.a[0]*p[0]+f.a[1]*p[1]+f.k));tri(out.top,...v,[0,1,0]);if(!cl.inside)tri(out.under,...v.map(q=>[q[0],q[1]-.06,q[2]]),[0,-1,0]);}});}
+ // the height of the roof along a grid line on either side, split wherever either side changes plane or they cross
+ const prof=(A,B,p0,p1)=>{const P_=t=>[p0[0]+(p1[0]-p0[0])*t,p0[1]+(p1[1]-p0[1])*t],ts=new Set([0,1]);
+  for(const cl of [A,B])if(cl)for(const f of cl.fs)for(const g of cl.fs){const d0=(f.a[0]-g.a[0])*p0[0]+(f.a[1]-g.a[1])*p0[1]+f.k-g.k,d1=(f.a[0]-g.a[0])*p1[0]+(f.a[1]-g.a[1])*p1[1]+f.k-g.k;if(d0*d1<0)ts.add(d0/(d0-d1));}
+  let T=[...ts].sort((a,b)=>a-b);const h=(cl,t)=>cl?env(cl,P_(t)):null;
+  if(A&&B){const add=[];for(let k=0;k+1<T.length;k++){const e0=h(A,T[k])-h(B,T[k]),e1=h(A,T[k+1])-h(B,T[k+1]);if(e0*e1<0)add.push(T[k]+(T[k+1]-T[k])*e0/(e0-e1));}T=[...T,...add].sort((a,b)=>a-b);}
+  return T.map(t=>({p:P_(t),a:h(A,t),b:h(B,t)}));};
+ const quad=(L,p,q,lo0,hi0,lo1,hi1,want)=>{if(hi0-lo0<.005&&hi1-lo1<.005)return;const A=W3(p,lo0),B=W3(q,lo1),C2=W3(q,hi1),D=W3(p,hi0);tri(L,A,B,C2,want);tri(L,A,C2,D,want);};
+ const line=(A,B,p0,p1,nAB)=>{if(!A&&!B)return;const pr=prof(A,B,p0,p1);
+  for(let k=0;k+1<pr.length;k++){const s=pr[k],e=pr[k+1];if(Math.hypot(e.p[0]-s.p[0],e.p[1]-s.p[1])<1e-6)continue;
+   if(!A||!B){const cl=A||B,hS=A?s.a:s.b,hE=A?e.a:e.b,out_=A?nAB:[-nAB[0],-nAB[1]];quad(out.fascia,s.p,e.p,hS-.4,hS,hE-.4,hE,dirW(out_));continue;}
+   if(A.inside!==B.inside){const inA=A.inside,sh=inA?[-nAB[0]*.12,-nAB[1]*.12]:[nAB[0]*.12,nAB[1]*.12],p=[s.p[0]+sh[0],s.p[1]+sh[1]],q=[e.p[0]+sh[0],e.p[1]+sh[1]];
+    quad(out.gable,p,q,base,Math.max(base,s.a,s.b),base,Math.max(base,e.a,e.b),dirW(inA?nAB:[-nAB[0],-nAB[1]]));continue;}
+   const mid=(s.a+e.a)-(s.b+e.b);if(Math.abs(s.a-s.b)<.01&&Math.abs(e.a-e.b)<.01)continue;
+   quad(A.inside?out.gable:out.step,s.p,e.p,Math.min(s.a,s.b),Math.max(s.a,s.b),Math.min(e.a,e.b),Math.max(e.a,e.b),dirW(mid>0?nAB:[-nAB[0],-nAB[1]]));}};
+ for(let x=0;x<=NI;x++)for(let j=0;j<NJ;j++)line(at(x-1,j),at(x,j),[us[x],vs[j]],[us[x],vs[j+1]],[1,0]);
+ for(let y=0;y<=NJ;y++)for(let i=0;i<NI;i++)line(at(i,y-1),at(i,y),[us[i],vs[y]],[us[i+1],vs[y]],[1,0].reverse());
+ out.fascia.push(...out.step);out.blocks=blocks.map(b=>({R:b.R,u0:b.u0,u1:b.u1,v0:b.v0,v1:b.v1,cm:b.cm,rh:+b.rh.toFixed(3),ext:b.ext||null}));
+ return out;}
 function gableRoof(ws,F,base,ridge){const G=global.AOSGeometry,uv=ws.map(w=>F.toUV(w.a)),n=uv.length,out={top:[],under:[],gable:[],fascia:[],ridges:[]};
  const tri=(L,a,b,c,want)=>{const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],nn=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];L.push(...(nn[0]*want[0]+nn[1]*want[1]+nn[2]*want[2]>=0?[a,b,c]:[a,c,b]));};
  const W3=(p,y)=>{const w=F.toW(p[0],p[1]);return [w[0],y,w[1]];};
  const rect=uv.every((a,i)=>{const b=uv[(i+1)%n];return Math.abs(a[0]-b[0])<.02||Math.abs(a[1]-b[1])<.02;});let blocks=[];
- if(rect){const key=x=>Math.round(x*100)/100,us=[...new Set(uv.map(p=>key(p[0])))].sort((a,b)=>a-b),vs=[...new Set(uv.map(p=>key(p[1])))].sort((a,b)=>a-b),ni=us.length-1,nj=vs.length-1;
-  const ins=[...Array(ni)].map((_,i)=>[...Array(nj)].map((_,j)=>pointInPolyH([(us[i]+us[i+1])/2,(vs[j]+vs[j+1])/2],uv))),used=ins.map(r=>r.map(()=>false)),free=(i,j)=>ins[i][j]&&!used[i][j];
-  for(let g=0;g<80;g++){let best=null,ba=0;
-   for(let i0=0;i0<ni;i0++)for(let j0=0;j0<nj;j0++){if(!free(i0,j0))continue;let jm=nj-1;
-    for(let i1=i0;i1<ni&&free(i1,j0);i1++){let j=j0;while(j+1<=jm&&free(i1,j+1))j++;jm=j;const A=(us[i1+1]-us[i0])*(vs[jm+1]-vs[j0]);if(A>ba+1e-9){ba=A;best=[i0,i1,j0,jm];}}}
-   if(!best)break;const [i0,i1,j0,j1]=best;for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++)used[i][j]=true;blocks.push({u0:us[i0],u1:us[i1+1],v0:vs[j0],v1:vs[j1+1]});}
-  blocks.forEach((b,k)=>{b.R=k===0?(ridge==='across'?'v':'u'):((b.u1-b.u0)>=(b.v1-b.v0)?'u':'v');b.e={...b};});
-  // secondary blocks continue into a touching neighbour whose ridge crosses theirs, up to that ridge
-  for(const b of blocks.slice(1))for(const nb of blocks){if(nb===b||nb.R===b.R)continue;const A=b.R,lo=A==='u'?'u0':'v0',hi=A==='u'?'u1':'v1',c0=A==='u'?'v0':'u0',c1=A==='u'?'v1':'u1',mid=(nb[lo]+nb[hi])/2;
-   if(Math.min(b[c1],nb[c1])-Math.max(b[c0],nb[c0])<.5)continue;if(Math.abs(b[hi]-nb[lo])<.02)b.e[hi]=Math.max(b.e[hi],mid);if(Math.abs(b[lo]-nb[hi])<.02)b.e[lo]=Math.min(b.e[lo],mid);}
-  blocks=blocks.map(b=>({...b,poly:[[b.e.u0,b.e.v0],[b.e.u1,b.e.v0],[b.e.u1,b.e.v1],[b.e.u0,b.e.v1]],has:p=>p[0]>=b.u0-.03&&p[0]<=b.u1+.03&&p[1]>=b.v0-.03&&p[1]<=b.v1+.03,C0:b.R==='u'?b.v0:b.u0,C1:b.R==='u'?b.v1:b.u1}));}
- else{const R0=ridge==='across'?'v':'u',ci=R0==='u'?1:0;blocks=[{R:R0,poly:uv,has:()=>true,C0:Math.min(...uv.map(p=>p[ci])),C1:Math.max(...uv.map(p=>p[ci]))}];}
+ if(rect&&n>=4)return gableRoofRect(ws,F,base,ridge,uv);
+{const R0=ridge==='across'?'v':'u',ci=R0==='u'?1:0;blocks=[{R:R0,poly:uv,has:()=>true,C0:Math.min(...uv.map(p=>p[ci])),C1:Math.max(...uv.map(p=>p[ci]))}];}
  const o=ROOF_OVERHANG,pitch=ROOF_PITCH;
  for(const b of blocks){const ci=b.R==='u'?1:0,cm=(b.C0+b.C1)/2,hs=(b.C1-b.C0)/2;b.h=p=>base+pitch*(hs-Math.abs(p[ci]-cm));
   // eaves and rakes: the block outline pushed out by the overhang
@@ -2606,7 +2666,12 @@ function make(raw){if(!raw)return {intent:null,parts:[],counts:{},alerts:[],stat
  if(HW.kind==='full'){const P=HW.polyW,dk=poly;
    for(const j of q.houseEdges)if(!hws.some(w=>w.deckEdge===j))alerts.push({level:'review',code:'house-outline-mismatch',message:`Deck house wall (edge ${j+1}) is not on the house outline. The deck and its attachment are unchanged; adjust the house outline so this wall lies on it.`});
    const inside=(pt,Q)=>pointInPolyH(pt,Q)&&Q.every((a,k)=>segDist(pt,a,Q[(k+1)%Q.length])>.2);
-   if(dk.some(pt=>inside(pt,P))||P.some(pt=>inside(pt,dk)))alerts.push({level:'warning',code:'house-overlaps-deck',message:'The house outline runs into the deck. The deck is unchanged; move or resize the house wing, bump-out or extensions.'});}
+   if(dk.some(pt=>inside(pt,P))||P.some(pt=>inside(pt,dk)))alerts.push({level:'warning',code:'house-overlaps-deck',message:'The house outline runs into the deck. The deck is unchanged; move or resize the house wing, bump-out or extensions.'});
+   // A deck edge the drawn house runs along is only a drawing reference: its ledger, framing and railing are never
+   // changed. If it still carries railing (it is not one of the deck's house walls), flag it for review.
+   for(const e of es){if(q.houseEdges.includes(e.i)||!q.railEdges.includes(e.i)||e.len<1)continue;const on=hws.some(w=>{const off=pt=>(pt[0]-w.a[0])*w.n[0]+(pt[1]-w.a[1])*w.n[1],al=pt=>(pt[0]-w.a[0])*w.t[0]+(pt[1]-w.a[1])*w.t[1];
+     return Math.abs(off(e.a))<.3&&Math.abs(off(e.b))<.3&&Math.min(al(e.a),al(e.b))<w.len-.5&&Math.max(al(e.a),al(e.b))>.5;});
+    if(on)alerts.push({level:'review',code:'house-wall-on-railing',message:`The house wall runs along deck edge ${e.i+1}, which still has railing. Nothing on the deck was changed: if this edge is fastened to the house, add it as a house wall on Walls & doors (that also sets its ledger); otherwise move the house wall off the deck edge.`});}}
  for(const o of okW)if(o.level==='lower'&&(q.ledgerEdges||[]).length){const w=hws[o.edge],de=HW.kind==='full'?w.deckEdge:w.i;if(de!==undefined&&q.supportMode==='ledger'&&q.ledgerEdges.includes(de)){
    const e=es[de],c=[w.mid[0]+w.t[0]*o.offset,w.mid[1]+w.t[1]*o.offset],s0=(c[0]-e.mid[0])*e.t[0]+(c[1]-e.mid[1])*e.t[1];
    if(Math.abs(s0)<e.len/2+o.width/2)alerts.push({level:'review',code:'lower-opening-under-ledger',message:`Lower-level ${OPENING_TYPES[o.type].label.toLowerCase()} below the deck ledger on edge ${de+1}: AOS reviews the ledger attachment over the opening (header/rim). The deck is unchanged.`});}}
@@ -5590,7 +5655,7 @@ function updateHeader(){
  }
  $('planCanvas').classList.toggle('visible',state.view==='2d');$('glCanvas').classList.toggle('visible',state.view==='3d');
  const tips=['Tap a measurement to edit exact length · drag edges or corners','Tap deck edges to add or remove house walls','Add & select multiple stairs · drag to reposition','Choose layout; drag dividers to position','Select decking and accent finishes','Tap deck edges or stair sides for railings','STEP 3 · Choose dropped/flush beams and ledger/freestanding support','Orbit to inspect; frame stays under the decking','Add a patio or walkway · drag to move it · drag its round handle to resize'];
- $('viewTip').textContent=state.freeDraw?'90° Locked by default · Finish Shape or green dot':state.view==='2d'&&state.intent&&state.plan.moveView?'MOVE VIEW selected · drag to move the plan · nothing on the plan changes · tap Edit to make changes':state.view==='3d'?(renderer3d.panMode?'MOVE selected · drag to shift view · pinch to zoom':'ROTATE selected · drag to orbit · two fingers to move/zoom'):state.intent?(state.step===5&&state.railTab==='finish'?'Tap a railed edge to give it its own finish':state.step===8&&state.intent.surfaces?.length?'Drag a patio or walkway to move it · drag its round handle to resize':state.step===1&&state.houseTab==='look'?'Siding and color show in the 3D view':tips[state.step]):'Select a shape to begin';
+ $('viewTip').textContent=state.step===1&&state.houseTab==='shape'&&state.view==='2d'&&!state.plan?.moveView?(state.houseDraw?'Tap house corners · they snap to deck edges and corners · tap the green first corner to close':'Drag a house corner or wall · tap a wall length to type it'):state.freeDraw?'90° Locked by default · Finish Shape or green dot':state.view==='2d'&&state.intent&&state.plan.moveView?'MOVE VIEW selected · drag to move the plan · nothing on the plan changes · tap Edit to make changes':state.view==='3d'?(renderer3d.panMode?'MOVE selected · drag to shift view · pinch to zoom':'ROTATE selected · drag to orbit · two fingers to move/zoom'):state.intent?(state.step===5&&state.railTab==='finish'?'Tap a railed edge to give it its own finish':state.step===8&&state.intent.surfaces?.length?'Drag a patio or walkway to move it · drag its round handle to resize':state.step===1&&state.houseTab==='look'?'Siding and color show in the 3D view':tips[state.step]):'Select a shape to begin';
  if(state.view==='3d')renderer3d.draw();else planDraw();
 }
 const seg=(path,opts,cur)=>`<div class="seg">${opts.map(([v,t])=>`<button type="button" data-path="${path}" data-value="${v}" class="${String(v)===String(cur)?'selected':''}">${t}</button>`).join('')}</div>`;
@@ -6676,7 +6741,7 @@ function sidingPreview(style,hex){const L=style==='brick'?'#e9e4dc':'rgba(0,0,0,
  return `<svg class="siding-preview" viewBox="0 0 64 34" width="64" height="34" aria-hidden="true"><rect width="64" height="34" fill="${hex}"/><g stroke="${L}" stroke-width="1">${lines.join('')}</g><rect width="64" height="34" fill="none" stroke="#0003"/></svg>`;}
 // House Builder panel (owner, 6 Dec 2026). Quick House: the walls on the deck's house edges, each extendable past the
 // deck; Full House Outline: a simple footprint with a roof. Both: 1 or 2 stories. Nothing here changes the deck.
-function setHouse(mut,msg){state.openingWall=null;const q=structuredClone(state.intent);const h=q.house?structuredClone(q.house):{mode:'quick'};mut(h);q.house=h;setProject(q);if(msg)toast(msg);renderPanel();if(state.step===1)fit2d();else planDraw();}
+function setHouse(mut,msg){state.openingWall=null;if(state.houseWall!=null&&!(state.intent.house?.outline||[]).length)state.houseWall=null;const q=structuredClone(state.intent);const h=q.house?structuredClone(q.house):{mode:'quick'};mut(h);q.house=h;setProject(q);if(msg)toast(msg);renderPanel();if(state.step===1)fit2d();else planDraw();}
 function houseThumb(kind){const S='stroke="#2d3742" stroke-width="2" fill="#e7e2d6"',D='fill="#b98b5e" stroke="#7a5532" stroke-width="1.5"';
  const shapes={rect:`<rect x="10" y="6" width="44" height="24" ${S}/>`,'L-left':`<path d="M10 6h44v24H26v10H10z" ${S}/>`,'L-right':`<path d="M10 6h44v34H38V30H10z" ${S}/>`,bump:`<path d="M10 6h44v24H40v6H24v-6H10z" ${S}/>`,
   quick:`<line x1="6" y1="22" x2="58" y2="22" stroke="#2d3742" stroke-width="4"/>`,full:`<path d="M10 22l22-14 22 14v18H10z" ${S}/>`,
@@ -6696,6 +6761,19 @@ const HSNAP=.75;
 function houseCtx(q=state.intent){const es=core.edges(core.polygon(q)),F=core.houseFrame(q,es),seed=core.houseSeed(q,es);return {q,es,F,seed,poly:core.polygon(q)};}
 function houseSnap(pt,{prev=null,align=[],C=houseCtx()}={}){const F=C.F;if(!F)return {p:pt,kind:null};
  for(const c of C.poly)if(Math.hypot(c[0]-pt[0],c[1]-pt[1])<HSNAP)return {p:[c[0],c[1]],kind:'corner'};
+ // Final Corrections (owner, 6 Dec 2026): walls also snap onto ANY deck edge, and onto its line where a wall carries on
+ // past the deck, so a house can follow an L or T deck around its corners with no gap. Snapping is drawing only: the
+ // deck's house walls, ledgers and framing never change.
+ {const off=(e,p)=>(p[0]-e.a[0])*e.n[0]+(p[1]-e.a[1])*e.n[1],al=(e,p)=>(p[0]-e.a[0])*e.t[0]+(p[1]-e.a[1])*e.t[1];let best=null;
+  for(const e of C.es){const d=Math.abs(off(e,pt)),a=al(e,pt),on=a>-.05&&a<e.len+.05;if(d>=HSNAP)continue;const sc=d+(on?0:.3);if(!best||sc<best.sc)best={e,sc,on};}
+  if(best){const e=best.e,a0=C.seed?F.toUV(C.seed.pts[0]):[0,0],U=F.toUV(e.a),V=F.toUV(e.b),raw=[pt[0]-e.n[0]*off(e,pt),pt[1]-e.n[1]*off(e,pt)],R=F.toUV(raw);
+   // along the deck line, the same 6 in. grid as the rest of the house (from the first house corner)
+   let P;if(Math.abs(U[1]-V[1])<1e-3)P=F.toW(a0[0]+Math.round((R[0]-a0[0])*2)/2,U[1]);else if(Math.abs(U[0]-V[0])<1e-3)P=F.toW(U[0],a0[1]+Math.round((R[1]-a0[1])*2)/2);else{const g=Math.round(al(e,raw)*2)/2;P=[e.a[0]+e.t[0]*g,e.a[1]+e.t[1]*g];}
+   const ga=al(e,P),kind=ga>-.05&&ga<e.len+.05?'deck':'deckline';
+   if(!prev||Math.abs(off(e,prev))<.02)return {p:P.map(x=>+x.toFixed(4)),kind};
+   // from a corner off this line: keep the wall square (in the house frame) and stop exactly on the deck edge line
+   const A=F.toUV(prev),B=F.toUV(pt),dir=Math.abs(B[0]-A[0])>=Math.abs(B[1]-A[1])?[1,0]:[0,1],d0=F.toW(A[0]+dir[0],A[1]+dir[1]),w=[d0[0]-prev[0],d0[1]-prev[1]],den=w[0]*e.n[0]+w[1]*e.n[1];
+   if(Math.abs(den)>1e-6){const k=-off(e,prev)/den,X=[prev[0]+w[0]*k,prev[1]+w[1]*k];if(Math.hypot(X[0]-pt[0],X[1]-pt[1])<HSNAP*2){const a=al(e,X);return {p:X.map(x=>+x.toFixed(4)),kind:a>-.05&&a<e.len+.05?'deck':'deckline'};}}}}
  let [u,v]=F.toUV(pt),kind=null,su=false,sv=false;const a0=C.seed?F.toUV(C.seed.pts[0]):[0,0];
  if(Math.abs(v)<HSNAP){v=0;sv=true;kind='deck';}
  for(const a of align){const A=F.toUV(a);if(!su&&Math.abs(u-A[0])<HSNAP){u=A[0];su=true;kind=kind||'align';}if(!sv&&Math.abs(v-A[1])<HSNAP){v=A[1];sv=true;kind=kind||'align';}}
@@ -6709,12 +6787,16 @@ function outlineProblem(q,P){const G=window.AOSGeometry;if(P.length<3)return 'Dr
  if(Math.abs(G.area(P))<40)return 'That house is too small (under 40 sq ft).';
  const deck=core.polygon(q),inside=(pt,Q)=>{let c=false;for(let i=0,j=Q.length-1;i<Q.length;j=i++){const a=Q[i],b=Q[j];if((a[1]>pt[1])!==(b[1]>pt[1])&&pt[0]<(b[0]-a[0])*(pt[1]-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;};
  const cen=deck.reduce((a,p)=>[a[0]+p[0]/deck.length,a[1]+p[1]/deck.length],[0,0]);if(inside(cen,P))return 'The house would cover the deck. Draw it on the house side of the deck wall.';
+ const sd=(p,a,b)=>{const ab=[b[0]-a[0],b[1]-a[1]],l=ab[0]*ab[0]+ab[1]*ab[1]||1,t=Math.max(0,Math.min(1,((p[0]-a[0])*ab[0]+(p[1]-a[1])*ab[1])/l));return Math.hypot(p[0]-a[0]-ab[0]*t,p[1]-a[1]-ab[1]*t);},deep=(pt,Q)=>inside(pt,Q)&&Q.every((a,k)=>sd(pt,a,Q[(k+1)%Q.length])>.2);
+ if(deck.some(pt=>deep(pt,P))||P.some(pt=>deep(pt,deck)))return 'That wall would run into the deck. Keep the house walls on or behind the deck edges.';
  const q2={...q,house:{...(q.house||{}),mode:'full',outline:P}},es=core.edges(deck),H=core.houseWallSet(q2,es);
  if(q.houseEdges.some(j=>!H.ws.some(w=>w.deckEdge===j)))return 'The deck house wall must stay on the house outline.';return null;}
 function houseDrawStart(){const C=houseCtx();if(!C.seed){toast('Add a house wall on Walls & doors first.');return;}state.houseDraw={pts:C.seed.pts.map(p=>[...p]),seedN:C.seed.pts.length};state.houseHover=null;state.houseCorner=null;
- if(state.view!=='2d')changeView('2d');renderPanel();fit2d();updateHeader();toast('The deck wall is in place (green). Tap the house corners around the back; tap the first corner or Finish to close.');}
+ if(state.view!=='2d')changeView('2d');renderPanel();fit2d();updateHeader();toast('The house edge of the deck is in place (green). Tap the house corners; they snap to the deck edges. Tap the first corner or Finish to close.');}
+const houseCloseTol=()=>Math.max(1,(window.innerWidth<801?26:18)/(state.plan?.scale||10));
+const houseNearClose=pt=>{const D=state.houseDraw;return !!D&&D.pts.length>D.seedN&&Math.hypot(pt[0]-D.pts[0][0],pt[1]-D.pts[0][1])<houseCloseTol();};
 function houseDrawTap(pt){const D=state.houseDraw,C=houseCtx(),first=D.pts[0],last=D.pts.at(-1);
- if(D.pts.length>D.seedN&&Math.hypot(pt[0]-first[0],pt[1]-first[1])<1){houseDrawFinish();return;}
+ if(houseNearClose(pt)){houseDrawFinish();return;}
  const S=houseSnap(pt,{prev:last,align:D.pts,C});if(Math.hypot(S.p[0]-last[0],S.p[1]-last[1])<.5){toast('Move at least 6 in. from the last corner.');return;}
  if(Math.hypot(S.p[0]-first[0],S.p[1]-first[1])<.05&&D.pts.length>D.seedN){houseDrawFinish();return;}
  const hit=shapeOps.pathCrossing(D.pts,S.p);if(hit>=0){toast('That wall would cross another wall. Tap somewhere else, or undo a corner.');return;}
@@ -6747,20 +6829,30 @@ function houseThumb(kind){const S='stroke="#2d3742" stroke-width="2" fill="#e7e2
  const shapes={along:`<path d="M8 26l24-16 24 16z" ${S}/><rect x="12" y="26" width="40" height="10" ${S}/><line x1="12" y1="18" x2="52" y2="18" stroke="#c32e3c" stroke-width="2" stroke-dasharray="3 2"/>`,
   across:`<path d="M18 30l14-22 14 22z" ${S}/><rect x="18" y="30" width="28" height="8" ${S}/><line x1="32" y1="6" x2="32" y2="30" stroke="#c32e3c" stroke-width="2" stroke-dasharray="3 2"/>`};
  return `<svg viewBox="0 0 64 44" width="64" height="44" aria-hidden="true">${shapes[kind]||''}<rect x="20" y="38" width="24" height="5" ${D}/></svg>`;}
+function houseDimAt(p){const B=state.houseDimBoxes;if(!B||!B.length)return null;const c=xy(...p);for(const b of B)if(c[0]>=b.x-3&&c[0]<=b.x+b.w+3&&c[1]>=b.y-3&&c[1]<=b.y+b.h+3)return b.i;return null;}
+function houseWallLenPanel(P){const i=state.houseWall;if(!Number.isInteger(i)||i>=P.length)return '';const a=P[i],b=P[(i+1)%P.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);
+ return `<div class="editor-panel edge-length-panel selected-item"><div class="editor-head">WALL ${i+1}<span>now ${exactEdgeLabel(L)}</span></div><label class="edge-length-input">Set exact length of this wall (feet / inches)<input data-house-len value="${exactEdgeLabel(L)}" inputmode="text" aria-label="Exact wall length in feet and inches"></label><div class="editor-actions"><button type="button" class="primary" data-action="house-wall-length">✓ Apply Length</button><button type="button" data-action="house-wall-done">Done</button></div><div class="editor-tip">The next wall moves to keep the house square; walls on the deck stay put.</div></div>`;}
+// Exact wall length: move the wall after it (or, if that one is held by the deck, the wall before it) along this wall.
+function houseWallLength(i,L){const P=houseOutlineNow().map(v=>[...v]),n=P.length,j=(i+1)%n,a=P[i],b=P[j],len=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!(L>=1)){toast('Enter a length of at least 1 ft.');return false;}
+ const t=[(b[0]-a[0])/len,(b[1]-a[1])/len],d=L-len;if(Math.abs(d)<1e-4)return true;const C=houseCtx(),held=p=>C.q.houseEdges.some(k=>{const e=C.es[k],o=(p[0]-e.a[0])*e.n[0]+(p[1]-e.a[1])*e.n[1],al=(p[0]-e.a[0])*e.t[0]+(p[1]-e.a[1])*e.t[1];return Math.abs(o)<.02&&al>-.02&&al<e.len+.02;});
+ const fwd=()=>{const Q=P.map(v=>[...v]),k=(j+1)%n;for(const m of [j,k])Q[m]=[Q[m][0]+t[0]*d,Q[m][1]+t[1]*d];return {Q,moved:[P[j],P[k]]};},back=()=>{const Q=P.map(v=>[...v]),h=(i-1+n)%n;for(const m of [i,h])Q[m]=[Q[m][0]-t[0]*d,Q[m][1]-t[1]*d];return {Q,moved:[P[i],P[h]]};};
+ for(const c of [fwd(),back()]){if(c.moved.some(held))continue;const Q=cleanOutline(c.Q);if(!outlineProblem(state.intent,Q))return houseEditCommit(Q,`Wall set to ${exactEdgeLabel(L)}.`);}
+ toast('That length would pull the house off the deck or cross another wall. Try another length, or drag a corner.');return false;}
 function renderHouseShapePanel(q){const h=q.house||{},P=houseOutlineNow(q),D=state.houseDraw,st=h.stories||1;
- if(!q.houseEdges.length)return `<div class="editor-panel"><div class="editor-tip">This deck is freestanding. Add a house wall on Walls &amp; doors first; the house is drawn from it.</div></div>`;
+ if(!q.houseEdges.length)return `<div class="editor-panel house-shape-panel"><div class="editor-head">HOUSE<span>not attached yet</span></div><div class="editor-tip"><b>First, mark where the deck meets the house.</b> On <b>Walls &amp; doors</b>, tap the red <b>+</b> on each deck edge that sits against the house. Those edges attach the house; drawing starts from them.</div><div class="editor-actions"><button type="button" class="primary" data-action="house-go-walls">Mark house edges</button></div></div>`;
  const stories=`<p class="group-title">Stories above the deck</p><div class="seg">${[1,2].map(n=>`<button type="button" data-action="house-stories" data-value="${n}" class="${st===n?'selected':''}" aria-pressed="${st===n}">${n===1?'1 story':'2 stories'}</button>`).join('')}</div><div class="editor-tip">A lower (walkout) level under the deck is always available for doors and windows.</div>`;
  if(D)return `<div class="editor-panel house-shape-panel"><div class="editor-head">DRAWING THE HOUSE<span>${D.pts.length-1} wall${D.pts.length-1===1?'':'s'} so far</span></div>
-  <div class="editor-tip"><b>The deck wall is already in place</b> (green). Tap each house corner around the back. Corners snap square, to the deck corners and wall line, and line up with other corners. Tap the <b>first corner</b> or <b>Finish</b> to close.</div>
+  <div class="editor-tip"><b>The house edge of the deck is already in place</b> (green). Tap each house corner. Corners snap square, onto any deck edge or corner (dashed green), in line with deck edges and with other corners, so walls can follow the deck, turn corners and run past it. Tap the <b>first corner</b> (green ring) or <b>Finish</b> to close.</div>
   <div class="editor-actions"><button data-action="house-draw-finish" class="primary">✓ Finish house</button><button data-action="house-draw-undo" ${D.pts.length<=D.seedN?'disabled':''}>↶ Undo corner</button><button data-action="house-draw-cancel">Cancel</button></div></div>`;
  if(!P)return `<div class="editor-panel house-shape-panel"><div class="editor-head">HOUSE<span>wall behind the deck</span></div>
-  <div class="editor-tip">Draw the outside of the house on the plan. Its wall on the deck is placed for you, so the house connects exactly; walls and a gable roof are built automatically.</div>
+  <div class="editor-tip">Draw the outside of the house on the plan. Drawing starts from the deck's house edge${q.houseEdges.length>1?'s':''} (${q.houseEdges.map(j=>'edge '+(j+1)).join(', ')}, marked on Walls &amp; doors), so the house connects exactly; walls and a gable roof are built automatically.</div>
+  <div class="editor-tip">Drawing the house never changes the deck: its ledger, framing, stairs and railings stay as they are.</div>
   <div class="editor-actions"><button data-action="house-draw" class="primary">✎ Draw the house</button></div>${stories}</div>`;
  const sel=Number.isInteger(state.houseCorner)&&state.houseCorner<P.length?state.houseCorner:null,rid=h.ridge==='across'?'across':'along';
  const al=(state.model.alerts||[]).filter(a=>/^house-/.test(a.code||''));
  return `<div class="editor-panel house-shape-panel"><div class="editor-head">HOUSE OUTLINE<span>${P.length} walls · ${st===2?'2 stories':'1 story'}</span></div>
-  <div class="editor-tip">Edit on the plan: <b>drag a corner</b>, tap <b>+</b> on a wall to add a corner, or tap a corner to select it. The wall on the deck stays attached.</div>
-  ${sel!==null?`<div class="acc-section"><b>Corner ${sel+1}</b><button type="button" class="linkish" data-action="house-corner-delete">Delete corner</button></div>`:''}
+  <div class="editor-tip">Edit on the plan: <b>tap a wall length</b> to type it exactly, <b>drag a corner or wall</b>, tap <b>+</b> on a wall to add a corner, or tap a corner to select it. The wall on the deck stays attached.</div>
+  ${houseWallLenPanel(P)}${sel!==null?`<div class="acc-section"><b>Corner ${sel+1}</b><button type="button" class="linkish" data-action="house-corner-delete">Delete corner</button></div>`:''}
   <p class="group-title">Roof</p><div class="rail-cards rail-types">${[['along','Ridge along the deck wall','Gables face the sides'],['across','Gable faces the deck','Ridge runs away from the deck']].map(([v,t,sub])=>`<button type="button" class="rail-card${rid===v?' selected':''}" data-action="roof-ridge" data-value="${v}" aria-pressed="${rid===v}">${houseThumb(v)}<b>${t}</b><small>${sub}</small></button>`).join('')}</div>
   ${stories}${al.map(a=>`<div class="opening-warn">⚠ ${esc(a.message)}</div>`).join('')}
   <div class="editor-actions"><button data-action="house-draw">✎ Redraw house</button><button data-action="house-remove" class="danger">Remove outline</button><button data-action="house-see-3d">See it in 3D</button></div></div>`;}
@@ -6840,10 +6932,14 @@ const HWset=(q=state.intent)=>core.houseWallSet(q,core.edges(core.polygon(q)));
 const hwIds=H=>H.qh.houseEdges.filter(i=>H.ws[i]);
 // Doors/windows go on walls that face, touch or are near the deck (owner, 6 Dec 2026): a wall on a deck house edge,
 // one that shares a corner with it, or one within 10 ft of the deck.
+// Final Corrections: doors and windows only on walls facing or immediately next to the deck: the deck's house walls,
+// walls that share a corner with one, and walls that face the deck within 4 ft of it.
 function hwNearDeck(H,i){const w=H.ws[i];if(!w)return false;if(H.kind!=='full'||w.deckEdge!==undefined)return true;const deck=core.polygon(state.intent);
  if(H.ws.some(x=>x.deckEdge!==undefined&&[x.a,x.b].some(p=>[w.a,w.b].some(r=>Math.hypot(p[0]-r[0],p[1]-r[1])<.05))))return true;
  const sd=(p,a,b)=>{const ab=[b[0]-a[0],b[1]-a[1]],l=ab[0]*ab[0]+ab[1]*ab[1]||1,t=Math.max(0,Math.min(1,((p[0]-a[0])*ab[0]+(p[1]-a[1])*ab[1])/l));return Math.hypot(p[0]-a[0]-ab[0]*t,p[1]-a[1]-ab[1]*t);};
- for(let k=0;k<=Math.ceil(w.len);k++){const t=k/Math.max(1,Math.ceil(w.len)),p=[w.a[0]+(w.b[0]-w.a[0])*t,w.a[1]+(w.b[1]-w.a[1])*t];if(deck.some((a,j)=>sd(p,a,deck[(j+1)%deck.length])<10))return true;}return false;}
+ const near=(p,a,b)=>{const ab=[b[0]-a[0],b[1]-a[1]],l=ab[0]*ab[0]+ab[1]*ab[1]||1,t=Math.max(0,Math.min(1,((p[0]-a[0])*ab[0]+(p[1]-a[1])*ab[1])/l));return [a[0]+ab[0]*t,a[1]+ab[1]*t];};
+ for(let k=0;k<=Math.ceil(w.len);k++){const t=k/Math.max(1,Math.ceil(w.len)),p=[w.a[0]+(w.b[0]-w.a[0])*t,w.a[1]+(w.b[1]-w.a[1])*t];
+  for(let j=0;j<deck.length;j++){const c=near(p,deck[j],deck[(j+1)%deck.length]),d=Math.hypot(c[0]-p[0],c[1]-p[1]);if(d<4&&(d<.05||((c[0]-p[0])*-w.n[0]+(c[1]-p[1])*-w.n[1])/d>.5))return true;}}return false;}
 const wRange=(H,i)=>core.openingRange(H.qh,H.ws,i);
 function hwName(H,i){const w=H.ws[i];if(!w)return 'no wall';if(w.role)return core.ROLE_NAMES[w.role]+(w.deckEdge!==undefined?' (deck)':'');
  if(H.kind==='full'&&!w.role){if(w.deckEdge!==undefined)return 'Deck wall'+(H.ws.filter(x=>x.deckEdge!==undefined).length>1?` (edge ${w.deckEdge+1})`:'');
@@ -7517,7 +7613,7 @@ function renderPanelNow(){const s=state.step,q=state.intent;{const pn=$('product
  if(s===1&&q){html=`${seg('houseTab',[['walls','Walls & doors'],['shape','House & roof'],['look','Siding & color']],state.houseTab)}`;
    if(state.houseTab==='look')html+=renderHouseLookPanel(q);
    else if(state.houseTab==='shape')html+=renderHouseShapePanel(q);
-   else html+=`<div class="compact-intro">Tap any deck edge to add/remove a house wall. Multiple sides are allowed.</div><div class="field-row">${input('height','DECK HEIGHT',q.height,.5,16,.25)}<div class="summary-card"><strong>${q.houseEdges.length} house side${q.houseEdges.length===1?'':'s'}</strong><span>${q.houseEdges.length?'Attached concept':'Freestanding'}</span></div></div><div class="compact-status">Red edges = house · Tap an edge again to remove</div>${renderOpeningsPanel(q)}`;}
+   else html+=`<div class="compact-intro">Tap the red <b>+</b> on each deck edge that sits against the house. These edges attach the deck to the house (ledger) and are where the house is drawn from on <b>House &amp; roof</b>. Multiple sides are allowed.</div><div class="field-row">${input('height','DECK HEIGHT',q.height,.5,16,.25)}<div class="summary-card"><strong>${q.houseEdges.length} house side${q.houseEdges.length===1?'':'s'}</strong><span>${q.houseEdges.length?'Attached concept':'Freestanding'}</span></div></div><div class="compact-status">Red edges = house · Tap an edge again to remove</div>${renderOpeningsPanel(q)}`;}
  if(s===2&&q)html=renderStairPanel(q);
  // V5.3 C2: patios and walkways have their own step (moved unchanged from House & Height).
  if(s===8&&q)html=renderSurfacesPanel(q);
@@ -7892,7 +7988,7 @@ $('stepContent').addEventListener('click',e=>{const b=e.target.closest('button')
  if(act==='open-existing'){openProjects();return;}
  if(act==='house-see-3d'){changeView('3d');return;}
  // House Builder actions (owner, 6 Dec 2026; simplified: draw / edit outline, ridge direction, stories)
- if(act==='house-draw'){houseDrawStart();return;}
+ if(act==='house-draw'){state.houseWall=null;houseDrawStart();return;}if(act==='house-go-walls'){state.houseTab='walls';state.houseDraw=null;renderPanel();planDraw();return;}if(act==='house-wall-length'){const f=$('stepContent').querySelector('input[data-house-len]'),L=f&&parseExactEdgeLength(f.value);if(f&&houseWallLength(state.houseWall,L))renderPanel();return;}if(act==='house-wall-done'){state.houseWall=null;renderPanel();planDraw();return;}
  if(act==='house-draw-finish'){houseDrawFinish();return;}
  if(act==='house-draw-undo'){const D=state.houseDraw;if(D&&D.pts.length>D.seedN){D.pts.pop();renderPanel();planDraw();}return;}
  if(act==='house-draw-cancel'){state.houseDraw=null;state.houseHover=null;renderPanel();planDraw();updateHeader();return;}
@@ -8096,9 +8192,9 @@ $('stepContent').addEventListener('input',e=>{
  const apply=$('stepContent').querySelector('[data-action="apply-corner"]');if(apply)apply.disabled=!state.pendingCornerResult;
  planDraw();
 });
-$('stepContent').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input[data-edge-field="length"]')){e.preventDefault();updateEdgeDimension(e.target.value);}});
+$('stepContent').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input[data-edge-field="length"]')){e.preventDefault();updateEdgeDimension(e.target.value);}if(e.key==='Enter'&&e.target.matches('input[data-house-len]')){e.preventDefault();if(houseWallLength(state.houseWall,parseExactEdgeLength(e.target.value)))renderPanel();}});
 $('stepContent').addEventListener('change',e=>{const slider=e.target.closest('input[data-corner-slider]');if(slider){renderPanel();planDraw();return;}
- const ef=e.target.closest('input[data-edge-field]');if(ef)return; // Apply button controls exact measurement changes.
+ const ef=e.target.closest('input[data-edge-field],input[data-house-len]');if(ef)return; // Apply button controls exact measurement changes.
  const lf=e.target.closest('input[data-l-leg-field]');if(lf){
    const q=structuredClone(state.intent),v=shapeOps.feet(lf.value);
    if(q.shape!=='L'||!Number.isFinite(v)){toast('Enter a valid feet-and-inches measurement.');renderPanel();return;}
@@ -8708,26 +8804,33 @@ function screenAt(p){const sel=state.pvSelType==='divider'?state.privacyScreen:n
 function accDeckAt(p){const d=accOf(state.intent).deckLights,r=12/state.plan.scale;let best=null;for(const x of d){const dd=Math.hypot(x.x-p[0],x.z-p[1]);if(dd<r&&(!best||dd<best.d))best={id:x.id,d:dd};}return best;}
 // House Builder in plan (owner, 6 Dec 2026): the full house footprint (light fill, walls outlined, roof ridge dashed) or
 // the Quick House wall extensions past the deck, drawn under the deck so 2D matches 3D. Doors/windows draw as before.
-function drawPlanHouse(q,model){const H=HWset(q),hm=model.geometry.houseModel,drag=state.plan.drag;ctx.save();
+function drawPlanHouse(q,model){const H=HWset(q),hm=model.geometry.houseModel,drag=state.plan.drag;ctx.save();if(!drag)state.houseDimBoxes=[];
  if(H.kind==='full'&&!state.houseDraw){const P=drag?.type==='hcorner'||drag?.type==='hwall'?drag.pts:H.polyW;ctx.beginPath();P.forEach((v,i)=>{const pt=xy(...v);i?ctx.lineTo(...pt):ctx.moveTo(...pt);});ctx.closePath();ctx.fillStyle='#ece7dc';ctx.fill();ctx.lineWidth=Math.max(2,state.plan.scale*.35);ctx.strokeStyle='#5d6268';ctx.stroke();
   if(hm&&drag?.type!=='hcorner'&&drag?.type!=='hwall'){ctx.setLineDash([6,5]);ctx.lineWidth=1.3;ctx.strokeStyle='#8c8f93';for(const [a,b] of hm.ridges){ctx.beginPath();ctx.moveTo(...xy(...a));ctx.lineTo(...xy(...b));ctx.stroke();}ctx.setLineDash([]);}
   const cx=P.reduce((a,v)=>a+v[0],0)/P.length,cz=P.reduce((a,v)=>a+v[1],0)/P.length,c=xy(cx,cz);ctx.fillStyle='#6b6f74';ctx.font='800 11px system-ui';ctx.textAlign='center';ctx.fillText('HOUSE',c[0],c[1]);
   if(state.step===1&&state.houseTab==='shape'){for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],m=xy((a[0]+b[0])/2,(a[1]+b[1])/2);if(Math.hypot(b[0]-a[0],b[1]-a[1])>2){ctx.beginPath();ctx.arc(m[0],m[1],7,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#5d6268';ctx.stroke();ctx.fillStyle='#5d6268';ctx.font='800 11px system-ui';ctx.textBaseline='middle';ctx.fillText('+',m[0],m[1]+.5);}}
    P.forEach((v,i)=>{const c2=xy(...v),on=i===state.houseCorner||drag?.type==='hcorner'&&drag.i===i;ctx.beginPath();ctx.arc(c2[0],c2[1],on?8:6,0,Math.PI*2);ctx.fillStyle=on?'#c32e3c':'#ffffff';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#c32e3c';ctx.stroke();});
-   if((drag?.type==='hcorner'||drag?.type==='hwall')&&drag.kind){const c2=xy(...drag.pts[drag.i]);ctx.font='700 10px system-ui';ctx.fillStyle='#1f7a4d';ctx.textAlign='left';ctx.fillText(drag.kind==='corner'?'✓ on deck corner':drag.kind==='deck'?'✓ on deck wall line':'✓ lined up',c2[0]+12,c2[1]-10);}}}
+   if((drag?.type==='hcorner'||drag?.type==='hwall')&&drag.kind){const c2=xy(...drag.pts[drag.i]);ctx.font='700 10px system-ui';ctx.fillStyle='#1f7a4d';ctx.textAlign='left';ctx.fillText(drag.kind==='corner'?'✓ on deck corner':drag.kind==='deck'?'✓ on deck edge':drag.kind==='deckline'?'✓ in line with deck edge':'✓ lined up',c2[0]+12,c2[1]-10);}
+   // wall lengths: tap one to type an exact length
+   if(!drag){state.houseDimBoxes=[];ctx.font='700 11px system-ui';ctx.textBaseline='middle';
+    for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<3)continue;const w=H.ws[i],m=[(a[0]+b[0])/2,(a[1]+b[1])/2],o=w?[-w.n[0],-w.n[1]]:[0,0],c3=xy(m[0],m[1]),c4=xy(m[0]+o[0],m[1]+o[1]),d=[c4[0]-c3[0],c4[1]-c3[1]],dl=Math.hypot(...d)||1,txt=fmt(L)+' ✎',tw=ctx.measureText(txt).width+12,gap=16+Math.abs(d[0]/dl)*tw/2+Math.abs(d[1]/dl)*9,pt=[c3[0]+d[0]/dl*gap,c3[1]+d[1]/dl*gap];
+     const sel=state.houseWall===i;ctx.fillStyle=sel?'#c32e3c':'#fff';ctx.strokeStyle='#c32e3c';ctx.lineWidth=1.3;ctx.beginPath();ctx.roundRect?ctx.roundRect(pt[0]-tw/2,pt[1]-9,tw,18,5):ctx.rect(pt[0]-tw/2,pt[1]-9,tw,18);ctx.fill();ctx.stroke();
+     ctx.fillStyle=sel?'#fff':'#2d3742';ctx.textAlign='center';ctx.fillText(txt,pt[0],pt[1]+.5);state.houseDimBoxes.push({i,x:pt[0]-tw/2,y:pt[1]-9,w:tw,h:18});}}}}
  else if(H.kind==='quick'){ctx.lineWidth=Math.max(3,state.plan.scale*.35);ctx.strokeStyle='#5d6268';ctx.lineCap='butt';
   for(const w of H.ws){if(!w.ext||!q.houseEdges.includes(w.i))continue;const e=model.geometry.edges[w.i],off=[e.n[0]*.29,e.n[1]*.29];
    for(const [from,to] of [[w.a,e.a],[e.b,w.b]]){if(Math.hypot(from[0]-to[0],from[1]-to[1])<.05)continue;ctx.beginPath();ctx.moveTo(...xy(from[0]+off[0],from[1]+off[1]));ctx.lineTo(...xy(to[0]+off[0],to[1]+off[1]));ctx.stroke();}}}
  ctx.restore();}
 // While drawing: the attached deck wall (green), the corners so far, a preview to the snapped pointer, the closing target.
 function drawHouseDrawing(){const D=state.houseDraw;if(!D)return;const C=houseCtx();ctx.save();const pts=D.pts;
+ ctx.setLineDash([3,4]);ctx.lineWidth=2;ctx.strokeStyle='rgba(47,158,98,.55)';for(const e of C.es){if(C.q.houseEdges.includes(e.i))continue;ctx.beginPath();ctx.moveTo(...xy(...e.a));ctx.lineTo(...xy(...e.b));ctx.stroke();}ctx.setLineDash([]);
  ctx.lineCap='round';ctx.lineWidth=7;ctx.strokeStyle='#2f9e62';ctx.beginPath();for(let i=0;i<D.seedN;i++){const p=xy(...pts[i]);i?ctx.lineTo(...p):ctx.moveTo(...p);}ctx.stroke();
  const sm=xy((pts[0][0]+pts[D.seedN-1][0])/2,(pts[0][1]+pts[D.seedN-1][1])/2);ctx.fillStyle='#1f7a4d';ctx.font='800 10px system-ui';ctx.textAlign='center';ctx.fillText('ATTACHED TO DECK',sm[0],sm[1]-12);
  ctx.lineWidth=4;ctx.strokeStyle='#2d3742';ctx.beginPath();for(let i=D.seedN-1;i<pts.length;i++){const p=xy(...pts[i]);i>D.seedN-1?ctx.lineTo(...p):ctx.moveTo(...p);}ctx.stroke();
- if(state.houseHover){const S=houseSnap(state.houseHover,{prev:pts.at(-1),align:pts,C}),a=xy(...pts.at(-1)),b=xy(...S.p),near=pts.length>D.seedN&&Math.hypot(state.houseHover[0]-pts[0][0],state.houseHover[1]-pts[0][1])<1;
+ if(state.houseHover){const S=houseSnap(state.houseHover,{prev:pts.at(-1),align:pts,C}),a=xy(...pts.at(-1)),b=xy(...S.p),near=houseNearClose(state.houseHover);
   ctx.setLineDash([7,5]);ctx.lineWidth=2.5;ctx.strokeStyle=near?'#2f9e62':'#c32e3c';ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...(near?xy(...pts[0]):b));ctx.stroke();ctx.setLineDash([]);
+  if(near){const f=xy(...pts[0]);ctx.beginPath();ctx.arc(f[0],f[1],16,0,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle='#2f9e62';ctx.stroke();ctx.fillStyle='#1f7a4d';ctx.font='800 11px system-ui';ctx.textAlign='left';ctx.fillText('✓ Tap to close the house',f[0]+20,f[1]+4);}
   if(!near){ctx.beginPath();ctx.arc(b[0],b[1],6,0,Math.PI*2);ctx.fillStyle=S.kind?'#2f9e62':'#c32e3c';ctx.fill();
-   const L=Math.hypot(S.p[0]-pts.at(-1)[0],S.p[1]-pts.at(-1)[1]);ctx.font='700 10px system-ui';ctx.textAlign='left';ctx.fillStyle='#2d3742';ctx.fillText(`${fmt(L)}${S.kind==='corner'?' · ✓ deck corner':S.kind==='deck'?' · ✓ deck wall line':S.kind==='align'?' · ✓ lined up':''}`,b[0]+10,b[1]-10);}}
+   const L=Math.hypot(S.p[0]-pts.at(-1)[0],S.p[1]-pts.at(-1)[1]);ctx.font='700 10px system-ui';ctx.textAlign='left';ctx.fillStyle='#2d3742';ctx.fillText(`${fmt(L)}${S.kind==='corner'?' · ✓ deck corner':S.kind==='deck'?' · ✓ on deck edge':S.kind==='deckline'?' · ✓ in line with deck edge':S.kind==='align'?' · ✓ lined up':''}`,b[0]+10,b[1]-10);}}
  pts.forEach((v,i)=>{const c=xy(...v);ctx.beginPath();ctx.arc(c[0],c[1],i===0&&pts.length>D.seedN?9:5,0,Math.PI*2);ctx.fillStyle=i===0&&pts.length>D.seedN?'#2f9e62':i<D.seedN?'#2f9e62':'#2d3742';ctx.fill();if(i===0&&pts.length>D.seedN){ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke();}});
  ctx.restore();}
 function drawPlanAccessories(q){const A=accOf(q),T=state.model?.materials?.accessories,drag=state.plan.drag;ctx.save();
@@ -8789,7 +8892,8 @@ planCanvas.addEventListener('pointerdown',e=>{
  }}
  if(state.step===8){const h=surfaceHandleAt(p),sf=h||surfaceAt(p);
    if(sf){state.surfaceSelected=sf.id;state.plan.drag=h?{type:'surface-resize',id:sf.id,anchor:core.surfaceCorners(sf)[0]}:{type:'surface',id:sf.id,grab:[p[0]-sf.x,p[1]-sf.z]};renderPanel();planDraw();}}
- if(state.step===1&&state.houseTab==='shape'&&!state.houseDraw){const hh=houseHandleAt(p);if(hh){let P=houseOutlineNow().map(v=>[...v]),i=hh.i;if(hh.type==='mid'){const a=P[i],b=P[(i+1)%P.length];P.splice(i+1,0,[(a[0]+b[0])/2,(a[1]+b[1])/2]);i=i+1;}
+ if(state.step===1&&state.houseTab==='shape'&&!state.houseDraw&&houseDimAt(p)!==null){state.houseWall=houseDimAt(p);state.houseCorner=null;state.plan.tap=null;renderPanel();planDraw();setTimeout(()=>{const f=$('stepContent').querySelector('input[data-house-len]');if(f){f.focus();f.select();}},0);}
+ else if(state.step===1&&state.houseTab==='shape'&&!state.houseDraw){const hh=houseHandleAt(p);if(hh){state.houseWall=null;let P=houseOutlineNow().map(v=>[...v]),i=hh.i;if(hh.type==='mid'){const a=P[i],b=P[(i+1)%P.length];P.splice(i+1,0,[(a[0]+b[0])/2,(a[1]+b[1])/2]);i=i+1;}
    if(hh.type==='wall'){state.plan.drag={type:'hwall',i,base:P.map(v=>[...v]),pts:P,grab:p.slice(),start:JSON.stringify(P)};state.houseCorner=null;state.plan.tap=null;planDraw();}
    else{state.plan.drag={type:'hcorner',i,base:P.map(v=>[...v]),pts:P,start:JSON.stringify(P),inserted:hh.type==='mid'};state.houseCorner=i;state.plan.tap=null;planDraw();}}}
  if(state.step===1&&state.houseTab==='walls'){const o=openingAt(p),ws=o&&oWS(o);if(o&&ws){const e=HWset().ws[ws.wall];state.openingSelected=o.id;state.plan.drag={type:'opening',id:o.id,wall:ws.wall,offset:ws.offset,start:ws.offset,grab:(p[0]-e.mid[0])*e.t[0]+(p[1]-e.mid[1])*e.t[1]-ws.offset};renderPanel();planDraw();}}
@@ -8974,7 +9078,7 @@ addEventListener('beforeunload',e=>{const st=state.saveState?.status;if(st==='pe
 // V5.3 C6 (read-only): the current design, and the colors each finish/railing part kind is drawn with in 2D and 3D.
 const C6_COLOR_KINDS=['concrete-surface','field-board','picture-frame','divider-board','fascia','landing-board','landing-frame','stair-tread','stair-riser','railing-post','post-cap','top-rail','bottom-rail','baluster','stair-rail-post','stair-top-rail','stair-bottom-rail','stair-baluster'];
 function c6Colors(m){const out={};for(const p of m?.parts||[]){if(!C6_COLOR_KINDS.includes(p.kind))continue;const o=out[p.kind]||(out[p.kind]={count:0,colors:[]});o.count++;if(!o.colors.includes(p.color))o.colors.push(p.color);}for(const o of Object.values(out))o.colors.sort();return out;}
-window.AOSDeckStudioTest=Object.freeze({framingStatus:()=>state.framingStatus,setCamera:(t,r,az,el)=>{renderer3d.target=t;renderer3d.radius=r;renderer3d.az=az;renderer3d.el=el;renderer3d.draw();},
+window.AOSDeckStudioTest=Object.freeze({framingStatus:()=>state.framingStatus,houseDimBoxes:()=>(state.houseDimBoxes||[]).map(b=>({...b})),houseDrawPts:()=>state.houseDraw?state.houseDraw.pts.map(p=>[...p]):null,selectHouseWall:i=>{state.houseWall=i;renderPanel();planDraw();},setCamera:(t,r,az,el)=>{renderer3d.target=t;renderer3d.radius=r;renderer3d.az=az;renderer3d.el=el;renderer3d.draw();},
  // C7 release fixes test hooks (read-only): B4 internal check, S1 stair notes, S2 framing notice, S3 refits.
  // C7 UX corrections hooks (read-only): design checks, fix target, cut mode and the cut preview.
  beta:()=>JSON.parse(JSON.stringify({open:betaState.open,lastFile:betaState.lastFile,lastRecord:betaState.lastRecord,loaded:state.betaFeedback||null})),
