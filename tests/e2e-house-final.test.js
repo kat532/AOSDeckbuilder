@@ -114,3 +114,33 @@ test('brick siding draws a brick pattern in 3D (not a flat colour), near and at 
   assert.ok(near > 6 && mid > 4, `brick texture visible (luminance spread near ${near.toFixed(1)}, mid ${mid.toFixed(1)})`);
   assert.deepEqual(errors, []);
 });
+
+test('a house wall covering only part of a deck edge: "Fasten that part" adds a corner, ledger on that part, railing stays on the rest', async () => {
+  const { page, errors } = await h.newPage();
+  const D2 = { shape: 'rectangle', width: 16, depth: 12, height: 9, houseEdges: [0], ledgerEdges: [0], railEdges: [1, 2, 3], supportMode: 'ledger', house: { mode: 'full', outline: [[-8, 0], [8, 0], [8, -20], [-30, -20], [-30, 5], [-8, 5]] } };
+  // the house wall at the left runs along the first 5 ft of deck edge 4 (12 ft long)
+  await openDesign(page, D2); await step(page, 1);
+  const area = () => page.evaluate(() => { const C = window.DeckCore, p = C.polygon(C.sanitize(structuredClone(window.AOSDeckStudioTest.intent()))); let a = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; a += p[i][0] * q[1] - q[0] * p[i][1]; } return +(Math.abs(a) / 2).toFixed(3); });
+  const a0 = await area();
+  await pick(page, '[data-path="houseTab"][data-value="shape"]');
+  assert.match(await page.locator('#stepContent').innerText(), /covers part of a deck edge/i);
+  assert.match(await page.locator('#stepContent').innerText(), /5′ 0″ of 12′ 0″/);
+  await pick(page, '[data-action="house-fasten-part"][data-edge="3"]');
+  const q = await intent(page), C = await page.evaluate(() => { const C = window.DeckCore, q = C.sanitize(structuredClone(window.AOSDeckStudioTest.intent())); return C.edges(C.polygon(q)).map(e => ({ i: e.i, a: e.a.map(v => +v.toFixed(2)), b: e.b.map(v => +v.toFixed(2)), len: +e.len.toFixed(2) })); });
+  assert.equal(C.length, 5, 'one corner added on the deck edge');
+  assert.equal(await area(), a0, 'the deck size and shape are unchanged');
+  const part = C.find(e => Math.abs(e.len - 5) < .01 && e.a[0] === -8 && e.b[0] === -8), rest = C.find(e => Math.abs(e.len - 7) < .01 && e.a[0] === -8);
+  assert.ok(part && rest, JSON.stringify(C));
+  assert.ok(q.houseEdges.includes(part.i) && q.ledgerEdges.includes(part.i) && !q.railEdges.includes(part.i), 'the part against the house is fastened');
+  assert.ok(q.railEdges.includes(rest.i) && !q.houseEdges.includes(rest.i), 'the rest keeps its railing');
+  assert.deepEqual(await alerts(page), []);
+  assert.equal(await page.locator('#stepContent [data-action="house-fasten-part"]').count(), 0);
+  // one undo puts everything back
+  await page.keyboard.press('Control+z'); await settle(page);
+  const back = await intent(page); assert.deepEqual([[...back.houseEdges], [...back.railEdges]], [[0], [1, 2, 3]]);
+  // Framing: tapping the partly-covered edge on the plan does the same
+  await step(page, 6);
+  const mid = await page.evaluate(() => window.AOSDeckStudioTest.toScreen(-8, 9.5)); await page.mouse.click(mid[0], mid[1]); await settle(page);
+  const q3 = await intent(page); assert.equal(q3.houseEdges.length, 2, JSON.stringify(q3.houseEdges)); assert.equal(q3.ledgerEdges.length, 2);
+  assert.deepEqual(errors, []);
+});
