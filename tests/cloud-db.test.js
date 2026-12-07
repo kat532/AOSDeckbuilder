@@ -203,6 +203,7 @@ test('first-login setup codes: only the server can read or use them; each works 
 });
 
 test('staff base: a new login is an inactive viewer; an allowlisted owner email becomes an active owner when confirmed', async () => {
+  await db.query("select public.deck_signup_permit('andrew@aoshomesolutions.com'), public.deck_signup_permit('stranger@example.com')");
   const r = await db.query("insert into auth.users (email, email_confirmed_at) values ('andrew@aoshomesolutions.com', null) returning id");
   const id = r.rows[0].id;
   let p = (await db.query('select role, active from public.staff_profiles where user_id = $1', [id])).rows[0];
@@ -214,4 +215,38 @@ test('staff base: a new login is an inactive viewer; an allowlisted owner email 
   p = (await db.query('select role, active from public.staff_profiles where user_id = $1', [s.rows[0].id])).rows[0];
   assert.deepEqual([p.role, p.active], ['viewer', false]);
   assert.equal(await code(as(db, james, (tx) => tx.query('select * from public.owner_allowlist'))), '42501', 'the allowlist is not readable from the app');
+});
+
+test('closed sign-ups: a login can only be created right after the staff function approves that email, once', async () => {
+  const mk = (e) => db.query('insert into auth.users (email, email_confirmed_at) values ($1, now()) returning id', [e]);
+  assert.equal(await code(mk('walk-in@example.com')), 'DS403', 'a public sign-up is refused');
+  for (const who of [null, james, owner]) assert.equal(await code(rpc(db, who, 'deck_signup_permit', { p_email: 'walk-in@example.com' })), '42501', 'only the server can approve');
+  assert.equal(await code(as(db, owner, (tx) => tx.query('select * from public.deck_signup_allow'))), '42501');
+  await db.query("select public.deck_signup_permit(' Hired@AOS.example ')");
+  assert.equal(await code(mk('hired@aos.example')), 'no error', 'approved email: created');
+  await db.query("select public.deck_signup_permit('second@aos.example')");
+  assert.equal(await code(mk('second@aos.example')), 'no error');
+  assert.equal(await code(mk('Hired2@aos.example')), 'DS403', 'an approval is for one email only');
+  assert.equal((await db.query('select count(*)::int n from public.deck_signup_allow')).rows[0].n, 0, 'approvals are used up');
+  await db.query("select public.deck_signup_permit('late@aos.example')");
+  await db.query("update public.deck_signup_allow set created_at = now() - interval '11 minutes'");
+  assert.equal(await code(mk('late@aos.example')), 'DS403', 'an approval expires after 10 minutes');
+});
+
+test('backup: the owner exports every project (deleted ones and history included); sales export their own; visitors nothing', async () => {
+  const a = await rpc(db, james, 'deck_save_project', { p_id: null, p_base_version: 0, p_name: 'Backup test', p_design: D('Backup test'), p_meta: {}, p_save: 'manual' });
+  await rpc(db, james, 'deck_save_project', { p_id: a.id, p_base_version: a.version, p_name: 'Backup test', p_design: D('Backup test', 20), p_meta: {}, p_save: 'manual' });
+  const all = await rpc(db, owner, 'deck_export_all', { p_history: true });
+  const mine = await rpc(db, sue, 'deck_export_all', { p_history: false });
+  const ids = (x) => x.projects.map((p) => p.id);
+  const total = (await db.query('select count(*)::int n from public.deck_projects')).rows[0].n;
+  assert.equal(all.projects.length, total, 'owner: every project, including deleted ones');
+  const row = all.projects.find((p) => p.id === a.id);
+  assert.equal(row.design.width, 20); assert.equal(row.owner_name, 'James');
+  assert.deepEqual(row.history.map((h) => h.version), [1, 2]); assert.equal(row.history[0].design.width, 16);
+  assert.ok(!ids(mine).includes(a.id), 'another salesperson does not get James\'s project');
+  assert.ok(mine.projects.every((p) => p.history === null), 'history only when asked');
+  assert.equal(await code(rpc(db, null, 'deck_export_all', {})), '42501');
+  assert.equal((await rpc(db, inactive, 'deck_export_all', {})).projects.length, 0);
+  assert.equal(await rpc(db, null, 'deck_ping', {}), 'ok', 'the keep-awake check answers anyone, and reveals nothing');
 });

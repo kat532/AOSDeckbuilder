@@ -48,6 +48,10 @@ const deps = {
     if (error) throw error;
     return data;
   },
+  async permitSignup(email: string) {
+    const { error } = await admin.rpc('deck_signup_permit', { p_email: email });
+    if (error) throw error;
+  },
   async setProfile(userId: string, { role, active, fullName }: { role: string; active: boolean; fullName: string }) {
     const { error } = await admin.from('staff_profiles').update({ role, active, full_name: fullName, updated_at: new Date().toISOString() }).eq('user_id', userId);
     if (error) throw error;

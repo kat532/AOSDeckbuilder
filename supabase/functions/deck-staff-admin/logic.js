@@ -14,6 +14,7 @@
 //   setPassword(userId, password)
 //   setProfile(userId, { role, active, fullName })
 //   consumeBootstrap(code)           -> { email, full_name, role } once for a valid setup code, else null
+//   permitSignup(email)              -> approve that one email for the next few minutes (sign-ups are otherwise closed)
 // }
 export const ROLES = ['owner', 'admin', 'estimator', 'sales', 'viewer'];
 export const MIN_PASSWORD = 10;
@@ -39,6 +40,7 @@ export async function handle({ token, body }, deps) {
     if (!b) return fail(403, 'Not allowed.');
     const email = String(b.email).trim().toLowerCase();
     if (await deps.findUserByEmail(email)) return fail(409, 'That email already has a login.');
+    await deps.permitSignup(email);
     const u = await deps.createUser({ email, password: body.password, fullName: b.full_name });
     await deps.setProfile(u.id, { role: b.role, active: true, fullName: b.full_name });
     return { status: 200, body: { ok: true, user_id: u.id, email, role: b.role } };
@@ -59,6 +61,7 @@ export async function handle({ token, body }, deps) {
     const bad = passwordProblem(body.password);
     if (bad) return fail(400, `Temporary password: ${bad}`);
     if (await deps.findUserByEmail(email)) return fail(409, 'That email already has a login. Use Reset password, or give them access in the list.');
+    await deps.permitSignup(email);
     const u = await deps.createUser({ email, password: body.password, fullName });
     await deps.setProfile(u.id, { role, active: true, fullName });
     return { status: 200, body: { ok: true, user_id: u.id, email, role } };

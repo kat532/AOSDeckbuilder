@@ -9211,6 +9211,7 @@ window.AOSDeckStudioTest=Object.freeze({framingStatus:()=>state.framingStatus,ho
    deckOnScreen:poly.map(p=>r.project([p[0],H,p[1]])).map(v=>v&&v[0]>=0&&v[0]<=1&&v[1]>=0&&v[1]<=1),shadowVertices:r.shadowVertices||0,groundVertices:r.groundVertices||0,lite:Boolean(r.lite),renderer:r.rendererName||null,vertices:r.vertices||0,view:state.view}));},
  framingCache:()=>({hits:window.AOSSharedSupport.choose?.hits??null,misses:window.AOSSharedSupport.choose?.misses??null}),
  // AOS cloud (read-only): sign-in mode, who is signed in, the open project's cloud version, unsynced work.
+ restoreBackup:(t)=>cloudRestoreBackup(t),
  cloud:()=>JSON.parse(JSON.stringify({on:cloud.on,mode:cloud.mode,gate:cloud.gate,me:cloud.me,projectId:state.projectId,version:state.cloudVersion??null,readOnly:Boolean(state.cloudReadOnly),conflict:Boolean(state.cloudConflict),status:state.saveState?.status||null,where:state.saveState?.where||null,outbox:cloud.on?outbox.mine().length:0,localCount:cloud.localCount}))});
 /* aos-cloud-ui:begin */
 // ===== AOS cloud: sign-in and project storage (owner request, 7 Dec 2026) =====
@@ -9220,9 +9221,14 @@ window.AOSDeckStudioTest=Object.freeze({framingStatus:()=>state.framingStatus,ho
 // Off unless AOS_CLOUD_CONFIG has a project URL and its public (publishable) key: then Deck Studio works exactly as
 // before (projects in this browser). On: staff sign in with their AOS login; projects are saved to the AOS Supabase
 // project, where row-level security decides who sees and changes what. No secret is ever in this file.
-const AOS_CLOUD_CONFIG = { url: '', key: '' };
+// The AOS Deck Studio Supabase project (aos-deck-studio). The key is the public "publishable" key, made to be in browser
+// code: it identifies the project and grants nothing by itself. Who may do what is decided by each person's sign-in.
+const AOS_CLOUD_CONFIG = { url: 'https://doavvefoasyqktvcxkfx.supabase.co', key: 'sb_publishable_KBY4Plugt8IlnAiz-yo0Zw_b1c4wIFM' };
 const cloudCfg = (() => {
-  const t = window.__AOS_CLOUD_TEST, c = t && typeof t === 'object' ? t : AOS_CLOUD_CONFIG;
+  // Automated test browsers never touch the real AOS cloud; cloud tests supply their own stand-in (__AOS_CLOUD_TEST).
+  const t = window.__AOS_CLOUD_TEST;
+  if (!(t && typeof t === 'object') && navigator.webdriver) return null;
+  const c = t && typeof t === 'object' ? t : AOS_CLOUD_CONFIG;
   return c && c.url && c.key && window.supabase && typeof window.supabase.createClient === 'function' ? c : null;
 })();
 const cloud = {
@@ -9435,7 +9441,7 @@ async function cloudEnter(session) {
   projectStore.use(cloudStore); cloud.resolveReady(cloudStore);
   cloudHideGate(); cloudAccountChip(); renderRecent(); flushOutbox();
   try { const local = (await localProjects.list()).filter((r) => r && r.id && r.design && !r.cloudId && !r.recovery); cloud.localCount = local.length; } catch (e) { cloud.localCount = 0; }
-  toast(`Signed in as ${me.full_name || me.email}.${cloud.localCount ? ` ${cloud.localCount} project${cloud.localCount > 1 ? 's' : ''} on this computer can be uploaded from Projects.` : ''}`);
+  toast(`Signed in as ${me.full_name || me.email}.${cloud.localCount ? ` ${cloud.localCount} project${cloud.localCount > 1 ? 's' : ''} on this computer can be uploaded from Projects.` : ''}${cloudBackupDue() ? ' Reminder: download a backup of all projects from your account menu.' : ''}`);
 }
 function cloudUseLocal() {
   cloud.mode = 'local'; projectStore.use(localProjects); cloud.resolveReady(localProjects); cloudHideGate(); cloudAccountChip(); renderRecent();
@@ -9465,7 +9471,8 @@ function cloudAccountMenu() {
   const me = cloud.me || {};
   cloudDialog({ title: me.full_name || 'Your account',
     html: `<p>${esc(cloud.user?.email || '')} · ${esc(STAFF_ROLE_NAMES[me.role] || '')}<br>Projects are saved to AOS cloud.${me.sees_all ? ' You can see every AOS deck project.' : ' You see your own projects.'}</p>
-      <div class="cloud-menu">${me.manages_staff ? '<button type="button" data-cloud="team">Team and logins</button>' : ''}<button type="button" data-cloud="password">Change password</button><button type="button" data-cloud="signout">Sign out</button></div>`,
+      <div class="cloud-menu">${me.manages_staff ? '<button type="button" data-cloud="team">Team and logins</button>' : ''}<button type="button" data-cloud="backup">${me.sees_all ? 'Back up all AOS projects' : 'Back up my projects'}</button><button type="button" data-cloud="restore">Restore from a backup file…</button><button type="button" data-cloud="password">Change password</button><button type="button" data-cloud="signout">Sign out</button></div>
+      <p class="cloud-backup-note${cloudBackupDue() ? ' due' : ''}">${esc(cloudBackupLine())}</p>`,
     buttons: [{ label: 'Close', cls: 'cancel' }] });
 }
 function cloudPasswordDialog() {
@@ -9590,13 +9597,59 @@ async function cloudUploadLocal() {
   toast(failed ? `Uploaded ${done}; ${failed} could not be uploaded. Try again later.` : `Uploaded ${done} project${done === 1 ? '' : 's'} to AOS cloud. The copies in this browser are kept.`);
   renderProjects(); renderRecent();
 }
+// ---- Backup and restore ----
+// A backup is one .json file with every project the person may see (the owner: every AOS project, deleted ones and
+// full history included). Restore puts back any project from that file that is missing from AOS cloud; projects that
+// are still there are left alone, and restoring the same file twice adds nothing twice.
+const BACKUP_DAYS = 30;
+const cloudBackupKey = () => `aosDeckStudio.lastBackup.${cloud.user?.id || ''}`;
+function cloudLastBackup() { try { return Number(localStorage.getItem(cloudBackupKey())) || 0; } catch (e) { return 0; } }
+function cloudBackupDue() { return Boolean(cloud.me?.sees_all) && Date.now() - cloudLastBackup() > BACKUP_DAYS * 864e5; }
+function cloudBackupLine() {
+  const t = cloudLastBackup();
+  if (!t) return `No backup downloaded on this computer yet.${cloud.me?.sees_all ? ' Download one about once a month and keep it with your business files.' : ''}`;
+  const d = Math.floor((Date.now() - t) / 864e5);
+  return `Last backup from this computer: ${d === 0 ? 'today' : d === 1 ? 'yesterday' : `${d} days ago`}.${d > BACKUP_DAYS ? ' Time for a new one.' : ''}`;
+}
 async function cloudDownloadAll() {
+  toast('Preparing the backup…');
   try {
-    const rows = await cloudRpc('deck_list_projects', { p_scope: cloud.me?.sees_all && cloud.scope === 'all' ? 'all' : 'mine', p_deleted: false });
-    const projects = [];
-    for (const r of rows) { const d = await cloudRpc('deck_get_project', { p_id: r.id }); projects.push({ id: d.id, name: d.name, owner: d.owner_name, customer: d.customer_name, kind: d.kind, version: d.version, updated: d.updated_at, design: d.design, meta: d.meta }); }
-    offerFile(`AOS_Deck_Studio_projects_${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ app: 'AOS Deck Studio', exportedAt: new Date().toISOString(), exportedBy: cloud.user?.email, projects }, null, 2), 'application/json');
-  } catch (e) { toast('Could not download the projects. Check the connection.'); }
+    const out = await cloudRpc('deck_export_all', { p_history: true });
+    const projects = (out.projects || []).map((p) => ({ id: p.id, name: p.name, owner: p.owner_name, customer: p.customer_name, site: p.site_address, kind: p.kind,
+      parent_id: p.parent_id, version: p.version, created: p.created_at, updated: p.updated_at, deleted: p.deleted_at, design: p.design, meta: p.meta, history: p.history || [] }));
+    const ok = await offerFile(`AOS_Deck_Studio_backup_${new Date().toISOString().slice(0, 10)}.json`,
+      JSON.stringify({ app: 'AOS Deck Studio', kind: 'backup', format: 1, exportedAt: out.exported_at || new Date().toISOString(), exportedBy: cloud.user?.email, projects }, null, 1), 'application/json');
+    if (ok !== false) { try { localStorage.setItem(cloudBackupKey(), String(Date.now())); } catch (e) { /* storage blocked */ } }
+  } catch (e) { toast('Could not make the backup. Check the connection and try again.'); }
+}
+function cloudPickBackup() {
+  let inp = $('cloudRestoreInput');
+  if (!inp) {
+    document.body.insertAdjacentHTML('beforeend', '<input id="cloudRestoreInput" type="file" accept=".json,application/json" hidden>');
+    inp = $('cloudRestoreInput');
+    inp.addEventListener('change', async () => { const f = inp.files?.[0]; inp.value = ''; if (f) await cloudRestoreBackup(await f.text()); });
+  }
+  inp.click();
+}
+async function cloudRestoreBackup(text) {
+  let data; try { data = JSON.parse(text); } catch (e) { toast('That file is not a Deck Studio backup.'); return { restored: 0, kept: 0, failed: 0 }; }
+  const rows = Array.isArray(data?.projects) ? data.projects.filter((p) => p && p.design && typeof p.design === 'object') : null;
+  if (!rows || data.kind !== 'backup') { toast('That file is not a Deck Studio backup. To open a single deck file, use Projects › Open file.'); return { restored: 0, kept: 0, failed: 0 }; }
+  let restored = 0, kept = 0, failed = 0;
+  toast(`Checking ${rows.length} project${rows.length === 1 ? '' : 's'} in the backup…`);
+  for (const p of rows) {
+    try {
+      if (p.id) { try { await cloudRpc('deck_get_project', { p_id: p.id }); kept++; continue; } catch (e) { if (e.code !== 'DS404' && e.code !== '22P02') throw e; } }
+      const name = String(p.name || p.design.project || 'Restored deck').slice(0, 120);
+      const res = await cloudRpc('deck_save_project', { p_id: null, p_base_version: 0, p_name: name, p_design: { ...p.design, project: name }, p_meta: p.meta && typeof p.meta === 'object' ? p.meta : {},
+        p_save: 'upload', p_legacy_id: `backup:${String(p.id || name)}`.slice(0, 80) });
+      if (res.existing) kept++; else restored++;
+    } catch (e) { failed++; }
+  }
+  toast(`${restored ? `Restored ${restored} project${restored === 1 ? '' : 's'}.` : 'Nothing needed restoring.'}${kept ? ` ${kept} already in AOS cloud and left as they are.` : ''}${failed ? ` ${failed} could not be restored.` : ''}`);
+  if ($('projectsDialog')?.open) renderProjects();
+  renderRecent();
+  return { restored, kept, failed };
 }
 
 // ---- Wiring ----
@@ -9612,6 +9665,7 @@ function cloudStyles() {
 .acctbtn{display:inline-flex;align-items:center;gap:7px;background:#ffffff12;border:1px solid #ffffff3d;color:#fff;border-radius:999px;padding:5px 11px 5px 5px;cursor:pointer;min-height:40px;font-weight:700;font-size:12px}.acctbtn[hidden]{display:none}.acct-dot{width:28px;height:28px;border-radius:50%;background:#c32e3c;display:inline-flex;align-items:center;justify-content:center;font-weight:800}.acct-dot.off{background:#b07d12}
 .savestatus.offline{color:#f0c36b}.savestatus.conflict,.savestatus.readonly{color:#f3a3aa}
 .cloud-tabs{display:flex;gap:6px;flex-wrap:wrap}.cloud-tabs button{min-height:36px;border:1px solid #d9e0e5;background:#f5f7f8;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer}.cloud-tabs button.on{background:#253746;color:#fff;border-color:#253746}
+.cloud-backup-note{font-size:12px;color:#526171;margin:10px 0 0}.cloud-backup-note.due{color:#8a5a00;font-weight:700}
 .cloud-upload{display:flex;align-items:center;gap:10px;justify-content:space-between;background:#fff7e6;border:1px solid #f1d39a;border-radius:10px;padding:10px 12px;font-size:12px}.cloud-upload button{min-height:38px;border-radius:8px;border:0;background:#253746;color:#fff;font-weight:800;padding:6px 12px;cursor:pointer}
 .pr-badge{display:inline-block;margin-left:6px;font-style:normal;font-size:10px;font-weight:800;background:#e8eef4;color:#334557;border-radius:999px;padding:2px 7px}.cloud-history-title{font-size:12px;color:#526171;margin:0}
 .aos-confirm-panel.wide{width:min(640px,100%);max-height:92vh;overflow:auto}.aos-confirm-buttons.one{grid-template-columns:1fr}.cloud-menu{display:grid;gap:8px;margin-top:8px}.cloud-menu button{min-height:44px;border:1px solid #d9e0e5;background:#f5f7f8;border-radius:9px;font-weight:700;cursor:pointer}
@@ -9652,6 +9706,8 @@ function cloudMarkup() {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.cloud === 'signout') { closeCloudDialog(); cloudSignOut(); }
     else if (b.dataset.cloud === 'password') cloudPasswordDialog();
+    else if (b.dataset.cloud === 'backup') { closeCloudDialog(); await cloudDownloadAll(); }
+    else if (b.dataset.cloud === 'restore') { closeCloudDialog(); cloudPickBackup(); }
     else if (b.dataset.cloud === 'team') cloudTeamDialog();
     else if (b.dataset.cloud === 'team-add') {
       const err = $('cloudError'); err.textContent = 'Creating…';
@@ -9693,7 +9749,7 @@ async function cloudStart() {
   try { session = (await cloud.client.auth.getSession()).data.session; } catch (e) { session = null; }
   if (session) await cloudEnter(session); else cloudShowGate('signin');
   const dl = document.querySelector('#projectsDialog .projects-actions');
-  if (dl && !dl.querySelector('[data-cloud="download-all"]')) dl.insertAdjacentHTML('beforeend', '<button type="button" data-cloud="download-all" hidden>Download all (.json)</button>');
+  if (dl && !dl.querySelector('[data-cloud="download-all"]')) dl.insertAdjacentHTML('beforeend', '<button type="button" data-cloud="download-all" hidden>Back up all (.json)</button>');
 }
 
 /* aos-cloud-ui:end */

@@ -19,6 +19,7 @@ async function makeDb() {
 
 // A staff account as Supabase would hold it. role null = signed up but never given access (inactive viewer).
 async function addUser(db, { email, name, role = 'sales', active = true, password = 'correct horse battery 1' }) {
+  await db.query('select public.deck_signup_permit($1)', [email]); // sign-ups are closed: approve this test login first
   const r = await db.query(`insert into auth.users (email, encrypted_password, email_confirmed_at, raw_user_meta_data)
     values ($1, $2, now(), $3) returning id`, [email.toLowerCase(), password, JSON.stringify({ full_name: name })]);
   const id = r.rows[0].id;

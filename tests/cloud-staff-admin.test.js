@@ -16,6 +16,7 @@ function deps({ manages = true, existing = [] } = {}) {
     caller: async (t) => (t === 'good' ? { id: 'owner-1', email: 'andrew@aos.example' } : null),
     whoami: async () => ({ manages_staff: manages }),
     findUserByEmail: async (e) => (existing.includes(e) ? { id: 'x' } : null),
+    permitSignup: async (e) => { calls.push(['permit', e]); },
     createUser: async (u) => { calls.push(['create', u]); return { id: 'new-1' }; },
     setPassword: async (id, pw) => { calls.push(['password', id, pw]); },
     setProfile: async (id, p) => { calls.push(['profile', id, p]); },
@@ -30,8 +31,9 @@ test('staff logins: only a signed-in owner may create or reset; inputs are check
   const ok = { action: 'create', email: ' James@AOS.example ', fullName: 'James', role: 'sales', password: 'cedar-maple-4821' };
   const a = deps(); const r = await handle({ token: 'good', body: ok }, a.d);
   assert.equal(r.status, 200); assert.equal(r.body.email, 'james@aos.example');
-  assert.deepEqual(a.calls.map((c) => c[0]), ['create', 'profile']);
-  assert.deepEqual(a.calls[1][2], { role: 'sales', active: true, fullName: 'James' });
+  assert.deepEqual(a.calls.map((c) => c[0]), ['permit', 'create', 'profile'], 'the email is approved just before its login is created');
+  assert.deepEqual(a.calls[0][1], 'james@aos.example');
+  assert.deepEqual(a.calls[2][2], { role: 'sales', active: true, fullName: 'James' });
   for (const [body, status, msg] of [
     [{ ...ok, email: 'nope' }, 400, /valid email/], [{ ...ok, fullName: ' ' }, 400, /name/], [{ ...ok, role: 'owner' }, 400, /Owners are added by AOS/],
     [{ ...ok, password: 'short' }, 400, /at least 10/], [{ ...ok, password: 'aaaaaaaaaaaa' }, 400, /less predictable/]]) {
@@ -52,7 +54,7 @@ test('first-login setup: a valid single-use code creates exactly the listed logi
   const row = { email: 'Andrew@AOSHomeSolutions.com', full_name: 'Andrew', role: 'owner' };
   let x = mk(row); let r = await handle({ token: '', body: { action: 'bootstrap', code: 'k'.repeat(40), password: 'cedar-maple-4821' } }, x.d);
   assert.equal(r.status, 200); assert.equal(r.body.email, 'andrew@aoshomesolutions.com');
-  assert.deepEqual(x.calls.map((c) => c[0]), ['create', 'profile']); assert.deepEqual(x.calls[1][2], { role: 'owner', active: true, fullName: 'Andrew' });
+  assert.deepEqual(x.calls.map((c) => c[0]), ['permit', 'create', 'profile']); assert.deepEqual(x.calls[2][2], { role: 'owner', active: true, fullName: 'Andrew' });
   for (const body of [{ action: 'bootstrap', code: 'short', password: 'cedar-maple-4821' }, { action: 'bootstrap', code: 'w'.repeat(40), password: 'cedar-maple-4821' }]) {
     x = mk(row); r = await handle({ token: '', body }, x.d); assert.equal(r.status, 403); assert.equal(x.calls.length, 0);
   }

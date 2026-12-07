@@ -266,3 +266,53 @@ test('sign out, and working without the cloud: "this computer only" keeps the ol
   assert.equal(await A.page.evaluate(() => window.AOSDeckStudioTest.intent()), null, 'the open project is closed on sign-out');
   assert.deepEqual(A.errors, []); await A.ctx.close();
 });
+
+test('backup and restore: the owner downloads every project (with history) in one file; restore puts back only what is missing', async () => {
+  const J = await computer(); await signIn(J.page, james);
+  await openDesign(J.page, DECK('Backup Smith deck', 18)); await waitSaved(J.page);
+  const jid = (await cloudState(J.page)).projectId;
+  const O = await computer(); await signIn(O.page, owner);
+  await O.page.locator('#accountBtn').click();
+  assert.match(await O.page.locator('#cloudDialog').innerText(), /Back up all AOS projects[\s\S]*Restore from a backup file[\s\S]*No backup downloaded on this computer yet/);
+  const [dl] = await Promise.all([O.page.waitForEvent('download'), O.page.locator('#cloudDialog [data-cloud="backup"]').click()]);
+  assert.match(dl.suggestedFilename(), /^AOS_Deck_Studio_backup_\d{4}-\d{2}-\d{2}\.json$/);
+  const file = path.join(os.tmpdir(), `aos-backup-${Date.now()}.json`); await dl.saveAs(file);
+  const backup = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const total = (await fake.db.query('select count(*)::int n from public.deck_projects')).rows[0].n;
+  assert.equal(backup.kind, 'backup'); assert.equal(backup.projects.length, total, 'every AOS project, including other people\'s and deleted ones');
+  const mine = backup.projects.find((p) => p.id === jid);
+  assert.deepEqual([mine.name, mine.owner, mine.design.width], ['Backup Smith deck', 'James', 18]);
+  assert.ok(mine.history.length >= 1 && mine.history.every((v) => v.design && v.version), 'history travels with the backup');
+  await O.page.locator('#accountBtn').click();
+  assert.match(await O.page.locator('#cloudDialog').innerText(), /Last backup from this computer: today/);
+  await O.page.locator('#cloudDialog [data-cloud="cancel"], #cloudDialog button:has-text("Close")').first().click();
+
+  // Disaster: James's project disappears from the cloud. Restoring the backup brings back exactly that one.
+  await fake.db.query('delete from public.deck_projects where id = $1', [jid]);
+  const [chooser] = await Promise.all([O.page.waitForEvent('filechooser'), O.page.evaluate(() => { document.getElementById('accountBtn').click(); })
+    .then(() => O.page.locator('#cloudDialog [data-cloud="restore"]').click())]);
+  await chooser.setFiles(file);
+  await O.page.waitForFunction(() => /Restored 1 project\./.test(document.getElementById('toast')?.textContent || ''), null, { timeout: 15000 });
+  if (total > 1) assert.match(await O.page.locator('#toast').innerText(), new RegExp(`Restored 1 project\\. ${total - 1} already in AOS cloud and left as they are`));
+  const back = (await fake.db.query("select name, design from public.deck_projects where legacy_id = $1", [`backup:${jid}`])).rows;
+  assert.equal(back.length, 1); assert.deepEqual([back[0].name, back[0].design.width], ['Backup Smith deck', 18]);
+  // Restoring the same file again adds nothing
+  const n = (await fake.db.query('select count(*)::int n from public.deck_projects')).rows[0].n;
+  assert.deepEqual(await O.page.evaluate((t) => window.AOSDeckStudioTest.restoreBackup(t), fs.readFileSync(file, 'utf8')), { restored: 0, kept: total, failed: 0 });
+  assert.equal((await fake.db.query('select count(*)::int n from public.deck_projects')).rows[0].n, n);
+  // A single deck file is not a backup
+  assert.deepEqual(await O.page.evaluate(() => window.AOSDeckStudioTest.restoreBackup(JSON.stringify({ width: 12, depth: 10 }))), { restored: 0, kept: 0, failed: 0 });
+  assert.deepEqual([...J.errors, ...O.errors], []); fs.rmSync(file, { force: true }); await J.ctx.close(); await O.ctx.close();
+});
+
+test('safety: an automated test browser never connects to the real AOS cloud; the app works as before (this computer only)', async () => {
+  const ctx = await h.browser.newContext(), page = await ctx.newPage();
+  const hits = []; page.on('request', (r) => { if (/supabase\.co/.test(r.url())) hits.push(r.url()); });
+  await page.goto(APP); await page.waitForFunction(() => window.AOSDeckStudioTest);
+  const c = await cloudState(page);
+  assert.equal(c.on, false); assert.ok(!(await page.locator('#cloudGate').isVisible().catch(() => false)));
+  assert.deepEqual(hits, []);
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /url: 'https:\/\/doavvefoasyqktvcxkfx\.supabase\.co', key: 'sb_publishable_/, 'the real build is connected to the aos-deck-studio project with its public key');
+  await ctx.close();
+});
