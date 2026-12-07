@@ -72,3 +72,45 @@ test('freestanding deck: House & roof explains that the red + edges attach the h
   assert.match(await page.locator('#stepContent').innerText(), /These edges attach the deck to the house/);
   assert.deepEqual(errors, []);
 });
+
+test('ledger on a deck edge the drawn house runs along: only on an explicit choice (Framing), it becomes a fastened house wall', async () => {
+  const { page, errors } = await h.newPage();
+  const house = { mode: 'full', outline: [[-1.4286, 16], [-1.4286, 9.2857], [-19.9, 9.2857], [-19.9, 30.5], [14.1, 30.5], [14.1, 16]] };
+  await openDesign(page, { ...LD, house }); await step(page, 1);
+  await pick(page, '[data-path="houseTab"][data-value="shape"]');
+  assert.match(await page.locator('#stepContent').innerText(), /Another deck edge sits against the house: edge 3/, 'the unfastened edge is pointed out where the house is drawn');
+  assert.equal(await page.locator('#stepContent [data-action="house-fasten"]').count(), 1);
+  await step(page, 6);
+  let q = await intent(page); assert.deepEqual([q.houseEdges, q.ledgerEdges, q.railEdges].map(x => [...x]), [[3, 4], [3, 4], [0, 1, 2, 5]], 'drawing alone changed nothing');
+  assert.match(await page.locator('#stepContent').innerText(), /along the drawn house/i);
+  await pick(page, '[data-action="ledger-toggle"][data-edge="2"]');
+  q = await intent(page);
+  assert.ok(q.houseEdges.includes(2) && q.ledgerEdges.includes(2) && !q.railEdges.includes(2), JSON.stringify([q.houseEdges, q.ledgerEdges, q.railEdges]));
+  assert.deepEqual(await alerts(page), [], 'no review left: the edge is now a house wall on the outline');
+  // and it can be taken off again like any house wall's ledger
+  await pick(page, '[data-action="ledger-toggle"][data-edge="2"]');
+  q = await intent(page); assert.ok(q.houseEdges.includes(2) && !q.ledgerEdges.includes(2));
+  // the House & roof prompt fastens in one tap too (fresh project)
+  const p2 = (await h.newPage()).page; await openDesign(p2, { ...LD, house }); await step(p2, 1);
+  await pick(p2, '[data-path="houseTab"][data-value="shape"]'); await pick(p2, '[data-action="house-fasten"]');
+  const q2 = await intent(p2); assert.ok(q2.houseEdges.includes(2) && q2.ledgerEdges.includes(2) && !q2.railEdges.includes(2));
+  assert.equal(await p2.locator('#stepContent [data-action="house-fasten"]').count(), 0, 'prompt gone once fastened');
+  assert.deepEqual(errors, []);
+});
+
+test('brick siding draws a brick pattern in 3D (not a flat colour), near and at the default house distance', async () => {
+  const { page, errors } = await h.newPage();
+  await openDesign(page, { shape: 'rectangle', width: 16, depth: 12, height: 9, houseEdges: [0], ledgerEdges: [0], railEdges: [1, 2, 3], supportMode: 'ledger', siding: 'brick', house: { mode: 'full', outline: [[-20, 0], [20, 0], [20, -28], [-20, -28]] } });
+  await page.locator('#mode3d').click(); await settle(page);
+  const spread = async (fx = .78, fy = .22) => { const b64 = (await page.locator('#glCanvas').screenshot()).toString('base64');
+    return page.evaluate(async ([b64, fx, fy]) => { const img = await createImageBitmap(await (await fetch('data:image/png;base64,' + b64)).blob()), c = new OffscreenCanvas(img.width, img.height), x = c.getContext('2d'); x.drawImage(img, 0, 0);
+      // a patch of wall above and to the right of the deck
+      const d = x.getImageData(Math.round(img.width * fx), Math.round(img.height * fy), 40, 30).data, L = []; for (let k = 0; k < d.length; k += 4) L.push(.299 * d[k] + .587 * d[k + 1] + .114 * d[k + 2]);
+      const m = L.reduce((a, v) => a + v, 0) / L.length; return Math.sqrt(L.reduce((a, v) => a + (v - m) ** 2, 0) / L.length); }, [b64, fx, fy]); };
+  await page.evaluate(() => window.AOSDeckStudioTest.setCamera([0, 8, -2], 25, .5, .25)); await settle(page);
+  const near = await spread();
+  await page.evaluate(() => window.AOSDeckStudioTest.setCamera([0, 8, -2], 55, .5, .25)); await settle(page);
+  const mid = await spread(.74, .52);
+  assert.ok(near > 6 && mid > 4, `brick texture visible (luminance spread near ${near.toFixed(1)}, mid ${mid.toFixed(1)})`);
+  assert.deepEqual(errors, []);
+});

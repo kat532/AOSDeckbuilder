@@ -2215,6 +2215,11 @@ function houseWallSet(q,es){const h=houseCfg(q);
   const deckEdge=(q.houseEdges||[]).find(j=>{const e=es[j];return Math.abs(off(e.a))<.05&&Math.abs(off(e.b))<.05&&Math.min(along(e.a),along(e.b))>-.05&&Math.max(along(e.a),along(e.b))<l+.05;});
   ws.push(wallRec(i,a,b,nn,{...(O?{role:O.roles[i],axis,ua,ub}:{}),...(deckEdge!==undefined?{deckEdge}:{})}));}
  ws.__house=true;return {kind:'full',ws,qh:{...q,houseEdges:ws.map(w=>w.i)},polyW:W,O,F:houseFrame(q,es),drawn};}
+// Deck edges (not already house walls) that a drawn house wall runs along. Drawing never changes them; the owner can
+// choose to fasten them (house wall + ledger) on Framing.
+function deckEdgesAlongHouse(q,es){const h=houseCfg(q);if(!h||h.mode!=='full')return [];const HW=houseWallSet(q,es);if(HW.kind!=='full')return [];
+ return es.filter(e=>!(q.houseEdges||[]).includes(e.i)&&e.len>=1&&HW.ws.some(w=>{const off=pt=>(pt[0]-w.a[0])*w.n[0]+(pt[1]-w.a[1])*w.n[1],al=pt=>(pt[0]-w.a[0])*w.t[0]+(pt[1]-w.a[1])*w.t[1];
+  return Math.abs(off(e.a))<.3&&Math.abs(off(e.b))<.3&&Math.min(al(e.a),al(e.b))<w.len-.5&&Math.max(al(e.a),al(e.b))>.5;})).map(e=>e.i);}
 // The deck's primary house wall frame: u along that wall (from its middle), v into the house.
 function houseFrame(q,es){const k=primaryHouseEdge(q,es);if(k===null)return null;const P=es[k];
  return {k,P,toW:(u,v)=>[P.mid[0]+P.t[0]*u+P.n[0]*v,P.mid[1]+P.t[1]*u+P.n[1]*v],toUV:p=>[(p[0]-P.mid[0])*P.t[0]+(p[1]-P.mid[1])*P.t[1],(p[0]-P.mid[0])*P.n[0]+(p[1]-P.mid[1])*P.n[1]]};}
@@ -2669,9 +2674,8 @@ function make(raw){if(!raw)return {intent:null,parts:[],counts:{},alerts:[],stat
    if(dk.some(pt=>inside(pt,P))||P.some(pt=>inside(pt,dk)))alerts.push({level:'warning',code:'house-overlaps-deck',message:'The house outline runs into the deck. The deck is unchanged; move or resize the house wing, bump-out or extensions.'});
    // A deck edge the drawn house runs along is only a drawing reference: its ledger, framing and railing are never
    // changed. If it still carries railing (it is not one of the deck's house walls), flag it for review.
-   for(const e of es){if(q.houseEdges.includes(e.i)||!q.railEdges.includes(e.i)||e.len<1)continue;const on=hws.some(w=>{const off=pt=>(pt[0]-w.a[0])*w.n[0]+(pt[1]-w.a[1])*w.n[1],al=pt=>(pt[0]-w.a[0])*w.t[0]+(pt[1]-w.a[1])*w.t[1];
-     return Math.abs(off(e.a))<.3&&Math.abs(off(e.b))<.3&&Math.min(al(e.a),al(e.b))<w.len-.5&&Math.max(al(e.a),al(e.b))>.5;});
-    if(on)alerts.push({level:'review',code:'house-wall-on-railing',message:`The house wall runs along deck edge ${e.i+1}, which still has railing. Nothing on the deck was changed: if this edge is fastened to the house, add it as a house wall on Walls & doors (that also sets its ledger); otherwise move the house wall off the deck edge.`});}}
+   for(const i of deckEdgesAlongHouse(q,es)){const e=es[i];if(!q.railEdges.includes(e.i))continue;
+    alerts.push({level:'review',code:'house-wall-on-railing',message:`The house wall runs along deck edge ${e.i+1}, which still has railing. Nothing on the deck was changed: if this edge is fastened to the house, add its ledger on Framing (or make it a house wall on Walls & doors); otherwise move the house wall off the deck edge.`});}}
  for(const o of okW)if(o.level==='lower'&&(q.ledgerEdges||[]).length){const w=hws[o.edge],de=HW.kind==='full'?w.deckEdge:w.i;if(de!==undefined&&q.supportMode==='ledger'&&q.ledgerEdges.includes(de)){
    const e=es[de],c=[w.mid[0]+w.t[0]*o.offset,w.mid[1]+w.t[1]*o.offset],s0=(c[0]-e.mid[0])*e.t[0]+(c[1]-e.mid[1])*e.t[1];
    if(Math.abs(s0)<e.len/2+o.width/2)alerts.push({level:'review',code:'lower-opening-under-ledger',message:`Lower-level ${OPENING_TYPES[o.type].label.toLowerCase()} below the deck ledger on edge ${de+1}: AOS reviews the ledger attachment over the opening (header/rim). The deck is unchanged.`});}}
@@ -4317,7 +4321,7 @@ function screenSheet(name,size,crop,cut){const key=`${name}|${size}|${crop?crop.
   if(cfg.heightIn>maxH+1e-6)return {ok:false,code:'privacy-guard-config',why:`${cfg.label} exceeds the evaluated ${maxH} in. panel height.`};
   if(cfg.heightIn<minH-1e-6)return {ok:false,code:'privacy-guard-config',why:`${cfg.label} is below the ${minH} in. guard height.`};
   return {ok:true,guard:true};}
-global.DeckCore={houseSeed,houseFrame,gableRoof,houseWallSet,openingWall,openingStore,houseOutlineUV,HOUSE_SHAPES,ROOF_TYPES,TRIM_COLORS,ROOF_COLORS,DEFAULT_TRIM,DEFAULT_ROOF_COLOR,ROLE_NAMES,LEVEL_UPPER,LOWER_HEADROOM,HOUSE_EXT_MAX,levelBase,privacyGuardCheck,screenGeom,screenConflicts,screenEdgeClearance,screenSheet,SCREEN_POST,SCREEN_MAX_RUNS,FRAME_OVERHANG_IN,RIM_FACE_INSET,FASCIA_DEFAULT,openingRange,wallEnds,houseNeighbours,WALL_FRONT,WALL_BACK,SIDING_STYLES,HOUSE_COLORS,DEFAULT_SIDING,DEFAULT_HOUSE_COLOR,SURFACE_TYPES,MAX_SURFACES,SURFACE_TOP,SURFACE_THICK,surfaceCorners,surfaceProblem,quadsOverlap,houseZones,OPENING_TYPES,OPENING_END_CLEAR,OPENING_GAP,OPENING_MAX_TOP,MAX_OPENINGS,openingProblem,openingTop,openingBottom,stairPlan,LANDING_MIN_HEIGHT,LANDING_TURNS,LANDING_DECK_LINES,MAX_TURN_WIDTH,turnSign,stairFootprints,stairHitsDeck,SCHEMA_VERSION,RAIL_PRODUCTS,railFinish,derivePerimeter,migrate,baseIntent,sanitize,make,stairOverlap,resolveDividerFractions,MAX_DIVIDER_ROWS,MAX_FIELD_SECTION_FT,MIN_DIVIDER_SPACING_FT,PALETTES,RAILS,SHAPES,BW,GAP,PITCH,polygon,edges,validPolygon,lineIntervals,offsetPolygon};
+global.DeckCore={deckEdgesAlongHouse,houseSeed,houseFrame,gableRoof,houseWallSet,openingWall,openingStore,houseOutlineUV,HOUSE_SHAPES,ROOF_TYPES,TRIM_COLORS,ROOF_COLORS,DEFAULT_TRIM,DEFAULT_ROOF_COLOR,ROLE_NAMES,LEVEL_UPPER,LOWER_HEADROOM,HOUSE_EXT_MAX,levelBase,privacyGuardCheck,screenGeom,screenConflicts,screenEdgeClearance,screenSheet,SCREEN_POST,SCREEN_MAX_RUNS,FRAME_OVERHANG_IN,RIM_FACE_INSET,FASCIA_DEFAULT,openingRange,wallEnds,houseNeighbours,WALL_FRONT,WALL_BACK,SIDING_STYLES,HOUSE_COLORS,DEFAULT_SIDING,DEFAULT_HOUSE_COLOR,SURFACE_TYPES,MAX_SURFACES,SURFACE_TOP,SURFACE_THICK,surfaceCorners,surfaceProblem,quadsOverlap,houseZones,OPENING_TYPES,OPENING_END_CLEAR,OPENING_GAP,OPENING_MAX_TOP,MAX_OPENINGS,openingProblem,openingTop,openingBottom,stairPlan,LANDING_MIN_HEIGHT,LANDING_TURNS,LANDING_DECK_LINES,MAX_TURN_WIDTH,turnSign,stairFootprints,stairHitsDeck,SCHEMA_VERSION,RAIL_PRODUCTS,railFinish,derivePerimeter,migrate,baseIntent,sanitize,make,stairOverlap,resolveDividerFractions,MAX_DIVIDER_ROWS,MAX_FIELD_SECTION_FT,MIN_DIVIDER_SPACING_FT,PALETTES,RAILS,SHAPES,BW,GAP,PITCH,polygon,edges,validPolygon,lineIntervals,offsetPolygon};
 })(window);
 
 </script><script>
@@ -4361,7 +4365,7 @@ float sun=max(dot(n,L),0.0); float diff=mix(0.55,0.70,n.y*0.5+0.5)+0.34*sun; vec
 // (u_lp: position + reach in ft; u_lc: colour x strength + throw: 0 all round, 1 downward, 2 upward) that lights the boards,
 // treads, risers, posts and rails near it with a smooth falloff; fixtures are merged to at most 24 lights so the cost per
 // pixel stays fixed. House glass (mat 9) glows warm, as if lit inside; the frames around it stay as they are.
-const FRAG_TAIL=`if(v_mat>7.5&&v_mat<8.5){gl_FragColor=vec4(v_color*mix(0.92,1.25,u_night),u_alphaF);return;}
+const FRAG_TAIL=`if(v_mat>9.5&&v_mat<10.5){gl_FragColor=vec4(v_color*mix(0.92,1.25,u_night),u_alphaF);return;}
 vec3 alb=color;color=pow(max(color*diff+spec,vec3(0.01)),vec3(.92));
 if(u_night>0.5){color=color*vec3(0.15,0.18,0.27);vec3 acc=vec3(0.0);
  for(int i=0;i<24;i++){if(float(i)>=u_ln)break;vec3 d=u_lp[i].xyz-v_pos;float r=length(d);float R=u_lp[i].w;if(r>=R)continue;vec3 l=d/max(r,0.001);
@@ -4420,8 +4424,13 @@ const FRAG_BODY={
  else if(v_mat<7.5){float row=floor(y/0.58),fy=fract(y/0.58),bx=along/0.5+hash(vec2(row,3.0))*7.0;
    k=(0.90+hash(vec2(floor(bx),row))*0.14)*(fract(bx)<0.07?0.74:1.0)*(fy<0.08?0.78:0.97+0.04*fy);}
  else {float row=floor(y/0.2222),fy=fract(y/0.2222),bx=along/0.667+mod(row,2.0)*0.5;
-   if(fy<0.13||fract(bx)<0.045){color=mix(color,vec3(0.80,0.78,0.74),0.85*detail);k=1.0;}
-   else k=0.86+hash(vec2(floor(bx),row))*0.20;}
+   // brick (owner, 6 Dec 2026: it read as flat colour): mortar always contrasts with the chosen colour (darker on light
+   // colours), each brick keeps its own shade well past the distance where the mortar lines get too thin to draw, and
+   // the lines then blend in by their area so the wall keeps a brick tone instead of going flat.
+   float hb=hash(vec2(floor(bx),row)),hc=hash(vec2(row,floor(bx)+7.0)),lum=dot(color,vec3(0.299,0.587,0.114));
+   vec3 mortar=lum>0.5?color*0.70:vec3(0.82,0.80,0.76);float far=clamp(1.0-(dist-28.0)/320.0,0.35,1.0);
+   float line=(fy<0.13||fract(bx)<0.045)?1.0:0.0;vec3 brick=color*(0.80+hb*0.30*far);brick*=1.0+(hc-0.5)*0.06*far;
+   color=mix(brick,mortar,mix(0.20,line,detail)*0.9);k=1.0;}
  color*=mix(0.95,k,detail);
 }
 `};
@@ -4485,7 +4494,7 @@ function nightLightSet(model){const L=(model.geometry?.lights||[]).map(o=>({p:[.
 const RAIL_SEE_THROUGH=/^(stair-)?(glass-panel|mesh-panel)$/, // screen panels are drawn opaque with real cut-outs (owner, 5 Dec 2026)
  RAIL_GLASS_ALPHA=.2,RAIL_MESH_ALPHA=.1,SCREEN_ALPHA=.8;
 function matCode(p){if(p.kind==='opening-glass'||p.mat==='glass')return 9;if(p.mat==='siding')return SIDING_CODE[p.siding]??5;
- return p.mat==='wood'?0:p.mat==='metal'?1:p.mat==='ground'?2:p.mat==='concrete'?3:p.mat==='light'?8:4;}
+ return p.mat==='wood'?0:p.mat==='metal'?1:p.mat==='ground'?2:p.mat==='concrete'?3:p.mat==='light'?10:4;} // 10: lit lenses/glow (8 is brick siding)
 const SHADOW_KINDS=/^(post-6x6|landing-post|railing-post|post-cap|top-rail|bottom-rail|baluster|stair-(tread|riser|stringer|skirt|rail-post|top-rail|bottom-rail|baluster)|landing-(board|frame|fascia))$/;
 function buildShadowGeometry(model,parts){const poly=model.geometry?.poly||[],H=model.intent?.height||0,out=[];
  if(poly.length>=3&&global.AOSGeometry)for(const tri of global.AOSGeometry.triangulate(poly))for(const v of tri)out.push(v[0],H,v[1],0,1,0,0,0,0,0,0,0);
@@ -6688,8 +6697,16 @@ function positionGuideMarks(q){let kind=null,edge,offset,w,viewer;const sc=state
    if(D>.2){const m=xy(...P(P(end,u,D/2),inn,ln+Math.max(.5,14/sc)));ctx.save();ctx.font='700 10px system-ui';const tw=ctx.measureText(`${side==='left'?'L':'R'} ${exactEdgeLabel(D)}`).width+16;ctx.restore();out.push({l:m[0]-tw/2,r:m[0]+tw/2,t:m[1]-12,b:m[1]+12,mark:true});}}
  return out;}
 // The plan's L / − tap and the Framing panel's per-wall buttons share one action (V5.3 C5 moved it here unchanged).
+function fastenEdgesToHouse(list){const q=structuredClone(state.intent),done=[],skipped=[];
+ for(const i of list){if(q.houseEdges.includes(i))continue;if(q.staircases.some(s=>s.edge===i)){skipped.push(i+1);continue;}q.houseEdges.push(i);q.ledgerEdges=[...new Set([...q.ledgerEdges,i])];q.railEdges=q.railEdges.filter(x=>x!==i);done.push(i+1);}
+ if(!done.length){toast(skipped.length?`Edge ${skipped.join(', ')} has stairs. Move or remove them first.`:'Nothing to change.');return;}q.supportMode='ledger';setProject(q);
+ toast(`Edge${done.length>1?'s':''} ${done.join(', ')} fastened to the house: ledger added, railing removed.${skipped.length?` Edge ${skipped.join(', ')} has stairs and was left as is.`:''}`);}
 function toggleLedger(i){
- if(!state.intent.houseEdges.includes(i)){toast('Only house walls can have a ledger. Add this wall in step 2 first.');return;}
+ if(!state.intent.houseEdges.includes(i)){const q0=state.intent,es0=core.edges(core.polygon(q0));
+   // Owner (6 Dec 2026): a deck edge the drawn house runs along can be given a ledger here. Only on this explicit tap
+   // does it become a house wall (ledger added, its railing removed); drawing alone never changes it.
+   if(core.deckEdgesAlongHouse(q0,es0).includes(i)){fastenEdgesToHouse([i]);return;}
+   toast('Only house walls can have a ledger. Add this wall in step 2 first.');return;}
  const q=structuredClone(state.intent),enabled=q.supportMode==='ledger'&&q.ledgerEdges.includes(i);
  q.supportMode='ledger';q.ledgerEdges=enabled?q.ledgerEdges.filter(x=>x!==i):[...q.ledgerEdges,i];
  setProject(q);toast(`House edge ${i+1}: ledger ${enabled?'removed':'added'}`);}
@@ -6829,6 +6846,12 @@ function houseThumb(kind){const S='stroke="#2d3742" stroke-width="2" fill="#e7e2
  const shapes={along:`<path d="M8 26l24-16 24 16z" ${S}/><rect x="12" y="26" width="40" height="10" ${S}/><line x1="12" y1="18" x2="52" y2="18" stroke="#c32e3c" stroke-width="2" stroke-dasharray="3 2"/>`,
   across:`<path d="M18 30l14-22 14 22z" ${S}/><rect x="18" y="30" width="28" height="8" ${S}/><line x1="32" y1="6" x2="32" y2="30" stroke="#c32e3c" stroke-width="2" stroke-dasharray="3 2"/>`};
  return `<svg viewBox="0 0 64 44" width="64" height="44" aria-hidden="true">${shapes[kind]||''}<rect x="20" y="38" width="24" height="5" ${D}/></svg>`;}
+// Owner (6 Dec 2026): deck edges the drawn house runs along are easy to overlook (they keep their railing and have no
+// ledger until fastened). Ask, clearly, with a one-tap choice; nothing changes until it is chosen.
+function houseFastenPrompt(q){const es=core.edges(core.polygon(q)),along=core.deckEdgesAlongHouse(q,es);if(!along.length)return '';
+ const n=along.length,list=along.map(i=>`edge ${i+1} (${fmt(es[i].len)})`).join(', '),stairs=along.filter(i=>q.staircases.some(s=>s.edge===i));
+ return `<div class="opening-warn house-fasten"><b>${n>1?`${n} more deck edges sit`:'Another deck edge sits'} against the house: ${list}.</b> ${n>1?'They are':'It is'} not fastened yet: no ledger${along.some(i=>q.railEdges.includes(i))?', and railing is still on '+(n>1?'them':'it'):''}. Fasten ${n>1?'them':'it'} to the house if the deck is attached there.${stairs.length?` (Edge ${stairs.map(i=>i+1).join(', ')} has stairs and stays as is.)`:''}
+  <div class="editor-actions"><button type="button" class="primary" data-action="house-fasten" data-edges="${along.join(',')}">Fasten to the house (add ledger)</button></div></div>`;}
 function houseDimAt(p){const B=state.houseDimBoxes;if(!B||!B.length)return null;const c=xy(...p);for(const b of B)if(c[0]>=b.x-3&&c[0]<=b.x+b.w+3&&c[1]>=b.y-3&&c[1]<=b.y+b.h+3)return b.i;return null;}
 function houseWallLenPanel(P){const i=state.houseWall;if(!Number.isInteger(i)||i>=P.length)return '';const a=P[i],b=P[(i+1)%P.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);
  return `<div class="editor-panel edge-length-panel selected-item"><div class="editor-head">WALL ${i+1}<span>now ${exactEdgeLabel(L)}</span></div><label class="edge-length-input">Set exact length of this wall (feet / inches)<input data-house-len value="${exactEdgeLabel(L)}" inputmode="text" aria-label="Exact wall length in feet and inches"></label><div class="editor-actions"><button type="button" class="primary" data-action="house-wall-length">✓ Apply Length</button><button type="button" data-action="house-wall-done">Done</button></div><div class="editor-tip">The next wall moves to keep the house square; walls on the deck stay put.</div></div>`;}
@@ -6852,7 +6875,7 @@ function renderHouseShapePanel(q){const h=q.house||{},P=houseOutlineNow(q),D=sta
  const al=(state.model.alerts||[]).filter(a=>/^house-/.test(a.code||''));
  return `<div class="editor-panel house-shape-panel"><div class="editor-head">HOUSE OUTLINE<span>${P.length} walls · ${st===2?'2 stories':'1 story'}</span></div>
   <div class="editor-tip">Edit on the plan: <b>tap a wall length</b> to type it exactly, <b>drag a corner or wall</b>, tap <b>+</b> on a wall to add a corner, or tap a corner to select it. The wall on the deck stays attached.</div>
-  ${houseWallLenPanel(P)}${sel!==null?`<div class="acc-section"><b>Corner ${sel+1}</b><button type="button" class="linkish" data-action="house-corner-delete">Delete corner</button></div>`:''}
+  ${houseFastenPrompt(q)}${houseWallLenPanel(P)}${sel!==null?`<div class="acc-section"><b>Corner ${sel+1}</b><button type="button" class="linkish" data-action="house-corner-delete">Delete corner</button></div>`:''}
   <p class="group-title">Roof</p><div class="rail-cards rail-types">${[['along','Ridge along the deck wall','Gables face the sides'],['across','Gable faces the deck','Ridge runs away from the deck']].map(([v,t,sub])=>`<button type="button" class="rail-card${rid===v?' selected':''}" data-action="roof-ridge" data-value="${v}" aria-pressed="${rid===v}">${houseThumb(v)}<b>${t}</b><small>${sub}</small></button>`).join('')}</div>
   ${stories}${al.map(a=>`<div class="opening-warn">⚠ ${esc(a.message)}</div>`).join('')}
   <div class="editor-actions"><button data-action="house-draw">✎ Redraw house</button><button data-action="house-remove" class="danger">Remove outline</button><button data-action="house-see-3d">See it in 3D</button></div></div>`;}
@@ -7686,7 +7709,7 @@ function renderPanelNow(){const s=state.step,q=state.intent;{const pn=$('product
      // V5.3 C5: the same choices and figures, laid out to read clearly (presentation only).
      const es=m.geometry.edges,ledgerMode=q.supportMode==='ledger',ja=m.geometry.joistAxis||[0,1],unresolved=m.stats.unresolvedJoistRuns;
      html=`<div class="control-group"><p class="group-title">How the deck is supported</p>${seg('supportMode',[['ledger','Attached to house (ledger)'],['freestanding','Freestanding']],q.supportMode)}<p class="support-explain">${ledgerMode?'A ledger board fastened to the house carries that side of the deck. Every house wall gets a ledger unless you turn it off below.':'Nothing is fastened to the house; extra posts and a beam carry the house side.'}</p></div>`
-      +(q.houseEdges.length?`<div class="control-group"><p class="group-title">House walls</p><div class="ledger-list">${q.houseEdges.map(i=>{const e=es[i],on=ledgerMode&&q.ledgerEdges.includes(i);return `<div class="ledger-row ${on?'on':''}" data-ledger-edge="${i}"><div class="ledger-name"><b>${wallName(es,i)} · edge ${i+1}</b><span>${e?fmt(e.len):''} · ${on?'Ledger ✓':ledgerMode?'No ledger':'No ledger (freestanding)'}</span></div><button type="button" data-action="ledger-toggle" data-edge="${i}">${on?'Remove ledger':'Add ledger'}</button></div>`;}).join('')}</div><p class="support-explain">You can also tap L / − on a house wall in the plan.</p></div>`:`<p class="support-explain">No house walls are set, so the deck is freestanding.</p>`)
+      +(q.houseEdges.length?`<div class="control-group"><p class="group-title">House walls</p><div class="ledger-list">${q.houseEdges.map(i=>{const e=es[i],on=ledgerMode&&q.ledgerEdges.includes(i);return `<div class="ledger-row ${on?'on':''}" data-ledger-edge="${i}"><div class="ledger-name"><b>${wallName(es,i)} · edge ${i+1}</b><span>${e?fmt(e.len):''} · ${on?'Ledger ✓':ledgerMode?'No ledger':'No ledger (freestanding)'}</span></div><button type="button" data-action="ledger-toggle" data-edge="${i}">${on?'Remove ledger':'Add ledger'}</button></div>`;}).join('')}</div>${(()=>{const along=core.deckEdgesAlongHouse(q,es);return along.length?`<p class="group-title">Along the drawn house</p><div class="ledger-list">${along.map(i=>`<div class="ledger-row" data-ledger-edge="${i}"><div class="ledger-name"><b>${wallName(es,i)} · edge ${i+1}</b><span>${fmt(es[i].len)} · against the house, not fastened${q.railEdges.includes(i)?' · has railing':''}</span></div><button type="button" data-action="ledger-toggle" data-edge="${i}">Add ledger</button></div>`).join('')}</div><p class="support-explain">Adding a ledger here fastens that edge to the house${along.some(i=>q.railEdges.includes(i))?' and removes its railing':''}. Nothing changes until you choose it.</p>`:'';})()}<p class="support-explain">You can also tap L / − on a house wall in the plan.</p></div>`:`<p class="support-explain">No house walls are set, so the deck is freestanding.</p>`)
       +`<div class="control-group"><p class="group-title">Beam arrangement</p>${seg('beamStyle',[['dropped','Dropped beam'],['flush','Flush beam*']],q.beamStyle)}</div>`
       +`${state.framingStatus&&state.framingStatus!=='current'?`<div class="framing-pending ${state.framingStatus}">${state.framingStatus==='invalid'?'Framing can’t be generated until the outline is fixed.':state.framingStatus==='calculating'?'Updating framing…':'The framing below is from before your last change.'}${state.framingStatus==='pending'?' <button type="button" data-action="framing-update">Update framing</button>':''}</div>`:''}`
       +`<div class="framing-summary">Joists ${m.stats.joistNominal} at ${m.stats.joistSpacingIn} in. on center, running ${Math.abs(ja[0])>=Math.abs(ja[1])?'left–right':'top–bottom'} on the plan · ${m.counts.ledger} ledger${m.counts.ledger===1?'':'s'} · ${m.counts.beams} beam${m.counts.beams===1?'':'s'} · ${m.counts.posts} posts${m.counts.stairSupportBeams?` · stairs: ${m.counts.stairSupportBeams} support beam${m.counts.stairSupportBeams===1?'':'s'} on ${m.counts.stairSupportPosts} posts (AOS review)`:''}${(m.stats.stairSpanReview||[]).length?` · <b style="color:#c62828">stairs: Structural Review Required — stringer span</b>`:''}</div>`
@@ -7967,7 +7990,7 @@ $('stepContent').addEventListener('click',e=>{const b=e.target.closest('button')
  if(act==='return-review'){stepTo(7);return;}
  if(act==='pdf-preview'){requestCustomerOutput('pdf');return;} // V5.3 C4; C7 release fixes B4: internal check first
  if(act==='pos-side'){state[b.dataset.target==='stair'?'stairRef':'openingRef']=b.dataset.value==='right'?'right':'left';state.posError=null;renderPanel();planDraw();return;} // V5.3 C5
- if(act==='ledger-toggle'){toggleLedger(Number(b.dataset.edge));return;} // V5.3 C5
+ if(act==='ledger-toggle'){toggleLedger(Number(b.dataset.edge));return;}if(act==='house-fasten'){fastenEdgesToHouse(String(b.dataset.edges).split(',').map(Number));renderPanel();planDraw();return;} // V5.3 C5
  if(act==='pos-apply'){const f=$('stepContent').querySelector(`input[data-${b.dataset.target}-field="edge"]`);if(f)f.dispatchEvent(new Event('change',{bubbles:true}));return;}
  if(act==='divider-add'){addDivider();return;}
  if(act==='divider-remove'){removeDivider();return;}
