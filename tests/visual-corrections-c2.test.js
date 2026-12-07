@@ -98,7 +98,9 @@ test('C2: material values per style are encoded on decking, frames, fascia, stai
 }));
 
 test('C2: performance — geometry for the largest baseline designs builds quickly (no texture images)', () => withHook(() => {
-  const imgs = (h) => (h.match(/data:image\//g) || []).length;
+  // Counts embedded images. The vendored Supabase client (AOS cloud, 7 Dec 2026) mentions "data:image/" in its own
+  // content-type handling; it is not an image, so that block is left out of the count.
+  const imgs = (h) => (h.replace(/<!-- supabase-js:begin -->[\s\S]*?<!-- supabase-js:end -->/, '').match(/data:image\//g) || []).length;
   const before = require('child_process').execFileSync('git', ['show', '124aa7d:index.html'], { cwd: ROOT, maxBuffer: 1 << 26 }).toString();
   assert.equal(imgs(HTML), imgs(before), 'no texture images added (procedural only)');
   let worst = 0;

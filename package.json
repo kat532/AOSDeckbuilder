@@ -10,6 +10,7 @@
     "golden": "node scripts/update-golden.js"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
     "playwright-core": "^1.48.0"
   }
 }
