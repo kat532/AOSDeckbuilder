@@ -167,7 +167,14 @@ function create(cat){
    screens.push({id:String(sc.id||''),free,cx:free?Number(sc.cx):null,cz:free?Number(sc.cz):null,angle:free?((Number(sc.angle)||0)%360+360)%360:null,
     edge:Number.isInteger(sc.edge)?sc.edge:null,offset:Number(sc.offset)||0,setback:Math.max(.5,Math.min(6,Number(sc.setback)||1)),panel,rows,runs,maxRows:max,
     color,colorHex:color?pvHex('rdi-screen--'+color.toLowerCase()):'#9aa0a6',frameHex:pvHex('rdi-privacy--matte-black')||'#1e1e1f'});}
-  return {edgeFrames,guardVerified:/^verified/.test(pr.isGuard||''),guard:pr.guardEvaluation||null,rail,screens,reviewAck:Boolean(x.reviewAck),
+  // Launch availability (owner, 6 Dec 2026): decorative screen options are not offered for now. A saved selection is kept as
+  // saved (drawn and counted) and listed here so the engine flags it for review; it is never replaced automatically.
+  // Test-only switch (never set by the app): every option offered, so the hidden options' tests keep running until they return.
+  const AV=typeof window!=='undefined'&&window.__AOS_OFFER_ALL_PRIVACY?null:PV.availability,offeredCfg=AV?.offered?.privacyRailConfigurations||null,unavailable=[];
+  if(AV){for(const r of rail)if(offeredCfg&&!offeredCfg.includes(r.cfg.id))unavailable.push({kind:'rail-screen',edge:r.edge,label:`Privacy Rail with a decorative screen panel (${r.cfg.label}${r.screenPanel?`, ${r.screenPanel.name}`:''})`});
+   if(AV.offered?.screenFrame===false)for(const f of edgeFrames)unavailable.push({kind:'frame',edge:f.edge,label:`Screen Frame with ${f.panel.name} ${f.panel.size} panels`});
+   if(AV.offered?.freestandingDividers===false)screens.forEach((s,k)=>unavailable.push({kind:'divider',id:s.id,index:k,label:`Freestanding privacy divider ${k+1} (${s.panel.name} ${s.panel.size})`}));}
+  return {edgeFrames,guardVerified:/^verified/.test(pr.isGuard||''),guard:pr.guardEvaluation||null,rail,screens,unavailable,offered:AV?.offered||null,reviewAck:Boolean(x.reviewAck),
    railSpec:{postAlongIn:(pr.posts?.endMidIn||[2,4])[0],postAcrossIn:(pr.posts?.endMidIn||[2,4])[1],cornerIn:(pr.posts?.cornerIn||[3.3])[0],railLengthIn:ir.railLengthIn||66.875,boardIn:(pr.infillBoardIn||[6])[0],packCount:pr.infillPackCount||6},
    skus:pr.skus||{},frames:fs.frames||[],screenLayout:fs.layout||null};}
  // ---- Step 9 Accessories, Gates & Lighting (owner, 6 Dec 2026) ----------------------------------------------------------

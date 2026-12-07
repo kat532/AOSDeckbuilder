@@ -4290,6 +4290,42 @@
    },
    "authorizedToImplement": false
   },
+  "availability": {
+   "decision": "Owner, 6 Dec 2026 (Privacy Screen Cleanup): offer customers a smaller set of dependable products for launch; hide decorative screen options until their appearance and installation are verified.",
+   "basis": "aos-design",
+   "status": "owner-approved",
+   "offered": {
+    "privacyRailConfigurations": [
+     "full-solid",
+     "half-42",
+     "half-36"
+    ],
+    "screenFrame": false,
+    "freestandingDividers": false
+   },
+   "hidden": [
+    {
+     "what": "Privacy Rail with a 3x6 decorative panel",
+     "configurationIds": [
+      "full-screen-top",
+      "full-screen-bottom",
+      "half-42-screen",
+      "half-36-screen"
+     ],
+     "why": "Every section is narrower than the 68 in. panel, so each panel must be trimmed; RDI states no trimming limits. The 4 in. sphere rule for panel openings in the guard zone is unconfirmed."
+    },
+    {
+     "what": "Screen Frame on a deck edge (Freestyle frame kit + line posts)",
+     "why": "Freestyle frame dimensions and deck mounting are unpublished (D-06); where a guard is required it stands inside the railing and rises well above it."
+    },
+    {
+     "what": "Freestanding privacy dividers (Freestyle frame kits on the deck)",
+     "why": "No Freestyle deck mounting is verified (D-06); frame size in 3D is approximate."
+    }
+   ],
+   "savedProjects": "Saved selections are kept exactly as saved (drawn and counted) and flagged for review; they are never replaced automatically.",
+   "manufacturerData": "Unchanged: all RDI Freestyle panels, frame kits, adapter kit and Privacy Rail configurations stay in this library so the options can be brought back."
+  },
   "privacyRail": {
    "id": "rdi-privacy-rail",
    "name": "Privacy Rail",

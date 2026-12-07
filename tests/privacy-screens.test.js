@@ -204,3 +204,49 @@ test('Screen Frame on a railing edge: any design, whole panels centred; inside t
   for (const P of CAT.privacy.freestyle.panels) assert.ok(count(F(4, 1, { panelId: P.id, color: P.colors[0] }), /^screen-panel$/) > 0, P.id);
 }));
 
+
+// Privacy Screen Cleanup (owner, 6 Dec 2026): customers are offered Privacy Rail full 72 / half 42 / half 36 with vinyl
+// boards only. Decorative screens (Privacy Rail screen infill, the edge Screen Frame, freestanding dividers) are hidden until
+// verified; their manufacturer data stays in the library, and a saved selection is kept as saved and flagged for review.
+test('launch availability: only the three Privacy Rail board configurations are offered; manufacturer data is kept', () => {
+  const AV = CAT.privacy.availability;
+  assert.deepEqual(AV.offered, { privacyRailConfigurations: ['full-solid', 'half-42', 'half-36'], screenFrame: false, freestandingDividers: false });
+  assert.equal(AV.status, 'owner-approved');
+  // nothing removed from the manufacturer data
+  assert.equal(CAT.privacy.privacyRail.configurations.length, 7);
+  assert.equal(CAT.privacy.freestyle.panels.length, 10);
+  assert.deepEqual(CAT.privacy.privacyRail.screenInfill.panelIds.length, 4);
+  assert.ok(CAT.privacy.freestyle.frames.some(f => f.sku === '73050431') && CAT.privacy.freestyle.frames.some(f => f.sku === '73050434'));
+  const lib = JSON.parse(fs.readFileSync(path.join(ROOT, 'catalog', 'library-v1.2', 'rdi-privacy.json'), 'utf8'));
+  assert.equal(lib.systems.find(s => s.id === 'rdi-privacy-rail').configurations.length, 7);
+  assert.equal(lib.systems.find(s => s.id === 'rdi-freestyle-screens').panels.length, 10);
+});
+
+test('launch availability: offered Privacy Rail is not flagged; quantities match what is drawn at every height', () => {
+  for (const cfg of ['full-solid', 'half-42', 'half-36']) for (const h of [2, 9]) withHook(() => {
+    const m = make(deck(h, { rail: { 1: { configurationId: cfg }, 3: { configurationId: cfg } } }));
+    assert.ok(!codes(m).includes('privacy-unavailable'), `${cfg} @${h}: offered`);
+    const R = m.materials.privacy.rail, sum = (f) => R.reduce((a, r) => a + f(r), 0);
+    assert.equal(count(m, /^privacy-post$/), sum(r => r.posts.end + r.posts.mid + r.posts.corner), `${cfg} @${h}: posts`);
+    assert.equal(count(m, /^privacy-board$/), sum(r => r.infillBoards), `${cfg} @${h}: infill boards`);
+    assert.equal(count(m, /^privacy-rail$/), 2 * sum(r => r.railKits), `${cfg} @${h}: rail kits (top + bottom rail each)`);
+    assert.equal(count(m, /^privacy-screen$|^screen-/), 0, 'no decorative panels');
+    const top = Math.max(...m.parts.filter(p => /^privacy-/.test(p.kind)).map(p => p.y + p.h / 2));
+    assert.ok(top <= h + (cfg === 'full-solid' ? 6 : 3.5) + .01, `${cfg} @${h}: nothing above the Privacy Rail (${top})`);
+  });
+});
+
+test('launch availability: saved decorative selections are kept exactly as saved and flagged for review, never replaced', () => {
+  const saved = { rail: { 1: { configurationId: 'half-42-screen', screenPanelId: 'rdi-screen--sanibel-3x6', screenColor: 'Black' }, 3: { assembly: 'frame', panelId: 'rdi-screen--morse-2x4', color: 'Black', rows: 3 } },
+    screens: [SCR({ id: 'd1', cz: 5 })] };
+  withHook(() => {
+    const d = deck(4, saved), m = make(d);
+    assert.deepEqual(core.sanitize(structuredClone(d)).privacy, saved, 'the saved selection itself is untouched');
+    assert.ok(count(m, /^privacy-screen$/) > 0 && count(m, /^screen-panel$/) > 0, 'still drawn as saved');
+    assert.ok(m.materials.privacy.rail.some(r => r.configurationId === 'half-42-screen') && m.materials.privacy.screens.length === 2, 'still counted as saved');
+    const a = m.alerts.find(x => x.code === 'privacy-unavailable');
+    assert.ok(a && a.level === 'review', 'flagged for review');
+    assert.deepEqual(a.items.map(x => [x.kind, x.edge ?? x.id]), [['rail-screen', 1], ['frame', 3], ['divider', 'd1']]);
+    assert.match(a.message, /Not offered right now/); assert.match(a.message, /kept in this project exactly as saved/);
+  });
+});

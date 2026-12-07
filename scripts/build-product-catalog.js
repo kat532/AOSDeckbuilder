@@ -121,6 +121,8 @@ const pFin = Object.fromEntries(pv.finishes.map((x) => [x.id, { name: x.name, lo
 const pr = pv.systems.find((s) => s.id === 'rdi-privacy-rail'), fs_ = pv.systems.find((s) => s.id === 'rdi-freestyle-screens');
 const privacy = {
   finishes: pFin, defaults: pcfg.defaults, workflow: pcfg.workflow,
+  // Launch availability (owner, 6 Dec 2026): AOS sales choice of what customers are offered; manufacturer data untouched.
+  availability: pcfg.launchAvailability || null,
   privacyRail: { id: pr.id, name: pr.name, listing: pr.salesListing, reason: pr.salesListingReason, moduleWidthFt: pr.moduleWidthFt, isGuard: pr.isGuard, guardEvaluation: pr.guardEvaluation,
     configurations: pr.configurations, frameFinishIds: pr.frameFinishIds, infillFinishIds: pr.infillFinishIds, placement: pr.aosPlacement,
     // Privacy & Screens step (owner, 5 Dec 2026): manufacturer dimensions, SKUs and install references the step draws and counts.
