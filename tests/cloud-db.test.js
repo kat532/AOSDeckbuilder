@@ -188,3 +188,30 @@ test('names: staff see a colleague\'s name on "edited by" and "changed by" lines
   assert.equal(await rpc(db, inactive, 'deck_staff_name', { p_user: owner.id }), null, 'someone without access learns nothing');
   assert.equal(await code(rpc(db, null, 'deck_staff_name', { p_user: owner.id })), '42501');
 });
+
+test('first-login setup codes: only the server can read or use them; each works once and expires after a day', async () => {
+  await db.query("insert into public.deck_bootstrap (code, email, full_name, role) values ($1, 'first@aos.example', 'First', 'owner'), ($2, 'old@aos.example', 'Old', 'sales')", ['c'.repeat(40), 'o'.repeat(40)]);
+  await db.query("update public.deck_bootstrap set created_at = now() - interval '2 days' where email = 'old@aos.example'");
+  assert.equal(await code(as(db, owner, (tx) => tx.query('select * from public.deck_bootstrap'))), '42501');
+  assert.equal(await code(rpc(db, owner, 'deck_bootstrap_consume', { p_code: 'c'.repeat(40) })), '42501');
+  assert.equal(await code(rpc(db, null, 'deck_bootstrap_consume', { p_code: 'c'.repeat(40) })), '42501');
+  const use = (c) => db.transaction(async (tx) => { await tx.exec('set local role service_role'); return (await tx.query('select public.deck_bootstrap_consume($1) b', [c])).rows[0].b; });
+  assert.deepEqual(await use('c'.repeat(40)), { email: 'first@aos.example', full_name: 'First', role: 'owner' });
+  assert.equal(await use('c'.repeat(40)), null, 'single use');
+  assert.equal(await use('o'.repeat(40)), null, 'expired after a day');
+  assert.equal(await code(db.query("insert into public.deck_bootstrap (code, email, full_name, role) values ('short', 'x', 'x', 'sales')")), '23514', 'codes are long');
+});
+
+test('staff base: a new login is an inactive viewer; an allowlisted owner email becomes an active owner when confirmed', async () => {
+  const r = await db.query("insert into auth.users (email, email_confirmed_at) values ('andrew@aoshomesolutions.com', null) returning id");
+  const id = r.rows[0].id;
+  let p = (await db.query('select role, active from public.staff_profiles where user_id = $1', [id])).rows[0];
+  assert.deepEqual([p.role, p.active], ['viewer', false], 'unconfirmed: no access yet');
+  await db.query('update auth.users set email_confirmed_at = now() where id = $1', [id]);
+  p = (await db.query('select role, active from public.staff_profiles where user_id = $1', [id])).rows[0];
+  assert.deepEqual([p.role, p.active], ['owner', true]);
+  const s = await db.query("insert into auth.users (email, email_confirmed_at) values ('stranger@example.com', now()) returning id");
+  p = (await db.query('select role, active from public.staff_profiles where user_id = $1', [s.rows[0].id])).rows[0];
+  assert.deepEqual([p.role, p.active], ['viewer', false]);
+  assert.equal(await code(as(db, james, (tx) => tx.query('select * from public.owner_allowlist'))), '42501', 'the allowlist is not readable from the app');
+});

@@ -98,6 +98,7 @@ async function startFake({ tokenSeconds = 3600 } = {}) {
           findUserByEmail: async (email) => { const r = await db.query('select id from auth.users where lower(email) = lower($1)', [email]); return r.rows[0] || null; },
           createUser: async ({ email, password, fullName }) => ({ id: (await db.query("insert into auth.users (email, encrypted_password, email_confirmed_at, raw_user_meta_data) values ($1, $2, now(), $3) returning id", [email, password, JSON.stringify({ full_name: fullName, must_change_password: true })])).rows[0].id }),
           setPassword: async (id, pw) => { await db.query("update auth.users set encrypted_password = $2, raw_user_meta_data = coalesce(raw_user_meta_data, '{}') || '{\"must_change_password\": true}' where id = $1", [id, pw]); },
+          consumeBootstrap: async (code) => (await db.transaction(async (tx) => { await tx.exec('set local role service_role'); return (await tx.query('select public.deck_bootstrap_consume($1) b', [code])).rows[0].b; })),
           setProfile: async (id, { role, active, fullName }) => { await db.query('update public.staff_profiles set role = $2, active = $3, full_name = $4 where user_id = $1', [id, role, active, fullName]); },
         };
         const out = await logic.handle({ token, body }, deps);

@@ -46,6 +46,19 @@ test('staff logins: only a signed-in owner may create or reset; inputs are check
   assert.equal(passwordProblem('x'.repeat(80)), 'Use at most 72 characters.');
 });
 
+test('first-login setup: a valid single-use code creates exactly the listed login; anything else is refused', async () => {
+  const { handle } = await load();
+  const mk = (row) => { const x = deps(); x.d.consumeBootstrap = async (c) => (c === 'k'.repeat(40) ? row : null); return x; };
+  const row = { email: 'Andrew@AOSHomeSolutions.com', full_name: 'Andrew', role: 'owner' };
+  let x = mk(row); let r = await handle({ token: '', body: { action: 'bootstrap', code: 'k'.repeat(40), password: 'cedar-maple-4821' } }, x.d);
+  assert.equal(r.status, 200); assert.equal(r.body.email, 'andrew@aoshomesolutions.com');
+  assert.deepEqual(x.calls.map((c) => c[0]), ['create', 'profile']); assert.deepEqual(x.calls[1][2], { role: 'owner', active: true, fullName: 'Andrew' });
+  for (const body of [{ action: 'bootstrap', code: 'short', password: 'cedar-maple-4821' }, { action: 'bootstrap', code: 'w'.repeat(40), password: 'cedar-maple-4821' }]) {
+    x = mk(row); r = await handle({ token: '', body }, x.d); assert.equal(r.status, 403); assert.equal(x.calls.length, 0);
+  }
+  x = mk(row); r = await handle({ token: '', body: { action: 'bootstrap', code: 'k'.repeat(40), password: 'short' } }, x.d); assert.equal(r.status, 400); assert.equal(x.calls.length, 0);
+});
+
 test('build: index.html carries the current cloud module and the pinned, checksummed Supabase client; cloud is off until configured', () => {
   execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'build-cloud.js'), '--check'], { stdio: 'pipe' });
   const html = require('fs').readFileSync(path.join(ROOT, 'index.html'), 'utf8');

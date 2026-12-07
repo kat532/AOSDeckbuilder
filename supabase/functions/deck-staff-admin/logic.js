@@ -13,6 +13,7 @@
 //   createUser({ email, password, fullName })  -> { id }
 //   setPassword(userId, password)
 //   setProfile(userId, { role, active, fullName })
+//   consumeBootstrap(code)           -> { email, full_name, role } once for a valid setup code, else null
 // }
 export const ROLES = ['owner', 'admin', 'estimator', 'sales', 'viewer'];
 export const MIN_PASSWORD = 10;
@@ -28,6 +29,20 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function handle({ token, body }, deps) {
   const fail = (status, error) => ({ status, body: { error } });
+  // One-time setup of the first logins in a new project: a single-use code that only exists inside the database.
+  if (body && body.action === 'bootstrap') {
+    const code = String(body.code || '');
+    if (code.length < 32) return fail(403, 'Not allowed.');
+    const bad = passwordProblem(body.password);
+    if (bad) return fail(400, `Temporary password: ${bad}`);
+    const b = await deps.consumeBootstrap(code);
+    if (!b) return fail(403, 'Not allowed.');
+    const email = String(b.email).trim().toLowerCase();
+    if (await deps.findUserByEmail(email)) return fail(409, 'That email already has a login.');
+    const u = await deps.createUser({ email, password: body.password, fullName: b.full_name });
+    await deps.setProfile(u.id, { role: b.role, active: true, fullName: b.full_name });
+    return { status: 200, body: { ok: true, user_id: u.id, email, role: b.role } };
+  }
   if (!token) return fail(401, 'Sign in first.');
   const me = await deps.caller(token);
   if (!me) return fail(401, 'Your sign-in has expired. Sign in again.');

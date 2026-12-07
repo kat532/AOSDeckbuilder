@@ -1,8 +1,8 @@
 -- AOS Deck Studio: cloud project storage (owner request, 7 Dec 2026).
 --
 -- Additive only: two new tables, one trigger function and the Deck Studio API functions. Nothing existing is changed.
--- Reuses the AOS staff accounts: public.staff_profiles (role owner / admin / estimator / sales / viewer, active flag),
--- public.has_any_role() and public.is_staff().
+-- Uses the AOS staff accounts (20261207110000_deck_studio_staff_base.sql, the same definitions as the AOS website
+-- project): public.staff_profiles (role owner / admin / estimator / sales / viewer, active flag), has_any_role(), is_staff().
 --
 -- Who can do what (enforced here by row-level security, never by the browser):
 --   sales            : create projects; see and edit their own.
@@ -22,7 +22,7 @@ create table public.deck_projects (
   owner_id       uuid not null default auth.uid() references auth.users (id),
   kind           text not null default 'sales' check (kind in ('sales', 'production')),
   parent_id      uuid references public.deck_projects (id),
-  crm_project_id uuid references public.projects (id) on delete set null,
+  crm_project_id uuid, -- id of the matching AOS CRM project, once Deck Studio is linked to the CRM (no foreign key: separate project)
   design         jsonb not null check (jsonb_typeof(design) = 'object'),
   meta           jsonb not null default '{}'::jsonb check (jsonb_typeof(meta) = 'object'),
   version        integer not null default 1 check (version >= 1),

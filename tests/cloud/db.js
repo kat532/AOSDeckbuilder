@@ -23,6 +23,7 @@ async function addUser(db, { email, name, role = 'sales', active = true, passwor
     values ($1, $2, now(), $3) returning id`, [email.toLowerCase(), password, JSON.stringify({ full_name: name })]);
   const id = r.rows[0].id;
   if (role) await db.query('update public.staff_profiles set role = $2, active = $3 where user_id = $1', [id, role, active]);
+  else await db.query("update public.staff_profiles set role = 'viewer', active = false where user_id = $1", [id]);
   return { id, email: email.toLowerCase(), name, role, password };
 }
 

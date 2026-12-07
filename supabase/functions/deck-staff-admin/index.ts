@@ -43,6 +43,11 @@ const deps = {
     const { error } = await admin.auth.admin.updateUserById(userId, { password, user_metadata: meta });
     if (error) throw error;
   },
+  async consumeBootstrap(code: string) {
+    const { data, error } = await admin.rpc('deck_bootstrap_consume', { p_code: code });
+    if (error) throw error;
+    return data;
+  },
   async setProfile(userId: string, { role, active, fullName }: { role: string; active: boolean; fullName: string }) {
     const { error } = await admin.from('staff_profiles').update({ role, active, full_name: fullName, updated_at: new Date().toISOString() }).eq('user_id', userId);
     if (error) throw error;
