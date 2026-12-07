@@ -5221,10 +5221,14 @@ function nearestIndex(es,pt,reference){
 function remap(q,oldPoly,newPoly,keepIndex=false){
  const old=root.DeckCore.edges(oldPoly),now=root.DeckCore.edges(newPoly);
  if(keepIndex&&old.length===now.length)return {missingStairs:0};
+ // Owner (6 Dec 2026, partial house attachment): a new edge inherits an old edge's settings only where it actually
+ // overlaps it along the line. Before, the overlap test was always true (clamped before comparing), so after a second
+ // split every edge on the same line inherited them - e.g. a fastened house piece turned its railed neighbour into a
+ // house wall. If nothing overlaps (an edge moved along its line), the old same-line match is kept.
  function projected(i){const e=old[i];if(!e)return [];
-   return now.filter(ne=>Math.abs(dot(ne.t,e.t))>.987 &&
-      Math.abs(cross(sub(ne.mid,e.a),e.t))<.20 &&
-      Math.max(0,Math.min(e.len,dot(sub(ne.mid,e.a),e.t)))>=0);
+   const line=now.filter(ne=>Math.abs(dot(ne.t,e.t))>.987&&Math.abs(cross(sub(ne.mid,e.a),e.t))<.20);
+   const over=line.filter(ne=>{const s0=dot(sub(ne.a,e.a),e.t),s1=dot(sub(ne.b,e.a),e.t),o=Math.min(e.len,Math.max(s0,s1))-Math.max(0,Math.min(s0,s1));return o>Math.min(.25,ne.len*.5);});
+   return over.length?over:line;
  }
  function mapping(arr){return [...new Set(arr.flatMap(i=>projected(i).map(e=>e.i)))];}
  const wall=mapping(q.houseEdges||[]),ledger=mapping(q.ledgerEdges||[]),rail=mapping(q.railEdges||[]);

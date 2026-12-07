@@ -3,7 +3,7 @@
 // corners, carries on in line past it), a clear "tap to close" target, exact wall lengths typed on the plan, a deck edge
 // used as a drawing reference keeps its ledger/framing/railing (flagged for review only), the freestanding explanation.
 const test = require('node:test');
-const { assert, harness, openDesign, step, intent, settle, saveFile, reopen } = require('./c6-helpers');
+const { assert, harness, openDesign, step, intent, settle, saveFile, reopen, undo } = require('./c6-helpers');
 
 const h = harness(test);
 // L deck: the house sits in the notch against edges 3 and 4; edge 2 (railed) is in line with the house's back corner.
@@ -144,3 +144,46 @@ test('a house wall covering only part of a deck edge: "Fasten that part" adds a 
   const q3 = await intent(page); assert.equal(q3.houseEdges.length, 2, JSON.stringify(q3.houseEdges)); assert.equal(q3.ledgerEdges.length, 2);
   assert.deepEqual(errors, []);
 });
+
+// Owner (6 Dec 2026, f0aa2d6 report): partial attachment worked on one side only. Cause: after the second split, the
+// edge remap copied a fastened piece's house wall / ledger onto every edge on the same line (its railed neighbour too).
+// Both sides, both orders, rectangle / L / T, with stairs, undo and save/reopen.
+for (const [shape, W, D0, stairEdge, cover] of [['rectangle', 16, 12, 2, 5], ['L', 20, 16, 2, 5], ['T', 20, 16, 4, 4]]) for (const order of ['left-first', 'right-first']) {
+  test(`partial house attachment, ${shape} deck, ${order}: both sides split, fastened and railed the same way`, async () => {
+    const { page, errors } = await h.newPage(), hw = W / 2;
+    const design = { shape, width: W, depth: D0, height: 9, houseEdges: [0], ledgerEdges: [0], supportMode: 'ledger', staircases: [{ id: 's', edge: stairEdge, width: 4, offset: 0, enabled: true, rails: { left: true, right: true } }],
+      house: { mode: 'full', outline: [[-hw - 20, cover], [-hw, cover], [-hw, 0], [hw, 0], [hw, cover], [hw + 20, cover], [hw + 20, -20], [-hw - 20, -20]] } };
+    await openDesign(page, design); await step(page, 1); await pick(page, '[data-path="houseTab"][data-value="shape"]');
+    const snap = () => page.evaluate(() => { const C = window.DeckCore, q = C.sanitize(structuredClone(window.AOSDeckStudioTest.intent())), p = C.polygon(q), es = C.edges(p), m = C.make(q);
+      let a = 0; for (let i = 0; i < p.length; i++) { const r = p[(i + 1) % p.length]; a += p[i][0] * r[1] - r[0] * p[i][1]; }
+      const E = (i) => ({ x: +es[i].mid[0].toFixed(2), z0: +Math.min(es[i].a[1], es[i].b[1]).toFixed(2), z1: +Math.max(es[i].a[1], es[i].b[1]).toFixed(2), vertical: Math.abs(es[i].t[0]) < 1e-6 });
+      return { area: +(Math.abs(a) / 2).toFixed(3), house: q.houseEdges.map(E), ledger: q.ledgerEdges.map(E), railSides: q.railEdges.map(E).filter(e => e.vertical && Math.abs(Math.abs(e.x) - window.__hw) < .01),
+        stairs: q.staircases.map(s => { const e = es[s.edge]; return [+e.mid[0].toFixed(2), +e.mid[1].toFixed(2), s.width, +s.offset.toFixed(2)]; }),
+        posts: m.parts.filter(x => x.kind === 'railing-post').map(x => [+x.x.toFixed(2), +x.z.toFixed(2)]), codes: m.alerts.map(x => x.code).filter(c => /^house-/.test(c || '')) }; });
+    await page.evaluate((hw) => { window.__hw = hw; }, hw);
+    const before = await snap(), saved0 = JSON.stringify(await intent(page));
+    const fasten = async (side) => { const ds = await page.evaluate(() => { const C = window.DeckCore, q = C.sanitize(structuredClone(window.AOSDeckStudioTest.intent())), es = C.edges(C.polygon(q));
+      return [...document.querySelectorAll('#stepContent [data-action="house-fasten-part"]')].map(b => ({ edge: +b.dataset.edge, x: es[+b.dataset.edge].mid[0] })); });
+      const d = ds.find(x => (side === 'left' ? x.x < 0 : x.x > 0)); assert.ok(d, `${side} part offered: ${JSON.stringify(ds)}`);
+      await pick(page, `[data-action="house-fasten-part"][data-edge="${d.edge}"]`); };
+    const sides = order === 'left-first' ? ['left', 'right'] : ['right', 'left'];
+    await fasten(sides[0]); await fasten(sides[1]);
+    const s = await snap();
+    assert.equal(s.area, before.area, 'deck size and shape unchanged');
+    assert.deepEqual(s.stairs, before.stairs, 'stairs unchanged');
+    const sideHouse = s.house.filter(e => e.vertical).sort((a, b) => a.x - b.x);
+    assert.deepEqual(sideHouse, [{ x: -hw, z0: 0, z1: cover, vertical: true }, { x: hw, z0: 0, z1: cover, vertical: true }], 'exactly the covered part of each side is a house wall');
+    assert.deepEqual(s.ledger.filter(e => e.vertical).sort((a, b) => a.x - b.x), sideHouse, 'ledger only on those parts');
+    assert.deepEqual(s.railSides.sort((a, b) => a.x - b.x).map(e => [e.x, e.z0]), [[-hw, cover], [hw, cover]], 'the rest of each side keeps its railing, starting at the house wall');
+    // railing posts on the two sides mirror each other, and the first post on each side stands at the house corner
+    const side = (sg) => s.posts.filter(p => Math.abs(Math.abs(p[0]) - (hw - .23)) < .05 && Math.sign(p[0]) === sg).map(p => p[1]).sort((a, b) => a - b);
+    if (shape !== 'L') assert.deepEqual(side(-1), side(1), 'left and right posts mirror'); // an L deck's left side is shorter
+    for (const sg of [-1, 1]) assert.ok(Math.abs(side(sg)[0] - cover) < .01, `first ${sg < 0 ? 'left' : 'right'} post at the house corner (z=${cover}): ${side(sg)}`);
+    assert.ok(s.posts.every(p => !(Math.abs(Math.abs(p[0]) - (hw - .23)) < .05 && p[1] < cover - .01)), 'no railing post along the house wall');
+    assert.deepEqual(s.codes, [], 'no house review left');
+    // save / reopen keeps it; undo twice returns the original exactly
+    const A = await intent(page), file = await saveFile(page), r = await reopen(h, file.file); assert.deepEqual(await intent(r.page), A);
+    await undo(page); await undo(page); assert.equal(JSON.stringify(await intent(page)), saved0, 'two undos restore the original');
+    assert.deepEqual(errors, []);
+  });
+}
