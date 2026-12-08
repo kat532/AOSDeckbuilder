@@ -225,7 +225,7 @@ async function cloudEnter(session) {
   projectStore.use(cloudStore); cloud.resolveReady(cloudStore);
   cloudHideGate(); cloudAccountChip(); renderRecent(); flushOutbox();
   try { const local = (await localProjects.list()).filter((r) => r && r.id && r.design && !r.cloudId && !r.recovery); cloud.localCount = local.length; } catch (e) { cloud.localCount = 0; }
-  toast(`Signed in as ${me.full_name || me.email}.${cloud.localCount ? ` ${cloud.localCount} project${cloud.localCount > 1 ? 's' : ''} on this computer can be uploaded from Projects.` : ''}${cloudBackupDue() ? ' Reminder: download a backup of all projects from your account menu.' : ''}`);
+  toast(`Signed in as ${me.full_name || me.email}. Your work saves to AOS cloud automatically.${cloud.localCount ? ` Optional: ${cloud.localCount} older project${cloud.localCount > 1 ? 's' : ''} from before sign-in ${cloud.localCount > 1 ? 'are' : 'is'} still only in this browser; import ${cloud.localCount > 1 ? 'them' : 'it'} once from Projects.` : ''}${cloudBackupDue() ? ' Reminder: download a backup of all projects from your account menu.' : ''}`);
 }
 function cloudUseLocal() {
   cloud.mode = 'local'; projectStore.use(localProjects); cloud.resolveReady(localProjects); cloudHideGate(); cloudAccountChip(); renderRecent();
@@ -246,6 +246,7 @@ async function cloudSignOut() {
 function cloudAccountChip() {
   const b = $('accountBtn'); if (!b) return;
   b.hidden = !cloud.on;
+  document.body.classList.toggle('cloud-signed-in', Boolean(cloud.on));
   if (!cloud.on) return;
   if (cloud.mode === 'cloud') { const n = cloud.me?.full_name || cloud.user?.email || 'Account'; b.innerHTML = `<span class="acct-dot">${esc(n.trim().slice(0, 1).toUpperCase())}</span><span class="acct-name">${esc(n.split(' ')[0])}</span>`; b.title = `Signed in as ${n} (${STAFF_ROLE_NAMES[cloud.me?.role] || ''})`; }
   else { b.innerHTML = '<span class="acct-dot off">!</span><span class="acct-name">Sign in</span>'; b.title = 'Not signed in: projects are saved on this computer only'; }
@@ -254,9 +255,10 @@ function cloudAccountMenu() {
   if (cloud.mode !== 'cloud') { cloudShowGate('signin'); return; }
   const me = cloud.me || {};
   cloudDialog({ title: me.full_name || 'Your account',
-    html: `<p>${esc(cloud.user?.email || '')} · ${esc(STAFF_ROLE_NAMES[me.role] || '')}<br>Projects are saved to AOS cloud.${me.sees_all ? ' You can see every AOS deck project.' : ' You see your own projects.'}</p>
-      <div class="cloud-menu">${me.manages_staff ? '<button type="button" data-cloud="team">Team and logins</button>' : ''}<button type="button" data-cloud="backup">${me.sees_all ? 'Back up all AOS projects' : 'Back up my projects'}</button><button type="button" data-cloud="restore">Restore from a backup file…</button><button type="button" data-cloud="password">Change password</button><button type="button" data-cloud="signout">Sign out</button></div>
-      <p class="cloud-backup-note${cloudBackupDue() ? ' due' : ''}">${esc(cloudBackupLine())}</p>`,
+    html: `${state.saveState?.where === 'cloud' && $('saveStatus')?.textContent ? `<p class="cloud-save-line">This project: ${esc($('saveStatus').textContent.replace(/^· /, ''))}</p>` : ''}<p>${esc(cloud.user?.email || '')} · ${esc(STAFF_ROLE_NAMES[me.role] || '')}<br>Projects are saved to AOS cloud.${me.sees_all ? ' You can see every AOS deck project.' : ' You see your own projects.'}</p>
+      <div class="cloud-menu">${me.manages_staff ? '<button type="button" data-cloud="team">Team and logins</button>' : ''}<button type="button" data-cloud="backup">${me.sees_all ? 'Back up all AOS projects' : 'Back up my projects'} (optional download)</button><button type="button" data-cloud="restore">Restore from a backup file…</button><button type="button" data-cloud="password">Change password</button><button type="button" data-cloud="signout">Sign out</button></div>
+      <p class="cloud-backup-note${cloudBackupDue() ? ' due' : ''}">${esc(cloudBackupLine())}</p>
+      <p class="cloud-backup-note">Deck Studio version ${esc(typeof APP_VERSION === 'string' ? APP_VERSION : '')}</p>`,
     buttons: [{ label: 'Close', cls: 'cancel' }] });
 }
 function cloudPasswordDialog() {
@@ -308,7 +310,7 @@ function cloudProjectsHtml(rows) {
   const me = cloud.me || {};
   const tabs = `<div class="cloud-tabs" role="tablist"><button type="button" data-cloud="scope-mine" class="${cloud.view === 'list' && cloud.scope === 'mine' ? 'on' : ''}">My projects</button>${me.sees_all ? `<button type="button" data-cloud="scope-all" class="${cloud.view === 'list' && cloud.scope === 'all' ? 'on' : ''}">All AOS projects</button>` : ''}<button type="button" data-cloud="view-deleted" class="${cloud.view === 'deleted' ? 'on' : ''}">Recently deleted</button></div>`;
   if (cloud.view === 'history') return cloudHistoryHtml();
-  const upload = cloud.localCount && cloud.view === 'list' ? `<div class="cloud-upload"><span>${cloud.localCount} project${cloud.localCount > 1 ? 's' : ''} saved in this browser ${cloud.localCount > 1 ? 'are' : 'is'} not in AOS cloud yet.</span><button type="button" class="primary" data-cloud="upload-local">Upload ${cloud.localCount > 1 ? 'them' : 'it'}</button></div>` : '';
+  const upload = cloud.localCount && cloud.view === 'list' ? `<div class="cloud-upload"><span><b>One-time import (optional).</b> ${cloud.localCount} older project${cloud.localCount > 1 ? 's' : ''} saved in this browser before sign-in ${cloud.localCount > 1 ? 'are' : 'is'} not in AOS cloud yet. New and opened projects already save to AOS cloud automatically.</span><button type="button" class="primary" data-cloud="upload-local">Import to AOS cloud</button></div>` : '';
   const body = rows.length ? rows.map((r) => cloudRowHtml(r)).join('') : `<p class="projects-empty">${cloud.view === 'deleted' ? 'Nothing deleted.' : 'No projects yet. Projects save automatically once you choose a shape.'}</p>`;
   return tabs + upload + body;
 }
@@ -391,6 +393,10 @@ function cloudLastBackup() { try { return Number(localStorage.getItem(cloudBacku
 function cloudBackupDue() { return Boolean(cloud.me?.sees_all) && Date.now() - cloudLastBackup() > BACKUP_DAYS * 864e5; }
 function cloudBackupLine() {
   const t = cloudLastBackup();
+  const why = 'Projects save to AOS cloud automatically. A backup is an extra copy for your own files. ';
+  return why + cloudBackupWhen(t);
+}
+function cloudBackupWhen(t) {
   if (!t) return `No backup downloaded on this computer yet.${cloud.me?.sees_all ? ' Download one about once a month and keep it with your business files.' : ''}`;
   const d = Math.floor((Date.now() - t) / 864e5);
   return `Last backup from this computer: ${d === 0 ? 'today' : d === 1 ? 'yesterday' : `${d} days ago`}.${d > BACKUP_DAYS ? ' Time for a new one.' : ''}`;
@@ -454,7 +460,11 @@ function cloudStyles() {
 .pr-badge{display:inline-block;margin-left:6px;font-style:normal;font-size:10px;font-weight:800;background:#e8eef4;color:#334557;border-radius:999px;padding:2px 7px}.cloud-history-title{font-size:12px;color:#526171;margin:0}
 .aos-confirm-panel.wide{width:min(640px,100%);max-height:92vh;overflow:auto}.aos-confirm-buttons.one{grid-template-columns:1fr}.cloud-menu{display:grid;gap:8px;margin-top:8px}.cloud-menu button{min-height:44px;border:1px solid #d9e0e5;background:#f5f7f8;border-radius:9px;font-weight:700;cursor:pointer}
 .team-list{display:grid;gap:8px;margin-bottom:14px}.team-row{display:grid;grid-template-columns:1fr auto auto auto;gap:8px;align-items:center;border:1px solid #e3e8ec;border-radius:10px;padding:8px 10px}.team-row b{display:block;font-size:13px}.team-row span{font-size:11px;color:#6b7a88}.team-row select{min-height:36px;border:1px solid #cfd7de;border-radius:8px}.team-row button{min-height:36px;border:1px solid #d9e0e5;background:#f5f7f8;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer}.team-active{font-size:12px;white-space:nowrap}.team-you{font-size:11px;font-weight:800;color:#526171}
-.team-add{border-top:1px solid #e3e8ec;padding-top:12px}.team-add-title{font-weight:800;font-size:14px;margin:0 0 8px}@media(max-width:600px){.team-row{grid-template-columns:1fr 1fr}.acct-name{display:none}}`;
+.team-add{border-top:1px solid #e3e8ec;padding-top:12px}.team-add-title{font-weight:800;font-size:14px;margin:0 0 8px}.acct-dot{position:relative}.acctbtn[data-save] .acct-dot::after{content:'';position:absolute;right:-3px;bottom:-3px;width:11px;height:11px;border-radius:50%;border:2px solid #253746;background:#c6d1de}
+.acctbtn[data-save=saved] .acct-dot::after{background:#5fc28f}.acctbtn[data-save=offline] .acct-dot::after{background:#f0c36b}.acctbtn[data-save=error] .acct-dot::after,.acctbtn[data-save=conflict] .acct-dot::after{background:#ff5c6a}.acctbtn[data-save=readonly] .acct-dot::after{background:#9fb0c2}
+.cloud-save-line{font-weight:700;margin:0 0 8px}
+@media(max-width:600px){.team-row{grid-template-columns:1fr 1fr}.acct-name{display:none}.acctbtn{padding:0;border:0;background:none;min-height:40px;min-width:40px;justify-content:center}}
+@media(max-width:440px){body.cloud-signed-in .brand .brandtext{display:none}}`;
   document.head.appendChild(s);
 }
 function cloudMarkup() {
@@ -533,5 +543,5 @@ async function cloudStart() {
   try { session = (await cloud.client.auth.getSession()).data.session; } catch (e) { session = null; }
   if (session) await cloudEnter(session); else cloudShowGate('signin');
   const dl = document.querySelector('#projectsDialog .projects-actions');
-  if (dl && !dl.querySelector('[data-cloud="download-all"]')) dl.insertAdjacentHTML('beforeend', '<button type="button" data-cloud="download-all" hidden>Back up all (.json)</button>');
+  if (dl && !dl.querySelector('[data-cloud="download-all"]')) dl.insertAdjacentHTML('beforeend', '<button type="button" data-cloud="download-all" hidden>Download a backup (optional)</button>');
 }

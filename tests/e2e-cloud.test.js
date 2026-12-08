@@ -203,7 +203,7 @@ test('existing work: projects saved in this browser before sign-in are offered f
   const A = await computer(old); await signIn(A.page, james);
   assert.equal((await cloudState(A.page)).localCount, 1);
   await openProjectsList(A.page);
-  assert.match(await A.page.locator('#projectsList').innerText(), /1 project saved in this browser is not in AOS cloud yet/);
+  assert.match(await A.page.locator('#projectsList').innerText(), /One-time import \(optional\)\. 1 older project saved in this browser before sign-in is not in AOS cloud yet\. New and opened projects already save to AOS cloud automatically\./);
   await A.page.locator('#projectsList [data-cloud="upload-local"]').click();
   await A.page.waitForFunction(() => /Garage deck/.test(document.getElementById('projectsList').textContent) && !/not in AOS cloud yet/.test(document.getElementById('projectsList').textContent));
   const r = (await fake.db.query("select id, legacy_id, owner_id from public.deck_projects where legacy_id = 'p-old1'")).rows;
@@ -315,4 +315,36 @@ test('safety: an automated test browser never connects to the real AOS cloud; th
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   assert.match(html, /url: 'https:\/\/doavvefoasyqktvcxkfx\.supabase\.co', key: 'sb_publishable_/, 'the real build is connected to the aos-deck-studio project with its public key');
   await ctx.close();
+});
+
+test('clear saving: the header says "Saved to AOS cloud"; sign-in says saving is automatic; import and backup are marked optional; the build is labelled', async () => {
+  const old = { 'p-old2': { id: 'p-old2', name: 'Porch deck', created: '2026-11-02T10:00:00Z', updated: '2026-11-02T11:00:00Z', app: 'AOS Deck Studio', appVersion: '5.2', areaSqFt: 100, design: DECK('Porch deck', 10) } };
+  const A = await computer(old); await signIn(A.page, owner);
+  assert.match(await A.page.locator('#toast').innerText(), /Your work saves to AOS cloud automatically\. Optional: 1 older project from before sign-in is still only in this browser; import it once from Projects\./);
+  await openDesign(A.page, DECK('Status deck', 14)); await waitSaved(A.page);
+  const st = A.page.locator('#saveStatus');
+  assert.match(await st.innerText(), /^· Saved to AOS cloud \d{1,2}:\d{2}/);
+  assert.match(await st.getAttribute('title'), /Changes save automatically; there is nothing else to do\./);
+  if (process.env.AOS_SHOTS) await A.page.screenshot({ path: path.join(process.env.AOS_SHOTS, 'desktop-status.png'), clip: { x: 0, y: 0, width: 1440, height: 70 } });
+  await A.page.locator('#accountBtn').click();
+  const menu = await A.page.locator('#cloudDialog').innerText();
+  assert.match(menu, /Back up all AOS projects \(optional download\)/);
+  assert.match(menu, /Projects save to AOS cloud automatically\. A backup is an extra copy for your own files\./);
+  assert.match(menu, /Deck Studio version 5\.3-cloud1/);
+  assert.deepEqual(A.errors, []); await A.ctx.close();
+});
+
+test('clear saving on a phone: "Saved to AOS cloud" fits the header without pushing the plan name off screen', async () => {
+  const A = await computer(); await A.page.setViewportSize({ width: 390, height: 844 });
+  await signIn(A.page, james); await openDesign(A.page, DECK('Phone status deck', 12)); await waitSaved(A.page);
+  const box = await A.page.evaluate(() => { const r = (id) => document.getElementById(id).getBoundingClientRect(); return { st: r('saveStatus'), name: r('projectName'), vw: innerWidth, sw: document.documentElement.scrollWidth }; });
+  assert.ok(box.st.right <= box.vw + 0.5 && box.name.right <= box.vw + 0.5 && box.sw <= box.vw + 1, JSON.stringify(box));
+  assert.equal(await A.page.locator('#accountBtn').getAttribute('data-save'), 'saved', 'on a phone the account button carries the save status');
+  assert.match(await A.page.locator('#accountBtn').getAttribute('aria-label'), /This project: Saved to AOS cloud \d/);
+  const brand = await A.page.evaluate(() => { const vis = [...document.querySelectorAll('.brand *')].filter((e) => e.getBoundingClientRect().width > 0 && getComputedStyle(e).visibility !== 'hidden'); const a = document.getElementById('accountBtn').getBoundingClientRect(); return { brandRight: Math.max(...vis.map((e) => e.getBoundingClientRect().right)), acctLeft: a.left }; });
+  assert.ok(brand.acctLeft >= brand.brandRight - 1, `the account button does not cover the logo: ${JSON.stringify(brand)}`);
+  if (process.env.AOS_SHOTS) await A.page.screenshot({ path: path.join(process.env.AOS_SHOTS, 'phone-status.png'), clip: { x: 0, y: 0, width: 390, height: 70 } });
+  await A.page.locator('#accountBtn').click();
+  assert.match(await A.page.locator('#cloudDialog').innerText(), /This project: Saved to AOS cloud \d/);
+  await A.ctx.close();
 });
